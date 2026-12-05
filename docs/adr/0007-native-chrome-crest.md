@@ -1,7 +1,9 @@
 # Native chrome and the rank crest
 
 Status: accepted 2026-12-05. Amends the Home visual, golden and preview clauses
-of ADR 0004 and the Home/crest clauses of ADR 0005.
+of ADR 0004 and the Home/crest clauses of ADR 0005. **Amended by ADR 0008** for
+the paper page, the 60-day glass, the seal, the bundled type and the quiet
+action; the edge-to-edge and native-dialog decisions still apply.
 
 ## Context
 

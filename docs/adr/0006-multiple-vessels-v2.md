@@ -111,4 +111,4 @@ identity, not a dashboard of one habit.
 - Per-vessel delete and habit rename (later).
 - The export screen and its copy for multiple vessels.
 - The exact 4+ warning copy.
-- The 10-tank vessel layout is in ADR 0007.
+- The 10-tank vessel layout is in ADR 0008.

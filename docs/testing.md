@@ -95,15 +95,21 @@ edge-to-edge check.
 1. Same `VesselView` → identical floats, across runs and replays.
 2. One, two, three and ten tanks produce a complete geometry; the UI draws 1–3
    in one row and 4–10 in two rows of at most five.
-3. 320dp at 200%: the vessel, component names and the pinned action do not clip;
-   long names may ellipsize, with the full name in the accessible summary.
-4. Fill and glow: 0, 0.25, 0.5, 0.9 and 1 map monotonically; no NaN, no negative.
-5. Rank fill: 0 at the gate, 1 at the next, clamped outside; champion is 1.
-6. An empty tank is drawn dark; a full tank is lit. State is not carried by
-   colour alone: the visible day counts, component names and rank word carry it.
-7. The accessible summary is one node: habit name, every tank name and day count,
+3. The glass is measured against 60 days: 30 is half, 60 is full, 90 is capped;
+   the old max-normalised scale is gone.
+4. 320dp at 200%: the vessel, component names and the quiet action do not clip;
+   the caption may ellipsize at 200%, with the full name in the accessible
+   summary.
+5. Fill and glow: 0, 0.25, 0.5, 0.9 and 1 map monotonically; no NaN, no negative.
+6. Rank fill: 0 at the gate, 1 at the next, clamped outside; champion is 1. The
+   fill is derived; the seal's light is mean / 60, not a second fill meter.
+7. An empty tank is the same glass with nothing in it; a full tank is lit. State
+   is not carried by colour alone: the day counts, component names and rank word
+   carry it. Rust is not used on empty tanks.
+8. The accessible summary is one node: habit name, every tank name and day count,
    the rank and the average, for 1, 2, 3 and 10 tanks.
-8. Together and split layouts both render the mean line and the rank.
+9. Together and split layouts both render the glass and the rank. The seal lights
+   its seven rungs to the current rank; gold only at banneret and champion.
 
 ## Manifest gate
 
@@ -117,11 +123,13 @@ also checks both backup rule files and the root/file domains. The wiring runs on
 
 - Five Home goldens: 360×800 light knight, 320×640 dark 200% banneret, split
   one-empty squire, all-empty prisoner, champion. Real phone heights, not a
-  1000dp canvas.
+  1000dp canvas. They show the paper page, the niche, the 60-day glass and the
+  seal.
 - Record with `./gradlew recordPaparazziDebug`; verify with
   `verifyPaparazziDebug`; Paparazzi is test-only.
 - Previews: Home light/dark, 2/3/10 tanks, Setup, Record, Fall, Chronicle, the
-  crest at prisoner/knight/champion.
+  seal at prisoner/knight/champion. Lora/Raleway are bundled; the previews use
+  the same fonts as the phone.
 - One interim device pass: the TECNO 360×820 dark, API 33, and a 320dp/200% pass;
   Home, Setup with the 4+ line, the switcher, the Chronicle, the fall and undo,
   2 and 10 tanks. The ADR 0004 release pass and an API 35/36 edge-to-edge check

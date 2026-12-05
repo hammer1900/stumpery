@@ -33,9 +33,13 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
   actual before and after means. Every doc example names its tank count.
 - **All tanks empty is prisoner. The floor clamps.** No debt, scar, cooldown or
   hidden counter. Lost days are recorded, not stored as a penalty.
-- **Fill and glow** are the position inside the rank; champion is 1; promotion
-  resets the new rung to 0. The crest is a signet with one pip per rung and a
-  fill arc; the rank word stays, so state is not carried by colour alone.
+- **The glass is measured against 60 days.** A 30-day tank is half a glass.
+  There is no average line or tag; the mean appears once in the rank line.
+- **The crest is the vessel seen from above:** a seal whose interior light is
+  mean / 60 and whose seven engraved rungs light to the current rank. Gold at
+  banneret and above; the rank word stays, so state is not carried by colour
+  alone. The rank/fill formulas remain derived; the within-rank fill is no
+  longer a separate meter.
 - **No daily check-in.** A day with no slip is held. The app records slips; it
   does not ask for good days.
 
@@ -75,13 +79,17 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
 
 ## Visual and platform
 
-- Edge-to-edge with the paper/night status bar; the dark habit hero starts below
-  it; 48dp touch targets; font scale 2 at 320dp.
+- A paper page with the habit name and rank on paper at a 24dp gutter, one dark
+  niche for the vessel, and a quiet bottom-right action. Edge-to-edge with the
+  paper/night status bar; 48dp touch targets; font scale 2 at 320dp.
 - One to three tanks draw in one row; four to ten draw in two rows of at most
-  five, with adaptive widths. Component names are the captions (two lines,
-  ellipsis); the full names, days, rank and average are one accessible summary.
+  five, with adaptive widths. Component names are the captions (one line,
+  ellipsis; 7sp base at 200% to keep the name); the full names, days, rank and
+  average are one accessible summary.
+- Bundled Lora/Raleway (SIL OFL 1.1); six type styles; no tracked capitals.
 - Five Home goldens at real phone heights: 360×800 light knight, 320×640 dark
-  200% banneret, split one-empty squire, all-empty prisoner, champion.
+  200% banneret, split one-empty squire, all-empty prisoner, champion. They show
+  the paper page, the niche, the 60-day glass and the seal.
 - Previews cover Home light/dark and 2/3/10 tanks, Setup, Record, Fall,
   Chronicle, and the crest at prisoner/knight/champion.
 - One interim device pass on the TECNO at 360×820, dark, API 33, plus a 320dp /

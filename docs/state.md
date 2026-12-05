@@ -13,7 +13,7 @@ No daily check-in, no network, no account.
 
 The plant model is historical (ADR 0001/0002). The one-vessel/three-tank model is
 ADR 0005; multiple vessels, 2–10 tanks and schema v2 are ADR 0006. The native
-chrome and the signet crest are ADR 0007.
+chrome is ADR 0007; the paper page, the 60-day glass and the seal are ADR 0008.
 
 ## Status
 
@@ -31,13 +31,14 @@ per-vessel delete, habit rename and the release path are not built.
 | Version | `0.1.0`, versionCode 1, unreleased; first tag planned `v0.1.0` |
 | Schema | v2; v1 migrates on read; future v3 is read-only |
 | Base | `cortinico/kotlin-android-template` @ `8270dd1…` |
-| Tests | 89 JVM tests, 5 Home goldens; 7 buildSrc gate tests |
+| Tests | 90 JVM tests, 5 Home goldens; 7 buildSrc gate tests |
 
 ## What exists
 
 - Gradle 8.14.7, AGP 8.13.2, Kotlin 2.5.0, Compose BOM 2025.12.01, JDK 17
   target. One `app` module; the template's catalog, detekt/ktlint, JVM tests and
-  CI are kept. The MIT notice is in `THIRD_PARTY_NOTICES.md`.
+  CI are kept. The MIT notice is in `THIRD_PARTY_NOTICES.md`. Lora and Raleway
+  are bundled (SIL OFL 1.1, `res/font` and `assets/licenses`).
 - One runtime third-party dependency: `kotlinx-serialization-json` 1.13.0.
   Paparazzi 2.0.0-alpha05.1 is test-only.
 - `record/`: `Event`/`EventData` (v2 setup with a habit name), the `Rank` ladder,
@@ -47,20 +48,23 @@ per-vessel delete, habit rename and the release path are not built.
   `UndoWindow`.
 - `vessel/`: pure `VesselGeometry`, display names with duplicate ordinals and the
   accessible summary.
-- `ui/`: paper/night theme, signet crest, one/two-row vessel, Home with the
-  habit-name hero and the names-only switcher, Setup (name, 2–10, 4+ line,
-  together confirmation), Record/Fall/AlreadyDark dialogs, Chronicle, notices,
-  previews.
+- `ui/`: paper page, bundled Lora/Raleway, 60-day glass vessel, the seal crest,
+  Home (name/rank on paper, one dark niche, quiet action), names-only switcher,
+  Setup (line fields, mode group, 2–10, neutral 4+ line, together confirmation),
+  Record/Fall/AlreadyDark dialogs, the Chronicle date rail, notices, previews.
+  The seal's interior is the mean against 60 days; its seven rungs light to the
+  current rank. The rank fill remains derived; there is no separate fill meter.
 - Edge-to-edge: `enableEdgeToEdge`, paper/night status bar, the hero below it,
   navigation-bar and IME padding. The merged-manifest gate still runs on
   `check` and `assemble`.
 - Five goldens at `app/src/test/snapshots/images`: 360×800 light knight,
   320×640 dark 200% banneret, split one-empty squire, all-empty prisoner,
-  champion.
+  champion. They show the paper page, the niche, the 60-day glass and the seal.
 - Interim device check 2026-12-05 on the TECNO KJ6 (Android 13, 360×820, dark,
-  gesture nav): the v1 demo log migrated to the habit name `Vessel`; Home, Setup
-  with the 4+ line, the Record dialog and the Chronicle were checked. The fall
-  and undo, 2/10 tanks and the 320dp/200% pass are still to do.
+  gesture nav) covered the previous visual build: the v1 demo log migrated to
+  the habit name `Vessel`; Home, Setup with the 4+ line, the Record dialog and
+  the Chronicle were checked. The paper/glass/seal build has not been on a
+  phone; the fall and undo, 2/10 tanks and the 320dp/200% pass are still to do.
 
 ## The rule
 
@@ -94,9 +98,13 @@ means.
 - **The Chronicle is derived** per vessel, newest first. A late slip recomputes
   it; an undone slip disappears.
 - **The 4+ line is arithmetic.** “Each one is a smaller part of the rank.” No
-  nudge, no block.
-- **The crest is a signet, not a shield with a word.** One pip per rung, a fill
-  arc, the rank word for accessibility. No assets, no icon dependency.
+  nudge, no block; it is neutral ink, not an error.
+- **The glass is measured against 60 days**, not the fullest tank. A 30-day tank
+  is half a glass; the old max-normalised chart is gone. There is no average
+  line or tag; the mean appears once in the rank line.
+- **The crest is the seal seen from above.** The interior light is mean / 60;
+  seven engraved rungs light to the current rank; gold at banneret and above;
+  the rank word stays for accessibility. No assets, no icon dependency.
 - **The merged manifest carries AndroidX's signature-level
   `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.** Not a runtime permission, not a
   network path. The gate forbids `INTERNET`.

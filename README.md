@@ -26,10 +26,11 @@ habit is a vessel of light and a title you can lose.
 - **The floor clamps.** At peasant, a second empty tank has nowhere lower to go.
   Nothing is stored as debt or a scar; the days that were lost are written down
   and crossed out.
-- **Fill and glow.** A rank that is nearly full glows; a rank that is empty is
-  matte and rotten. The glow is the fill, not the rank word. A prisoner close to
-  peasant is already glowing. Champion is always full; a new rung starts dark.
-  The crest is a signet with one pip per rung and a fill arc.
+- **Light and the seal.** The glass is measured against the 60-day top of the
+  ladder. The crest is the vessel seen from above: seven rungs light to the
+  current rank, and the interior holds the same light. Gold at banneret and
+  above; champion is full; each rung starts dark. The within-rank fill stays
+  derived, not a separate meter.
 - **The chronicle** is derived per vessel from the log: every slip and every
   rank lost, with the days and the date. A late slip recomputes it; an undone
   slip disappears. Newest first. It is the record, not a scoreboard.

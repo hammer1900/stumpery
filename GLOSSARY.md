@@ -6,8 +6,8 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007).
 
 - **Vessel** — one habit: a required habit name, one tank in together mode or
   2–10 in split, and the light they hold. It is a drawing of the record, never a
-  stored value. The habit name is the stable headline; the vessel is the hero
-  body.
+  stored value. The habit name is the stable headline. The glass is measured
+  against the 60-day top of the ladder; the tank's light is its days / 60.
 - **Habit name** — the required name of a vessel, stored once in its `setup`.
   Split: the collective name of the components. Together: the name of the one
   tank. It is permanent in v2; a new habit is a new vessel.
@@ -37,15 +37,18 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007).
   spacing is the three-tank guarantee, not a rule for every tank count.
 - **Fill** — the position of the mean inside the current rung:
   `(mean - threshold(rank)) / (threshold(next) - threshold(rank))`, clamped to
-  0..1. Champion has no next rung; its fill is 1. The fill drives the glow.
-- **Glow** — the visual intensity of the vessel and crest at high fill. A
-  prisoner near peasant is already glowing; a knight at the floor of the rung is
-  not.
-- **Rot** — the matte, ashen, unlit look at low fill. It is a drawing, not a
-  separate state.
-- **Crest** — the rank mark beside the rank word: a signet with one pip per rung
-  (prisoner 0 with a crack, champion 7), a fill arc and the glow. It is drawn in
-  Compose, not an asset; it is a state indicator, not an achievement badge.
+  0..1. Champion has no next rung; its fill is 1. It stays derived and tested;
+  it is no longer drawn as a separate meter (ADR 0008).
+- **Glow** — the light in the glass and the seal's aura. It follows the absolute
+  day level (mean / 60), not the within-rank fill; the seal's rungs carry the
+  rank. The old fill-driven glow is retired with the fill meter (ADR 0008).
+- **Rot** — the matte, unlit look of an empty tank or the prisoner seal. It is a
+  drawing, not a separate state.
+- **Crest / seal** — the rank mark beside the rank word: the vessel seen from
+  above. A dark seal with seven engraved rungs at 3/7/12/20/30/45/60, lit to the
+  current rank, and an interior light at mean / 60. Gold at banneret and
+  champion; rot at prisoner with a crack. It is drawn in Compose, not an asset;
+  a state indicator, not an achievement badge.
 - **Vessel switcher** — the names-only menu that moves between vessels and offers
   “New vessel” and “History”. It is navigation, not a dashboard of ranks.
 - **Slip** — one recorded event that empties one tank. It never empties the
