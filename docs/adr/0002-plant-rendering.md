@@ -34,7 +34,9 @@ must be testable without a device.
   stump stays as a scar.
 - **Dead plants are drawn pressed** in the herbarium, never as a standing corpse
   on the home screen.
-- **Determinism.** All jitter is seeded from `plantId` and `branchId`. No
+- **Determinism.** All jitter is seeded from `plantId` and `branchId` through a
+  small SplitMix64 implemented in the module. `kotlin.random.Random(seed)` is not
+  used: Kotlin does not promise the algorithm stays fixed across releases. No
   unseeded `Random`, no time-dependent layout, no animation in v1. The same log
   produces identical floats.
 - **Static in v1.** A stage change redraws; nothing moves continuously. This is

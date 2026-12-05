@@ -13,15 +13,38 @@ no sync. The storage choice decides how much of that is enforceable.
 ### The file
 
 - One file: `filesDir/events.jsonl`, UTF-8, one event per line.
-- Every line carries a schema version `v`. A build that meets an unknown version
-  refuses to write rather than corrupting the log.
-- One writer at a time. Every change rewrites the whole file to a temporary file
-  and renames it over the original. Slips are rare; the file stays small.
-- Reading tolerates a truncated final line and discards it. Unknown event kinds
-  are preserved and ignored, so a newer build's log does not lose data when read
-  by an older one.
+- Every line carries a schema version `v`. If any line has a `v` higher than the
+  build understands, load read-only, refuse every append, and say "update the
+  app". Never replay the lines you understand and show a partial plant.
+- A new event kind that changes state bumps `v`. An unknown kind at the current
+  `v` must be annotation-only, or an older build would silently ignore a cut.
+- One writer at a time. Every change rewrites the whole file to a temp file in
+  the same directory, flushes it, calls `FileChannel.force(true)`, then
+  `Files.move(tmp, target, ATOMIC_MOVE, REPLACE_EXISTING)`. If the filesystem
+  cannot do an atomic move, fail clearly; never fall back to a copy that truncates
+  the target. Delete the temp on failure.
+- Reading tolerates a truncated final line and discards it. A malformed middle
+  line fails closed with its line number. The next whole-file write repairs the
+  tail.
+- Unknown kinds at the current version are preserved verbatim and ignored by
+  replay, so a newer build's log is not lost when read by an older one.
 - Replay sorts by `(localDate, seq)` and is pure. The same file always produces
   the same plant.
+
+### Codec and dates
+
+- `kotlinx-serialization-json` with `ignoreUnknownKeys = true` and
+  `encodeDefaults = true`; one `decodeFromString` per line.
+- Decode the envelope first (`v`, `id`, `kind`, `plantId`, `localDate`, `seq`,
+  `ts`) and then `data` by kind. No polymorphic sealed classes: an unknown
+  subtype throws and breaks forward compatibility.
+- JSON escapes newlines, so branch names cannot break framing. Strip a UTF-8 BOM,
+  skip blank lines, accept CRLF.
+- Unknown fields on a known kind are dropped on rewrite. Adding a field is a
+  version bump, not an exception.
+- `java.time.LocalDate` (API 26) with an ISO `yyyy-MM-dd` serializer that rejects
+  date-times. No `kotlinx-datetime`. `today` is injected at the UI edge; no
+  `now()` or `systemDefault()` in `record/` or `plant/`.
 
 ### Backup and export
 
@@ -41,9 +64,19 @@ no sync. The storage choice decides how much of that is enforceable.
 - No `INTERNET` permission. No analytics, ads, crash reporter or third-party SDK
   that phones home.
 - No runtime permissions.
-- A Gradle check reads the **merged** manifest and fails the build if `INTERNET`
-  appears or if `allowBackup` is not `false`. The README says "no INTERNET, no
-  runtime permissions", never "zero permissions".
+- A Gradle check reads the **merged** manifest through AGP's
+  `SingleArtifact.MERGED_MANIFEST`. It fails if `INTERNET` appears in
+  `uses-permission` or `uses-permission-sdk-23`, or if `application@allowBackup`
+  is absent or not `"false"`.
+- Wire the gate to `check` and `assemble` per variant, never `preBuild` (cycle
+  through `processManifest`). Unit-test the pure checker with five XML fixtures:
+  clean, `INTERNET`, `INTERNET` in `uses-permission-sdk-23`, missing
+  `allowBackup`, `allowBackup="true"`.
+- Android's `gradle-recipes` shows the task shape, but that repository carries no
+  licence metadata on GitHub. Use the API idea and write the task; do not copy
+  code.
+- The README says "no INTERNET, no runtime permissions", never "zero
+  permissions".
 
 ### Lock and encryption
 
@@ -62,8 +95,13 @@ no sync. The storage choice decides how much of that is enforceable.
 ## Alternatives rejected
 
 - **Room.** Adds KSP, schema export and Android dependencies to a model that is a
-  pure function of a small log. ChatSweep's plain-file store with atomic rename
-  is the verified house pattern.
+  pure function of a small log. The temp-file-plus-atomic-move pattern is right;
+  ChatSweep's `DecisionStore` also has a non-atomic copy fallback that must not be
+  copied.
+- **Okio.** At minSdk 26 it wraps the `java.nio` call we can write, and it does
+  not fsync.
+- **`kotlinx-datetime`.** `java.time` is available at API 26; no dependency and
+  no desugaring.
 - **`SharedPreferences`.** Cannot keep history or a replayable log.
 - **Raw SQLite.** More code than the problem needs; the queries are "all events".
 - **Cloud sync or backup.** Contradicts local-only, the sensitivity of the
@@ -76,7 +114,10 @@ no sync. The storage choice decides how much of that is enforceable.
 - The export file is the backup. Without a recent export, a lost phone is a lost
   record.
 - The log is plaintext to anyone with the unlocked device or root access.
-- A corrupted write can lose at most the final line; the rest still replays.
-- The file is small enough to rewrite on every event and to export in one go.
-- Tests cover round-trip, truncated tail, unknown kinds, atomic replace and the
-  manifest gate; none of them need a device.
+- A lost or truncated write leaves the previous file intact; a truncated tail is
+  discarded and repaired on the next save.
+- An unknown schema version freezes writes instead of risking a partial plant.
+- The file is small enough to rewrite on every event and to export in one go; one
+  `force` per save is acceptable because slips are rare.
+- The full test list is in [`docs/testing.md`](../testing.md); none of it needs a
+  device.

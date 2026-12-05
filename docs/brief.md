@@ -58,10 +58,14 @@ Kotlin, Jetpack Compose, JDK 17, compile/target SDK 36, minSdk 26. Package
 
 - Storage: one local JSONL event log, whole-file atomic rewrite, replay-derived
   state (ADR 0003).
+- Base: `cortinico/kotlin-android-template` (MIT), trimmed to one module; retain
+  the notice (ADR 0004).
+- Dependency: `kotlinx-serialization-json` only.
 - Backup: `allowBackup="false"` plus both exclusion rule files.
 - Network: none. A build check fails on `INTERNET` in the merged manifest.
 - Plant: pure `PlantGeometry` plus a Compose Canvas, static in v1 (ADR 0002).
 - Dates: the chosen `LocalDate` is stored; never derived from an instant.
+- Tests: [`testing.md`](testing.md).
 
 ## Acceptance
 

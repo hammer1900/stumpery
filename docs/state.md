@@ -12,8 +12,8 @@ check-in, no network, no account.
 
 ## Status
 
-**Pre-code.** Documents and decisions only. There is no Gradle build, no Kotlin,
-no manifest and no APK.
+**Pre-code.** Documentation is complete as of 2026-12-05; implementation starts
+2026-12-06. There is no Gradle build, no Kotlin, no manifest and no APK.
 
 | | |
 |---|---|
@@ -29,9 +29,23 @@ no manifest and no APK.
 - `README.md` — what it is and what it will not do.
 - `GLOSSARY.md` — the vocabulary the code and tests must use.
 - `docs/brief.md` — reconciled v1 scope, screens, acceptance.
+- `docs/repos.md` — the 2026-12-05 repository survey and what to take.
+- `docs/testing.md` — the v1 JVM test plan.
 - `docs/adr/0001-record-model.md` — one plant, branches, events, death, growth.
 - `docs/adr/0002-plant-rendering.md` — staged plant from pure geometry.
 - `docs/adr/0003-storage-and-privacy.md` — JSONL, no backup, no network.
+- `docs/adr/0004-base-and-dependencies.md` — template, one dependency, gate.
+
+## Base and dependencies
+
+- Fork `cortinico/kotlin-android-template` (MIT) at a pinned commit and trim it to
+  one `app` module. Keep the version catalog, detekt/ktlint, JVM tests and CI.
+  Retain the MIT notice.
+- Runtime dependency: `kotlinx-serialization-json` only. No Room, Okio,
+  `kotlinx-datetime`, Hilt, Ktor or Firebase.
+- Written here: `EventLogFile`, `EventCodec`, `Replay`, `PlantGeometry`, the
+  Canvas layer and the merged-manifest gate.
+- Full survey and licence notes: `docs/repos.md`; decision: ADR 0004.
 
 ## Decisions worth knowing
 
@@ -44,6 +58,8 @@ no manifest and no APK.
 - **One-branch plants die on the first slip.** Onboarding must say so.
 - **The public repository is generic.** The motivating case stays private; do
   not put it in docs, fixtures, tests or commits.
+- **No full app base.** One MIT template, one runtime dependency; the core is
+  ours. A full habit app carries the opposite model and too much to delete.
 - **Name check:** Stumpery has no Android app on Play or F-Droid as of
   2026-12-05. The final name and package are decided before the first release.
 
@@ -57,16 +73,19 @@ no manifest and no APK.
 
 ## Next
 
-1. Confirm or replace the working name; then freeze the package id.
-2. Scaffold the Gradle project with stable pins (not ChatSweep's
-   `9.0-milestone-1`), no `INTERNET`, `allowBackup="false"` and both rule files.
-3. Build the record model first: event log, replay, death, feed, stages, with the
-   JVM tests listed in the grill report (replay order, late entry, death
-   absorbing, day convention, DST/travel, bounds, idempotence, rename, growth,
-   persistence repair, migration, manifest gate).
-4. Then `PlantGeometry` and the five-stage drawing.
-5. Then the Compose screens in the order of the brief.
-6. Export last, before the first release.
+Implementation starts 2026-12-06.
+
+1. Fork or copy the template at a pinned commit; record the commit; keep the MIT
+   notice; trim to one `app` module.
+2. Set minSdk 26, the provisional application id, `allowBackup="false"`, both
+   exclusion rule files, no `INTERNET`, and the merged-manifest gate.
+3. Add the serialization plugin and `kotlinx-serialization-json`.
+4. Build the record model first: event log, replay, death, feed, stages. Follow
+   `docs/testing.md`; the pure model is the gate for everything else.
+5. Then `PlantGeometry` and the five-stage drawing (SplitMix64).
+6. Then the Compose screens in the order of the brief.
+7. Export last, before the first release. Freeze the name and package id before
+   the first install.
 
 ## Open decisions
 

@@ -16,16 +16,20 @@ in `../AGENTS.md`. They are not repeated here.
 
 ## Status
 
-Pre-code. Documents and decisions only, 2026-12-05. Detail and open decisions:
-[`docs/state.md`](docs/state.md).
+Pre-code. Documentation complete 2026-12-05; implementation starts 2026-12-06.
+Detail and open decisions: [`docs/state.md`](docs/state.md).
 
 ## Build and verify
 
-- Not scaffolded. When it is: JDK 17, Android SDK platform 36,
+- Base: `cortinico/kotlin-android-template` (MIT), pinned at fork time and
+  trimmed to one `app` module. Retain the MIT notice. Decision: ADR 0004.
+- One runtime dependency: `kotlinx-serialization-json`. Do not add another
+  without asking.
+- When scaffolded: JDK 17, Android SDK platform 36,
   `./gradlew testDebugUnitTest assembleDebug`.
-- Green means the JVM tests pass. The pure record model and plant geometry are
-  JVM-testable; nothing needs a device for them.
-- No device-only surface is planned in v1.
+- Green means the JVM tests in [`docs/testing.md`](docs/testing.md) pass. The
+  record model and plant geometry are JVM-testable; nothing needs a device.
+- The merged-manifest gate runs on `check` and `assemble`.
 
 ## Signing
 
@@ -78,12 +82,21 @@ Nothing yet. Planned shape:
 
 - Store the chosen `LocalDate`, never derive the date from an instant. Travel and
   timezone changes must not re-date history. No `systemDefault()` in the core.
+- The write protocol is a temp file in the same directory, `FileChannel.force(true)`,
+  then `Files.move(..., ATOMIC_MOVE, REPLACE_EXISTING)`. Do not copy chatsweep's
+  `DecisionStore` copy fallback; it truncates the target.
+- An unknown schema version is read-only. Never replay the part you understand
+  and show a partial plant.
+- Use SplitMix64, not `kotlin.random.Random(seed)`; Kotlin does not promise the
+  sequence across releases.
 - `allowBackup` defaults to true. Set it false and ship both
   `backup_rules.xml` and `data_extraction_rules.xml`; one flag is not enough on
   Android 12+.
 - "No network" is a claim about the merged manifest, not the source manifest.
   Add a build check that fails on `INTERNET`.
 - Do not copy chatsweep's Gradle `9.0-milestone-1`. Pin stable Gradle/AGP/Kotlin.
+- Copy code only from MIT, Apache-2.0, BSD or GPL-3.0-or-later, and keep the
+  notice. GPL-3.0-only code and NC assets are reading material.
 - The public repository is generic. Do not put the private motivating case in
   docs, fixtures, tests or commit messages. Keep it out of the repository.
 - The plant is staged, not proportional. Exactness lives in the herbarium and
@@ -99,6 +112,7 @@ Nothing yet. Planned shape:
 
 - No network permission, analytics, ads, notifications, accounts, or new
   permissions without asking.
+- No runtime dependency beyond `kotlinx-serialization-json` without asking.
 - No daily check-in, nudge, badge, streak hero, or advice. Silence is neutral.
 - No medical or efficacy claims. The app records; it does not treat or cure.
 - No real personal data in screenshots, fixtures, or tests.
