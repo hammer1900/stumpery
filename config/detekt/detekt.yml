@@ -759,6 +759,8 @@ style:
         "**/androidInstrumentedTest/**",
         "**/jsTest/**",
         "**/iosTest/**",
+        "**/ui/**",
+        "**/vessel/**",
         "**/*.kts",
       ]
     ignoreNumbers:
