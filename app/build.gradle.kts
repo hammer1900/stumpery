@@ -1,4 +1,6 @@
 import io.github.hammer1900.build.ManifestGatePlugin
+import java.io.File
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
@@ -11,6 +13,17 @@ plugins {
 }
 
 apply<ManifestGatePlugin>()
+
+/**
+ * The release key is read only if the properties file exists. Without it the release variant is
+ * unsigned, which is what F-Droid wants. Never create the key from the build.
+ */
+val signingPropertiesFile = File(System.getProperty("user.home"), ".android/stumpery-signing.properties")
+val signingProperties = if (signingPropertiesFile.isFile) {
+    Properties().apply { signingPropertiesFile.inputStream().use { load(it) } }
+} else {
+    null
+}
 
 android {
     namespace = "io.github.hammer1900.stumpery"
@@ -33,8 +46,25 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    signingConfigs {
+        if (signingProperties != null) {
+            val required = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+            val missing = required.filterNot { signingProperties.containsKey(it) }
+            require(missing.isEmpty()) {
+                "Missing ${missing.joinToString()} in $signingPropertiesFile"
+            }
+            create("release") {
+                storeFile = File(signingProperties.getProperty("storeFile"))
+                storePassword = signingProperties.getProperty("storePassword")
+                keyAlias = signingProperties.getProperty("keyAlias")
+                keyPassword = signingProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         getByName("release") {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
