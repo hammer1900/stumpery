@@ -1,0 +1,6 @@
+{"v":1,"id":"setup","kind":"setup","vesselId":"v1","localDate":"2026-01-01","seq":0,"ts":0,"data":{"mode":"SPLIT","tanks":[{"id":0,"name":"Mornings"},{"id":1,"name":"Evenings"},{"id":2}]}}
+{"v":1,"id":"s1","kind":"slip","vesselId":"v1","localDate":"2026-01-11","seq":1,"ts":10,"data":{"tankId":0}}
+{"v":1,"id":"r1","kind":"tankRenamed","vesselId":"v1","localDate":"2026-01-12","seq":2,"ts":20,"data":{"tankId":2,"name":"Nights"}}
+{"v":1,"id":"s2","kind":"slip","vesselId":"v1","localDate":"2026-01-21","seq":3,"ts":30,"data":{"tankId":1}}
+{"v":1,"id":"u1","kind":"slipUndone","vesselId":"v1","localDate":"2026-01-22","seq":4,"ts":40,"data":{"slipId":"s2"}}
+{"v":1,"id":"n1","kind":"note","vesselId":"v1","localDate":"2026-01-23","seq":5,"ts":50,"data":{"text":"annotation"}}
