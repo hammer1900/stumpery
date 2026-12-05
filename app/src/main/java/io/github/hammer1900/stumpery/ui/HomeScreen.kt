@@ -2,7 +2,6 @@ package io.github.hammer1900.stumpery.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
@@ -38,9 +36,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.hammer1900.stumpery.record.ReplayResult
 import io.github.hammer1900.stumpery.ui.theme.LocalStumperyPalette
 import io.github.hammer1900.stumpery.vessel.VesselView
@@ -48,8 +46,8 @@ import io.github.hammer1900.stumpery.vessel.formatDays
 import io.github.hammer1900.stumpery.vessel.toVesselView
 
 /**
- * Home: the habit name and rank on paper, one dark niche holding the vessel, and a quiet action.
- * Paper and glass; the light is the record. Facts only — no advice, no cheer, no daily check-in.
+ * Home: the habit name and the rank written on paper, and below them a shelf that holds the
+ * vessel and the one action. Paper and light; facts only: no advice, no cheer, no daily check-in.
  */
 @Suppress("LongMethod")
 @Composable
@@ -68,19 +66,19 @@ fun HomeScreen(
             .background(palette.background)
             .statusBarsPadding(),
     ) {
-        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 18.dp)) {
+        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp)) {
             HabitNameSwitcher(
                 name = displayHabitName(vessels, state),
                 vessels = vessels,
                 selected = state,
                 actions = actions,
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Crest(
                     light = view.mean / 60.0,
                     rank = view.rank,
-                    modifier = Modifier.size(48.dp),
+                    modifier = Modifier.size(44.dp),
                 )
                 Spacer(Modifier.width(12.dp))
                 Column {
@@ -98,31 +96,75 @@ fun HomeScreen(
             }
         }
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(22.dp))
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .padding(horizontal = 24.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(Brush.verticalGradient(listOf(palette.heroTop, palette.heroBottom))),
+                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                .background(palette.shelf),
         ) {
-            Vessel(
-                view = view,
-                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
-            )
+            ShelfBackdrop(Modifier.matchParentSize())
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .navigationBarsPadding()
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 14.dp),
+            ) {
+                Vessel(
+                    view = view,
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                )
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    QuietPill(
+                        label = "Record a slip",
+                        onClick = actions.recordSlip,
+                        onShelf = true,
+                    )
+                }
+            }
         }
+    }
+}
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.End,
-        ) {
-            QuietAction(label = "Record a slip", onClick = actions.recordSlip)
-        }
+/** The niche is a recess, not a card: a faint back light, a top shadow and a floor shadow. */
+@Composable
+private fun ShelfBackdrop(modifier: Modifier = Modifier) {
+    val palette = LocalStumperyPalette.current
+    Canvas(modifier) {
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(palette.moss.copy(alpha = 0.10f), Color.Transparent),
+                startY = 0f,
+                endY = size.height * 0.62f,
+            ),
+        )
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(palette.glow.copy(alpha = 0.045f), Color.Transparent),
+                center = Offset(size.width * 0.5f, size.height * 0.54f),
+                radius = size.width * 0.85f,
+            ),
+        )
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color.Black.copy(alpha = 0.30f), Color.Transparent),
+                startY = 0f,
+                endY = 28.dp.toPx(),
+            ),
+        )
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.12f)),
+                startY = size.height - 120.dp.toPx(),
+                endY = size.height,
+            ),
+        )
     }
 }
 
@@ -149,7 +191,9 @@ private fun HabitNameSwitcher(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .semantics { contentDescription = "Switch vessel" }
+                .semantics(mergeDescendants = true) {
+                    contentDescription = "Switch vessel. $name"
+                }
                 .clickable(role = Role.Button, onClickLabel = "Switch vessel") { open = true },
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -161,20 +205,20 @@ private fun HabitNameSwitcher(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
-            Spacer(Modifier.width(8.dp))
-            Canvas(Modifier.size(14.dp)) {
+            Spacer(Modifier.width(10.dp))
+            Canvas(Modifier.size(12.dp)) {
+                val stroke = 1.6.dp.toPx()
                 val color = palette.muted
-                val stroke = 1.4.dp.toPx()
                 drawLine(
                     color = color,
-                    start = Offset(size.width * 0.12f, size.height * 0.36f),
-                    end = Offset(size.width * 0.5f, size.height * 0.68f),
+                    start = Offset(size.width * 0.1f, size.height * 0.34f),
+                    end = Offset(size.width * 0.5f, size.height * 0.7f),
                     strokeWidth = stroke,
                 )
                 drawLine(
                     color = color,
-                    start = Offset(size.width * 0.5f, size.height * 0.68f),
-                    end = Offset(size.width * 0.88f, size.height * 0.36f),
+                    start = Offset(size.width * 0.5f, size.height * 0.7f),
+                    end = Offset(size.width * 0.9f, size.height * 0.34f),
                     strokeWidth = stroke,
                 )
             }
@@ -184,7 +228,7 @@ private fun HabitNameSwitcher(
             expanded = open,
             onDismissRequest = { open = false },
             containerColor = palette.surface,
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             tonalElevation = 0.dp,
             shadowElevation = 8.dp,
         ) {
@@ -231,61 +275,30 @@ private fun HabitNameSwitcher(
 @Composable
 private fun MenuRow(label: String, selected: Boolean, onClick: () -> Unit) {
     val palette = LocalStumperyPalette.current
-    Row(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Box(
-            modifier = Modifier
-                .size(6.dp)
-                .background(
-                    color = if (selected) palette.sage else Color.Transparent,
-                    shape = CircleShape,
-                ),
-        )
-        Spacer(Modifier.width(12.dp))
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = palette.text,
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            ),
+            color = if (selected) palette.moss else palette.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
-@Composable
-private fun QuietAction(label: String, onClick: () -> Unit) {
-    val palette = LocalStumperyPalette.current
-    val shape = RoundedCornerShape(50)
-    Box(
-        modifier = Modifier
-            .heightIn(min = 48.dp)
-            .clip(shape)
-            .background(palette.surface)
-            .border(1.dp, palette.line, shape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge.copy(
-                fontSize = 14.sp,
-                letterSpacing = 0.2.sp,
-            ),
-            color = palette.text,
-        )
-    }
-}
-
 private fun rankSubtitle(view: VesselView): String {
-    val unit = if (view.tanks.size == 1) "tank" else "tanks"
-    return "${formatDays(view.mean)} days · ${view.tanks.size} $unit"
+    val dayUnit = if (view.mean == 1.0) "day" else "days"
+    val tankUnit = if (view.tanks.size == 1) "tank" else "tanks"
+    return "${formatDays(view.mean)} $dayUnit · ${view.tanks.size} $tankUnit"
 }
 
 private fun displayHabitName(vessels: List<ReplayResult>, vessel: ReplayResult): String {

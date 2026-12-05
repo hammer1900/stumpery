@@ -1,6 +1,6 @@
 # Stumpery — state
 
-Last verified 2026-12-05. This is the public resumption point; private details
+Last verified 2026-12-06. This is the public resumption point; private details
 stay out of this repository.
 
 ## What it is
@@ -19,8 +19,11 @@ chrome is ADR 0007; the paper page, the 60-day glass and the seal are ADR 0008.
 
 **v2 implemented.** The scaffold, event log, codec, replay, rank, vessel
 geometry, Home, Setup, the slip/fall flow and the Chronicle exist. The v1 log
-migrates. Five Home goldens and the previews are in place. About/export/delete,
-per-vessel delete, habit rename and the release path are not built.
+migrates. Five Home goldens and the previews are in place. A second visual pass
+(2026-12-06) moved the day counts under each glass, made the seal a wax
+medallion, quieted the action to an outline and gave the niche depth.
+About/export/delete, per-vessel delete, habit rename and the release path are
+not built.
 
 | | |
 |---|---|
@@ -31,7 +34,7 @@ per-vessel delete, habit rename and the release path are not built.
 | Version | `0.1.0`, versionCode 1, unreleased; first tag planned `v0.1.0` |
 | Schema | v2; v1 migrates on read; future v3 is read-only |
 | Base | `cortinico/kotlin-android-template` @ `8270dd1…` |
-| Tests | 90 JVM tests, 5 Home goldens; 7 buildSrc gate tests |
+| Tests | 95 app tests (90 JVM + 5 Home goldens); 7 buildSrc gate tests |
 
 ## What exists
 
@@ -48,23 +51,27 @@ per-vessel delete, habit rename and the release path are not built.
   `UndoWindow`.
 - `vessel/`: pure `VesselGeometry`, display names with duplicate ordinals and the
   accessible summary.
-- `ui/`: paper page, bundled Lora/Raleway, 60-day glass vessel, the seal crest,
-  Home (name/rank on paper, one dark niche, quiet action), names-only switcher,
-  Setup (line fields, mode group, 2–10, neutral 4+ line, together confirmation),
-  Record/Fall/AlreadyDark dialogs, the Chronicle date rail, notices, previews.
-  The seal's interior is the mean against 60 days; its seven rungs light to the
-  current rank. The rank fill remains derived; there is no separate fill meter.
-- Edge-to-edge: `enableEdgeToEdge`, paper/night status bar, the hero below it,
+- `ui/`: paper page, bundled Lora/Raleway, 60-day glass vessel with specimen
+  labels, the wax-seal crest, Home (name/rank on paper, one dark recessed niche,
+  quiet outlined action), names-only switcher, Setup (line fields, mode group,
+  2–10, neutral 4+ line, together confirmation), Record/Fall/AlreadyDark
+  dialogs, the Chronicle date rail, notices, previews. The seal's interior is the
+  mean against 60 days; its seven rim notches light to the current rank. The rank
+  fill remains derived; there is no separate fill meter.
+- Edge-to-edge: `enableEdgeToEdge`, paper/night status bar, the niche below it,
   navigation-bar and IME padding. The merged-manifest gate still runs on
   `check` and `assemble`.
 - Five goldens at `app/src/test/snapshots/images`: 360×800 light knight,
   320×640 dark 200% banneret, split one-empty squire, all-empty prisoner,
-  champion. They show the paper page, the niche, the 60-day glass and the seal.
+  champion. They show the paper page, the recessed niche, the 60-day glass with
+  its name/day label, the wax seal and the quiet outlined action.
 - Interim device check 2026-12-05 on the TECNO KJ6 (Android 13, 360×820, dark,
   gesture nav) covered the previous visual build: the v1 demo log migrated to
   the habit name `Vessel`; Home, Setup with the 4+ line, the Record dialog and
-  the Chronicle were checked. The paper/glass/seal build has not been on a
-  phone; the fall and undo, 2/10 tanks and the 320dp/200% pass are still to do.
+  the Chronicle were checked. The paper/glass/seal build and the 2026-12-06
+  refinement have not been on a phone; the fall and undo, 2/10 tanks and the
+  320dp/200% pass are still to do. No phone is currently available, so the
+  device pass is blocked.
 
 ## The rule
 
@@ -103,7 +110,7 @@ means.
   is half a glass; the old max-normalised chart is gone. There is no average
   line or tag; the mean appears once in the rank line.
 - **The crest is the seal seen from above.** The interior light is mean / 60;
-  seven engraved rungs light to the current rank; gold at banneret and above;
+  seven rim notches light to the current rank; gold at banneret and above;
   the rank word stays for accessibility. No assets, no icon dependency.
 - **The merged manifest carries AndroidX's signature-level
   `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.** Not a runtime permission, not a

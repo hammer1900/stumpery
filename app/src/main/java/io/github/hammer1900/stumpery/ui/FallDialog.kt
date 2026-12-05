@@ -15,7 +15,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -75,20 +74,14 @@ fun FallDialog(
         text = { FallContent(state = state, slip = slip) },
         confirmButton = {
             if (open) {
-                TextButton(onClick = onUndo) {
-                    Text("Undo (${remaining}s)")
-                }
+                DialogAction(label = "Undo (${remaining}s)", onClick = onUndo, emphasised = true)
             } else {
-                TextButton(onClick = onDismiss) {
-                    Text("Close")
-                }
+                DialogAction(label = "Close", onClick = onDismiss)
             }
         },
         dismissButton = {
             if (open) {
-                TextButton(onClick = onDismiss) {
-                    Text("Close")
-                }
+                DialogAction(label = "Close", onClick = onDismiss)
             }
         },
     )
@@ -113,19 +106,21 @@ private fun FallContent(state: ReplayResult, slip: SlipRecord) {
                 withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) {
                     append(slip.daysLost.toString())
                 }
-                append(" days on $date.")
+                append(if (slip.daysLost == 1) " day on $date." else " days on $date.")
             },
             style = MaterialTheme.typography.bodyLarge,
             color = palette.text,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Now ${slip.rankAfter.title} · ${formatDays(slip.meanAfter)} days average.",
+            text = "Now ${slip.rankAfter.title} · ${formatDays(slip.meanAfter)} " +
+                "${dayWord(slip.meanAfter)} average.",
             style = MaterialTheme.typography.bodyMedium,
             color = palette.muted,
         )
         Text(
-            text = "Before ${formatDays(slip.meanBefore)} days · ${slip.rankBefore.title}.",
+            text = "Before ${formatDays(slip.meanBefore)} ${dayWord(slip.meanBefore)} · " +
+                "${slip.rankBefore.title}.",
             style = MaterialTheme.typography.bodyMedium,
             color = palette.muted,
         )
@@ -151,7 +146,7 @@ private fun FallContent(state: ReplayResult, slip: SlipRecord) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(palette.plate)
+                .background(palette.shelf)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
             Vessel(
@@ -162,6 +157,8 @@ private fun FallContent(state: ReplayResult, slip: SlipRecord) {
         }
     }
 }
+
+private fun dayWord(value: Double): String = if (value == 1.0) "day" else "days"
 
 private fun fallTitle(slip: SlipRecord): String =
     if (slip.rankBefore == slip.rankAfter) {
@@ -195,9 +192,7 @@ fun AlreadyDarkDialog(state: ReplayResult, slip: SlipRecord, onDismiss: () -> Un
             )
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close")
-            }
+            DialogAction(label = "Close", onClick = onDismiss)
         },
     )
 }

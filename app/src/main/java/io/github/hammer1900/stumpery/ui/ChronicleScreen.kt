@@ -2,12 +2,15 @@ package io.github.hammer1900.stumpery.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,11 +28,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
@@ -64,11 +68,17 @@ fun ChronicleScreen(
                     .background(palette.background)
                     .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 12.dp),
             ) {
-                TextButton(
-                    onClick = onBack,
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                Box(
+                    modifier = Modifier
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .clickable(role = Role.Button, onClick = onBack),
+                    contentAlignment = Alignment.CenterStart,
                 ) {
-                    Text("Back", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        text = "Back",
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = palette.moss,
+                    )
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -86,7 +96,13 @@ fun ChronicleScreen(
         },
     ) { padding ->
         if (slips.isEmpty()) {
-            Column(Modifier.fillMaxSize().padding(padding).padding(24.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = 24.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
                 Text(
                     text = "No slips recorded.",
                     style = MaterialTheme.typography.headlineMedium,

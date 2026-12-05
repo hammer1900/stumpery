@@ -35,11 +35,11 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
   hidden counter. Lost days are recorded, not stored as a penalty.
 - **The glass is measured against 60 days.** A 30-day tank is half a glass.
   There is no average line or tag; the mean appears once in the rank line.
-- **The crest is the vessel seen from above:** a seal whose interior light is
-  mean / 60 and whose seven engraved rungs light to the current rank. Gold at
-  banneret and above; the rank word stays, so state is not carried by colour
-  alone. The rank/fill formulas remain derived; the within-rank fill is no
-  longer a separate meter.
+- **The crest is the vessel seen from above:** a wax medallion whose glass eye
+  holds light at mean / 60 and whose seven rim notches light to the current rank.
+  Gold at banneret and above; the rank word stays, so state is not carried by
+  colour alone. The rank/fill formulas remain derived; the within-rank fill is
+  no longer a separate meter.
 - **No daily check-in.** A day with no slip is held. The app records slips; it
   does not ask for good days.
 

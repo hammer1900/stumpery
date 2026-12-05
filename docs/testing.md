@@ -109,7 +109,7 @@ edge-to-edge check.
 8. The accessible summary is one node: habit name, every tank name and day count,
    the rank and the average, for 1, 2, 3 and 10 tanks.
 9. Together and split layouts both render the glass and the rank. The seal lights
-   its seven rungs to the current rank; gold only at banneret and champion.
+   its seven rim notches to the current rank; gold only at banneret and champion.
 
 ## Manifest gate
 
@@ -123,8 +123,8 @@ also checks both backup rule files and the root/file domains. The wiring runs on
 
 - Five Home goldens: 360×800 light knight, 320×640 dark 200% banneret, split
   one-empty squire, all-empty prisoner, champion. Real phone heights, not a
-  1000dp canvas. They show the paper page, the niche, the 60-day glass and the
-  seal.
+  1000dp canvas. They show the paper page, the recessed niche, the 60-day glass
+  with its name/day label, the wax seal and the quiet outlined action.
 - Record with `./gradlew recordPaparazziDebug`; verify with
   `verifyPaparazziDebug`; Paparazzi is test-only.
 - Previews: Home light/dark, 2/3/10 tanks, Setup, Record, Fall, Chronicle, the
@@ -133,7 +133,7 @@ also checks both backup rule files and the root/file domains. The wiring runs on
 - One interim device pass: the TECNO 360×820 dark, API 33, and a 320dp/200% pass;
   Home, Setup with the 4+ line, the switcher, the Chronicle, the fall and undo,
   2 and 10 tanks. The ADR 0004 release pass and an API 35/36 edge-to-edge check
-  are still owed.
+  are still owed. No phone is currently available, so the device pass is blocked.
 - Paparazzi cannot see window insets, system bars or dialogs; a green golden is
   not a phone screenshot.
 

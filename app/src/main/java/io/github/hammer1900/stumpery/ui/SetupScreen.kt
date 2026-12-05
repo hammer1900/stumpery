@@ -427,7 +427,7 @@ private fun StepperButton(label: String, enabled: Boolean, onClick: () -> Unit) 
     val palette = LocalStumperyPalette.current
     Box(
         modifier = Modifier
-            .size(36.dp)
+            .size(48.dp)
             .background(
                 color = if (enabled) palette.surface else Color.Transparent,
                 shape = CircleShape,
@@ -441,7 +441,7 @@ private fun StepperButton(label: String, enabled: Boolean, onClick: () -> Unit) 
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.titleLarge,
             color = if (enabled) palette.text else palette.muted.copy(alpha = 0.4f),
         )
     }
@@ -460,6 +460,7 @@ private fun SetupBar(busy: Boolean, enabled: Boolean, onBegin: () -> Unit) {
         PrimaryPill(
             label = "Begin",
             onClick = onBegin,
+            modifier = Modifier.fillMaxWidth(),
             enabled = !busy && enabled,
         )
     }

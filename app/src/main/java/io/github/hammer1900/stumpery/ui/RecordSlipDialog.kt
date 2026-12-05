@@ -1,12 +1,14 @@
 package io.github.hammer1900.stumpery.ui
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -16,7 +18,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.hammer1900.stumpery.record.ReplayResult
@@ -69,17 +72,15 @@ fun RecordSlipDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            DialogAction(
+                label = "Record",
                 onClick = { onRecord(draft.tankId, draft.date) },
                 enabled = !busy,
-            ) {
-                Text("Record")
-            }
+                emphasised = true,
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
-            }
+            DialogAction(label = "Cancel", onClick = onDismiss)
         },
     )
 }
@@ -181,12 +182,12 @@ private fun DateStepper(
             color = palette.muted,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(
-                onClick = { onChange(date.minusDays(1)) },
+            DayStepButton(
+                label = "‹",
+                description = "Previous day",
                 enabled = date > earliest,
-            ) {
-                Text("‹", style = MaterialTheme.typography.titleLarge)
-            }
+                onClick = { onChange(date.minusDays(1)) },
+            )
             Text(
                 text = formatted,
                 style = MaterialTheme.typography.titleMedium,
@@ -194,17 +195,33 @@ private fun DateStepper(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(
-                onClick = { onChange(date.plusDays(1)) },
+            DayStepButton(
+                label = "›",
+                description = "Next day",
                 enabled = date < latest,
-            ) {
-                Text("›", style = MaterialTheme.typography.titleLarge)
-            }
+                onClick = { onChange(date.plusDays(1)) },
+            )
         }
         if (date != latest) {
-            TextButton(onClick = { onChange(latest) }) {
-                Text("Today")
-            }
+            DialogAction(label = "Today", onClick = { onChange(latest) })
         }
+    }
+}
+
+@Composable
+private fun DayStepButton(label: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+    val palette = LocalStumperyPalette.current
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .semantics { contentDescription = description }
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleLarge,
+            color = if (enabled) palette.text else palette.muted.copy(alpha = 0.4f),
+        )
     }
 }

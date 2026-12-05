@@ -27,9 +27,9 @@ habit is a vessel of light and a title you can lose.
   Nothing is stored as debt or a scar; the days that were lost are written down
   and crossed out.
 - **Light and the seal.** The glass is measured against the 60-day top of the
-  ladder. The crest is the vessel seen from above: seven rungs light to the
-  current rank, and the interior holds the same light. Gold at banneret and
-  above; champion is full; each rung starts dark. The within-rank fill stays
+  ladder. The crest is the vessel seen from above: seven rim notches light to the
+  current rank, and the glass eye holds the same light. Gold at banneret and
+  above; champion is full; each notch starts dark. The within-rank fill stays
   derived, not a separate meter.
 - **The chronicle** is derived per vessel from the log: every slip and every
   rank lost, with the days and the date. A late slip recomputes it; an undone

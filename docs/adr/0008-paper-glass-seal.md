@@ -1,9 +1,9 @@
 # Paper, glass and the seal
 
-Status: accepted 2026-12-05. Supersedes the Home visual clauses of ADR 0007 (the
-gradient hero, the pip signet, the fill meter, the full-width mint action) and
-the fill/glow drawing in ADR 0005. The rank, mean and fill formulas do not
-change; only how the record is drawn.
+Status: accepted 2026-12-05; refined 2026-12-06. Supersedes the Home visual
+clauses of ADR 0007 (the gradient hero, the pip signet, the fill meter, the
+full-width mint action) and the fill/glow drawing in ADR 0005. The rank, mean
+and fill formulas do not change; only how the record is drawn.
 
 ## Context
 
@@ -15,13 +15,22 @@ senior design review (the critique is the source for this ADR) found the idea
 right but the material absent: paper was a background colour, glass a gradient
 rectangle, light a mint fill.
 
+A second senior pass on 2026-12-06 found the remaining chart read: day counts
+floated above the glass, the dark medallion still looked like a dial, the white
+pill was the loudest thing on the page, and the niche was a flat slab. The
+refinement below moves the labels under the glass, turns the seal into a wax
+medallion, quiets the action to an outline and gives the niche a back light and
+a top shadow.
+
 ## Decision
 
 ### The material
 
 - A paper page with one dark niche. The habit name and the rank sit on the page
-  in ink at a 24dp gutter; the vessel lives in a single inset near-black niche
-  (radius 20) that runs from below the rank to the quiet action.
+  in ink at a 24dp gutter; the vessel lives in a full-width near-black niche
+  (top radius 24, square bottom at the navigation bar) that runs from below the
+  rank to the quiet action. The niche is a recess: a faint moss back light, a
+  28dp top shadow and a 120dp floor shadow, all drawn in Compose.
 - The light in the glass is the only saturated thing on the screen. The dark
   theme is the same page with paper swapped for night.
 - No gradient masthead, no wordmark, no fill meter, no third colour band. The
@@ -31,10 +40,14 @@ rectangle, light a mint fill.
 
 - The vessel is measured against the **60-day top of the ladder**, not against
   the fullest tank and not against the rank. A 30-day tank is half a glass.
-- One glass per tank, with the same 12dp top / 4dp bottom radius: a dark glass
-  field, a 8dp inner shadow at the rim, a vertical fill from glow to sage to
-  moss, a 1.2dp meniscus, a specular on the inside left, and seven etched ticks
-  at 3/7/12/20/30/45/60 on the inner left edge.
+- One glass per tank, with the same 20dp shoulder / 4dp base: a dark glass
+  field, a 14dp inner shadow at the rim, a vertical fill from glow to sage to
+  moss, a 1.6dp meniscus, a specular on the inside left, and seven etched ticks
+  at 3/7/12/20/30/45/60 on the inner right edge.
+- Under the shelf lip, each glass keeps a specimen label: the component name in
+  Raleway at 12sp over its day count in Lora at 16sp. At 200% the name drops to
+  a 7sp base and the count to a 9sp base; the full name stays in the accessible
+  summary. The day counts are no longer a row floating above the glass.
 - The empty tank is the same glass with nothing in it. Rust is not used for
   empty tanks or data; it is reserved for an irreversible action (the together
   confirmation).
@@ -43,10 +56,11 @@ rectangle, light a mint fill.
 
 ### The seal
 
-- The crest is the vessel seen from above, not a separate badge. A 48dp seal:
-  a dark medallion, a sweep rim, seven engraved rungs around a 270° arc lit to
-  the current rank, and the interior light at **mean / 60** with the same
-  meniscus.
+- The crest is the vessel seen from above, not a separate badge. A 44dp wax
+  medallion in the rank colour, with seven notches cut into the rim and lit to
+  the current rank, and a dark glass eye whose light is **mean / 60** with the
+  same meniscus. The medallion is stamped: a 1.5dp offset shadow, an inner
+  bevel and no outer plate.
 - Gold only at banneret and champion; rot at prisoner with a crack; sage through
   the middle. The rank word stays beside the seal. The pips are retired.
 - The rank/fill formulas remain in `record/` and the fill is still derived; the
@@ -65,9 +79,10 @@ rectangle, light a mint fill.
 
 ### Screens
 
-- **Home:** name (the name is the switcher, with a 14dp chevron and a 48dp
-  target), rank and fact on paper; the seal; the niche; a quiet 48dp pill at the
-  bottom right. The switcher menu lists vessels, History and New vessel.
+- **Home:** name (the name is the switcher, with a 12dp chevron and a 48dp
+  target), rank and fact on paper; the seal; the niche with the specimen labels;
+  a quiet 48dp **outlined** pill at the bottom right. The switcher menu lists
+  vessels, History and New vessel.
 - **Setup:** line fields instead of boxes, a two-row mode group with a selected
   tint, a compact `− 3 +` stepper, inline component fields, and the 4+ line in
   ink-2 (it is arithmetic, not an error). The together confirmation keeps rust.
@@ -84,8 +99,8 @@ rectangle, light a mint fill.
 
 ### Rhythm
 
-- 4dp base; 4/8/12/16/24/32/48. Page gutter 24. Radius 20 for the niche and
-  dialogs, 14 for menus, 12/4 for tanks, pill for the actions. Elevation 0 on
+- 4dp base; 4/8/12/16/24/32/48. Page gutter 24. Radius 24 for the niche, 24 for
+  dialogs, 16 for menus, 20/4 for tanks, pill for the actions. Elevation 0 on
   page content, 8 on menus, platform on dialogs; no decorative shadow on the
   action.
 
@@ -93,7 +108,7 @@ rectangle, light a mint fill.
 
 - The vessel is honest about absolute days: a 3-day tank is a sliver beside a
   60-day tank, which the old max-normalised glass hid.
-- The crest carries two facts at once: the rank (lit rungs) and the light
+- The crest carries two facts at once: the rank (lit rim notches) and the light
   (interior mean/60). The rank word remains the accessible signal.
 - The 320dp/200% caption has a documented exception to the 12sp floor; the full
   name remains in the accessible summary and the slip chooser.
@@ -111,4 +126,4 @@ rectangle, light a mint fill.
 - **A full-width mint CTA.** It treated a confessional action as growth
   marketing.
 - **A second meter for the within-rank fill.** The seal's light is the vessel's;
-  the rank word and rungs carry the rung.
+  the rank word and rim notches carry the rung.
