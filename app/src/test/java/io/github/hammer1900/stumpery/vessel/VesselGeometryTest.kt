@@ -38,11 +38,17 @@ class VesselGeometryTest {
     }
 
     @Test
-    fun `tanks scale against the fullest and the average line matches`() {
+    fun `the glass is measured against the 60-day top of the ladder`() {
         val geometry = computeVesselGeometry(view(listOf(30, 30, 0), mean = 20.0))
-        assertEquals(listOf(1f, 1f, 0f), geometry.tanks.map { it.fill })
-        assertEquals(0.667f, geometry.average, 0.001f)
+        assertEquals(listOf(0.5f, 0.5f, 0f), geometry.tanks.map { it.fill })
+        assertEquals(0.333f, geometry.average, 0.001f)
         assertEquals(listOf(false, false, true), geometry.tanks.map { it.isEmpty })
+    }
+
+    @Test
+    fun `sixty days is full and a longer tank is capped`() {
+        val geometry = computeVesselGeometry(view(listOf(60, 90), mean = 60.0))
+        assertEquals(listOf(1f, 1f), geometry.tanks.map { it.fill })
     }
 
     @Test

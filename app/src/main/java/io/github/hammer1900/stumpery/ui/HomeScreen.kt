@@ -2,13 +2,13 @@ package io.github.hammer1900.stumpery.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,15 +18,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,7 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -51,9 +48,10 @@ import io.github.hammer1900.stumpery.vessel.formatDays
 import io.github.hammer1900.stumpery.vessel.toVesselView
 
 /**
- * Home: the habit name, the rank crest, the vessel and one action. It states the record; it does
- * not advise, cheer, or ask for a daily check-in.
+ * Home: the habit name and rank on paper, one dark niche holding the vessel, and a quiet action.
+ * Paper and glass; the light is the record. Facts only — no advice, no cheer, no daily check-in.
  */
+@Suppress("LongMethod")
 @Composable
 fun HomeScreen(
     state: ReplayResult,
@@ -64,33 +62,66 @@ fun HomeScreen(
     val palette = LocalStumperyPalette.current
     val view = remember(state) { state.toVesselView() }
 
-    Box(
+    Column(
         modifier = modifier
             .fillMaxSize()
             .background(palette.background)
             .statusBarsPadding(),
     ) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            containerColor = palette.background,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            topBar = {
-                HomeHero(
-                    state = state,
-                    view = view,
-                    vessels = vessels,
-                    actions = actions,
+        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 18.dp)) {
+            HabitNameSwitcher(
+                name = displayHabitName(vessels, state),
+                vessels = vessels,
+                selected = state,
+                actions = actions,
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Crest(
+                    light = view.mean / 60.0,
+                    rank = view.rank,
+                    modifier = Modifier.size(48.dp),
                 )
-            },
-            bottomBar = { RecordBar(actions.recordSlip) },
-        ) { padding ->
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = view.rank.title,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = palette.text,
+                    )
+                    Text(
+                        text = rankSubtitle(view),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = palette.muted,
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(18.dp))
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(horizontal = 24.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(Brush.verticalGradient(listOf(palette.heroTop, palette.heroBottom))),
+        ) {
             Vessel(
                 view = view,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
             )
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            QuietAction(label = "Record a slip", onClick = actions.recordSlip)
         }
     }
 }
@@ -102,113 +133,92 @@ class HomeActions(
     val openChronicle: () -> Unit,
 )
 
+@Suppress("LongMethod")
 @Composable
-private fun HomeHero(
-    state: ReplayResult,
-    view: VesselView,
+private fun HabitNameSwitcher(
+    name: String,
     vessels: List<ReplayResult>,
-    actions: HomeActions,
-) {
-    val palette = LocalStumperyPalette.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(palette.plate)
-            .padding(horizontal = 22.dp, vertical = 10.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = displayHabitName(vessels, state),
-                style = MaterialTheme.typography.displayMedium,
-                color = palette.onPlate,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            VesselSwitcher(
-                vessels = vessels,
-                actions = actions,
-            )
-        }
-
-        Spacer(Modifier.height(10.dp))
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Crest(fill = view.fill, rank = view.rank, modifier = Modifier.size(56.dp))
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = view.rank.title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = palette.onPlate,
-                )
-                Text(
-                    text = rankSubtitle(view),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = 12.sp,
-                        lineHeight = 17.sp,
-                    ),
-                    color = palette.onPlate.copy(alpha = 0.65f),
-                )
-            }
-        }
-
-        Spacer(Modifier.height(12.dp))
-        FillMeter(fill = view.fill)
-    }
-}
-
-@Composable
-private fun VesselSwitcher(
-    vessels: List<ReplayResult>,
+    selected: ReplayResult,
     actions: HomeActions,
 ) {
     val palette = LocalStumperyPalette.current
     var open by remember { mutableStateOf(false) }
+
     Box {
-        Box(
+        Row(
             modifier = Modifier
-                .size(48.dp)
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
                 .semantics { contentDescription = "Switch vessel" }
                 .clickable(role = Role.Button, onClickLabel = "Switch vessel") { open = true },
-            contentAlignment = Alignment.Center,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            Text(
+                text = name,
+                style = MaterialTheme.typography.displayMedium,
+                color = palette.text,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            Spacer(Modifier.width(8.dp))
             Canvas(Modifier.size(14.dp)) {
-                val color = palette.onPlate.copy(alpha = 0.7f)
+                val color = palette.muted
+                val stroke = 1.4.dp.toPx()
                 drawLine(
                     color = color,
-                    start = Offset(size.width * 0.15f, size.height * 0.38f),
-                    end = Offset(size.width * 0.5f, size.height * 0.7f),
-                    strokeWidth = 1.5.dp.toPx(),
+                    start = Offset(size.width * 0.12f, size.height * 0.36f),
+                    end = Offset(size.width * 0.5f, size.height * 0.68f),
+                    strokeWidth = stroke,
                 )
                 drawLine(
                     color = color,
-                    start = Offset(size.width * 0.5f, size.height * 0.7f),
-                    end = Offset(size.width * 0.85f, size.height * 0.38f),
-                    strokeWidth = 1.5.dp.toPx(),
+                    start = Offset(size.width * 0.5f, size.height * 0.68f),
+                    end = Offset(size.width * 0.88f, size.height * 0.36f),
+                    strokeWidth = stroke,
                 )
             }
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            containerColor = palette.surface,
+            shape = RoundedCornerShape(14.dp),
+            tonalElevation = 0.dp,
+            shadowElevation = 8.dp,
+        ) {
+            Text(
+                text = "Vessels",
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.muted,
+                modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 4.dp),
+            )
             vessels.forEach { vessel ->
-                DropdownMenuItem(
-                    text = { Text(displayHabitName(vessels, vessel)) },
+                MenuRow(
+                    label = displayHabitName(vessels, vessel),
+                    selected = vessel.vesselId == selected.vesselId,
                     onClick = {
                         open = false
                         actions.selectVessel(vessel.vesselId)
                     },
                 )
             }
-            HorizontalDivider()
-            DropdownMenuItem(
-                text = { Text("History") },
+            HorizontalDivider(
+                color = palette.line,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            )
+            MenuRow(
+                label = "History",
+                selected = false,
                 onClick = {
                     open = false
                     actions.openChronicle()
                 },
             )
-            DropdownMenuItem(
-                text = { Text("New vessel") },
+            MenuRow(
+                label = "New vessel",
+                selected = false,
                 onClick = {
                     open = false
                     actions.newVessel()
@@ -219,48 +229,57 @@ private fun VesselSwitcher(
 }
 
 @Composable
-private fun FillMeter(fill: Double) {
+private fun MenuRow(label: String, selected: Boolean, onClick: () -> Unit) {
     val palette = LocalStumperyPalette.current
-    Box(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(3.dp)
-            .clip(RoundedCornerShape(2.dp))
-            .background(palette.onPlate.copy(alpha = 0.14f)),
+            .heightIn(min = 48.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .fillMaxWidth(fill.coerceIn(0.0, 1.0).toFloat())
-                .fillMaxHeight()
-                .background(crestColor(palette, fill)),
+                .size(6.dp)
+                .background(
+                    color = if (selected) palette.sage else Color.Transparent,
+                    shape = CircleShape,
+                ),
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = palette.text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
 @Composable
-private fun RecordBar(onRecordSlip: () -> Unit) {
+private fun QuietAction(label: String, onClick: () -> Unit) {
     val palette = LocalStumperyPalette.current
-    Surface(color = palette.background, tonalElevation = 3.dp) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
-            HorizontalDivider(color = palette.line)
-            Button(
-                onClick = onRecordSlip,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 12.dp)
-                    .heightIn(min = 52.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = palette.moss,
-                    contentColor = palette.background,
-                ),
-            ) {
-                Text(
-                    text = "Record a slip",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
-        }
+    val shape = RoundedCornerShape(50)
+    Box(
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .background(palette.surface)
+            .border(1.dp, palette.line, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontSize = 14.sp,
+                letterSpacing = 0.2.sp,
+            ),
+            color = palette.text,
+        )
     }
 }
 

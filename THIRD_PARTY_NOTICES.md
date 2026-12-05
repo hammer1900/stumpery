@@ -42,3 +42,19 @@ Test-only, Apache License 2.0.
 
 Test-only, Eclipse Public License 1.0.
 <https://junit.org/junit4/>
+
+## Lora and Raleway
+
+Bundled typefaces, SIL Open Font License 1.1.
+
+- Lora: Copyright 2011 The Lora Project Authors
+  (<https://github.com/cyrealtype/Lora-Cyrillic>), with Reserved Font Name
+  "Lora".
+- Raleway: Copyright 2010 The Raleway Project Authors
+  (<https://github.com/theleagueof/raleway>), with Reserved Font Name
+  "Raleway".
+
+The full OFL text ships with the APK at
+`app/src/main/assets/licenses/lora-OFL.txt` and
+`app/src/main/assets/licenses/raleway-OFL.txt`; the typefaces are not used as
+web fonts and the app makes no request for them.

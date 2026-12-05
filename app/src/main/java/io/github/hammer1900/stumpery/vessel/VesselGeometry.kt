@@ -38,9 +38,11 @@ data class VesselGeometry(
     val maxDays: Int,
 )
 
+/** The glass is measured against the top of the ladder: 60 days is full. */
+const val VESSEL_SCALE_DAYS = 60
+
 fun computeVesselGeometry(view: VesselView): VesselGeometry {
-    val maxDays = view.tanks.maxOfOrNull { it.days } ?: 0
-    val scale = maxOf(maxDays, 1)
+    val scale = VESSEL_SCALE_DAYS.toFloat()
     val tanks = view.tanks.map { tank ->
         TankGeometry(
             id = tank.id,
@@ -55,7 +57,7 @@ fun computeVesselGeometry(view: VesselView): VesselGeometry {
         glow = view.fill.coerceIn(0.0, 1.0).toFloat(),
         rank = view.rank,
         mean = view.mean,
-        maxDays = maxDays,
+        maxDays = VESSEL_SCALE_DAYS,
     )
 }
 

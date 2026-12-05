@@ -174,9 +174,9 @@ internal fun CrestPreview() {
     StumperyTheme(darkTheme = true) {
         val palette = LocalStumperyPalette.current
         Row(Modifier.background(palette.plate).padding(16.dp)) {
-            Crest(fill = 0.0, rank = Rank.PRISONER, modifier = Modifier.size(64.dp))
-            Crest(fill = 0.5, rank = Rank.KNIGHT, modifier = Modifier.size(64.dp))
-            Crest(fill = 1.0, rank = Rank.CHAMPION, modifier = Modifier.size(64.dp))
+            Crest(light = 0.0, rank = Rank.PRISONER, modifier = Modifier.size(64.dp))
+            Crest(light = 0.58, rank = Rank.KNIGHT, modifier = Modifier.size(64.dp))
+            Crest(light = 1.0, rank = Rank.CHAMPION, modifier = Modifier.size(64.dp))
         }
     }
 }

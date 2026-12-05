@@ -1,20 +1,29 @@
 package io.github.hammer1900.stumpery.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,6 +41,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /** The record: every slip, date, tank, lost days and rank change, newest first. */
+@Suppress("LongMethod")
 @Composable
 fun ChronicleScreen(
     state: ReplayResult,
@@ -49,36 +59,43 @@ fun ChronicleScreen(
         containerColor = palette.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
+            Column(
+                Modifier
                     .background(palette.background)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 12.dp),
             ) {
-                TextButton(onClick = onBack) {
-                    Text("Back")
+                TextButton(
+                    onClick = onBack,
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                ) {
+                    Text("Back", style = MaterialTheme.typography.labelLarge)
                 }
-                Column(Modifier.padding(start = 8.dp)) {
-                    Text(
-                        text = state.habitName,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = palette.text,
-                    )
-                    Text(
-                        text = "Chronicle",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = palette.muted,
-                    )
-                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = state.habitName,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = palette.text,
+                )
+                Text(
+                    text = "Chronicle",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.muted,
+                )
             }
+            HorizontalDivider(color = palette.line)
         },
     ) { padding ->
         if (slips.isEmpty()) {
             Column(Modifier.fillMaxSize().padding(padding).padding(24.dp)) {
                 Text(
                     text = "No slips recorded.",
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = palette.text,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "The record starts with the first slip.",
+                    style = MaterialTheme.typography.bodyMedium,
                     color = palette.muted,
                 )
             }
@@ -90,56 +107,102 @@ fun ChronicleScreen(
                     vertical = 8.dp,
                 ),
             ) {
-                items(slips, key = { it.id }) { slip ->
-                    ChronicleEntry(slip)
+                itemsIndexed(slips, key = { _, slip -> slip.id }) { index, slip ->
+                    ChronicleEntry(slip = slip, isLast = index == slips.lastIndex)
                 }
             }
         }
     }
 }
 
+@Suppress("LongMethod")
 @Composable
-private fun ChronicleEntry(slip: SlipRecord) {
+private fun ChronicleEntry(slip: SlipRecord, isLast: Boolean) {
     val palette = LocalStumperyPalette.current
     val date = slip.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+    val accent = if (slip.alreadyDark) palette.muted else palette.moss
 
-    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-        Text(
-            text = date,
-            style = MaterialTheme.typography.labelSmall,
-            color = palette.muted,
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = slip.tankName,
-            style = MaterialTheme.typography.titleMedium,
-            color = palette.text,
-        )
-        Spacer(Modifier.height(2.dp))
-        if (slip.alreadyDark) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        Column(
+            modifier = Modifier.width(18.dp).fillMaxHeight(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier
+                    .padding(top = 5.dp)
+                    .size(7.dp)
+                    .background(accent, CircleShape),
+            )
+            if (!isLast) {
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .weight(1f)
+                        .background(palette.line),
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 14.dp, bottom = 18.dp),
+        ) {
             Text(
-                text = "Already dark. Rank held at ${slip.rankAfter.title}.",
-                style = MaterialTheme.typography.bodyMedium,
+                text = date,
+                style = MaterialTheme.typography.labelSmall,
                 color = palette.muted,
             )
-        } else {
+            Spacer(Modifier.height(2.dp))
             Text(
-                text = buildAnnotatedString {
-                    append("Lost ")
-                    withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) {
-                        append("${slip.daysLost} ${if (slip.daysLost == 1) "day" else "days"}")
-                    }
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.muted,
-            )
-            Text(
-                text = "${slip.rankBefore.title} → ${slip.rankAfter.title}",
-                style = MaterialTheme.typography.bodyLarge,
+                text = slip.tankName,
+                style = MaterialTheme.typography.titleLarge,
                 color = palette.text,
             )
+            Spacer(Modifier.height(4.dp))
+            if (slip.alreadyDark) {
+                Text(
+                    text = "Rank held at ${slip.rankAfter.title}.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.muted,
+                )
+            } else {
+                Text(
+                    text = buildAnnotatedString {
+                        append("Lost ")
+                        withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) {
+                            append(slip.daysLost.toString())
+                        }
+                        append(if (slip.daysLost == 1) " day" else " days")
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.muted,
+                )
+                Spacer(Modifier.height(4.dp))
+                RankPill(
+                    text = "${slip.rankBefore.title} → ${slip.rankAfter.title}",
+                    color = accent,
+                )
+            }
         }
-        Spacer(Modifier.height(8.dp))
-        HorizontalDivider(color = palette.line)
+    }
+}
+
+@Composable
+private fun RankPill(text: String, color: androidx.compose.ui.graphics.Color) {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = androidx.compose.ui.graphics.Color.Transparent,
+        border = BorderStroke(1.dp, color.copy(alpha = 0.45f)),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = color,
+            maxLines = 1,
+            softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+        )
     }
 }

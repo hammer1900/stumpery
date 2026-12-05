@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -31,6 +32,8 @@ import io.github.hammer1900.stumpery.record.ReplayResult
 import io.github.hammer1900.stumpery.record.TankState
 import io.github.hammer1900.stumpery.ui.theme.LocalStumperyPalette
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 /** Record a slip: one tank, a date (today by default, never future), then confirm. */
 @Composable
@@ -49,6 +52,7 @@ fun RecordSlipDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.surface,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
         title = {
             Text(
                 text = "Record a slip",
@@ -138,7 +142,8 @@ private fun TankChooser(
                         onClick = { onSelect(tank.id) },
                         role = Role.RadioButton,
                     )
-                    .padding(vertical = 6.dp),
+                    .heightIn(min = 48.dp)
+                    .padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 RadioButton(selected = selectedId == tank.id, onClick = null)
@@ -168,17 +173,23 @@ private fun DateStepper(
     onChange: (LocalDate) -> Unit,
 ) {
     val palette = LocalStumperyPalette.current
+    val formatted = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
     Column {
+        Text(
+            text = "Date",
+            style = MaterialTheme.typography.labelSmall,
+            color = palette.muted,
+        )
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(
                 onClick = { onChange(date.minusDays(1)) },
                 enabled = date > earliest,
             ) {
-                Text("−")
+                Text("‹", style = MaterialTheme.typography.titleLarge)
             }
             Text(
-                text = date.toString(),
-                style = MaterialTheme.typography.bodyLarge,
+                text = formatted,
+                style = MaterialTheme.typography.titleMedium,
                 color = palette.text,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f),
@@ -187,7 +198,7 @@ private fun DateStepper(
                 onClick = { onChange(date.plusDays(1)) },
                 enabled = date < latest,
             ) {
-                Text("+")
+                Text("›", style = MaterialTheme.typography.titleLarge)
             }
         }
         if (date != latest) {
