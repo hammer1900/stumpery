@@ -40,21 +40,20 @@ Avoided: Room (machinery for "all events"), Okio (at minSdk 26 it wraps
 API 26), Jimfs (cannot model power loss), `jsonl-serialization` (0.1.0 alpha, no
 tests).
 
-## Plant
+## Vessel
 
-No repo to build on. Write a small pure-Kotlin generator; every candidate produces
-emergent branches, and Stumpery needs declared ones.
+No asset or illustration repo. The vessel is Compose geometry: one or three
+tanks, the average line, a crest, fill and glow. It is deterministic and derived
+from the log, so there is nothing to commission, license or scale. Paparazzi
+snapshots it (see Visual tooling).
 
-| Repo | Licence | ★ | Use |
-|---|---|---|---|
-| [igr/gart](https://github.com/igr/gart) | BSD-2-Clause | 221 | Node/parent structure and seeded-RNG discipline; branch count is emergent |
-| [phrag/SobrieTree](https://github.com/phrag/SobrieTree) | GPL-3.0-or-later | 0 | Deterministic single-stem View painter; silhouette reference |
-| [V9vek/Fractal-Trees](https://github.com/V9vek/Fractal-Trees) | none | 39 | Avoid: no licence, all rights reserved |
-
-`SobrieTree` is the 0-star case worth taking seriously: 150 readable lines, a
-deterministic painter, and a matching licence. Stars did not decide.
+The old plant survey (`gart`, `SobrieTree`) is historical and no longer part of
+the plan.
 
 ## Domain references
+
+These informed the record and the anti-check-in stance. The rank ladder is new
+and has no direct prior art.
 
 | Repo | Licence | ★ | Take | Avoid |
 |---|---|---|---|---|
@@ -91,8 +90,8 @@ deterministic painter, and a matching licence. Stars did not decide.
 | [wandb/openui](https://github.com/wandb/openui) | Apache-2.0 | 22,818 | Prompt-to-web UI, exploration only |
 | [abi/screenshot-to-code](https://github.com/abi/screenshot-to-code) | MIT | 81,577 | Screenshot-to-HTML, exploration only |
 
-No tool here fixes a weak asset. The plant is a separate art problem: a fixed
-stage pack or a commissioned modular kit. A wireframe tells you where things sit;
+No tool here fixes a weak asset. The vessel is Compose geometry, not an asset:
+tanks, the average line, fill and glow. A wireframe tells you where things sit;
 Paparazzi tells you what Compose actually renders.
 
 ## Rejected as a base

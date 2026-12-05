@@ -5,9 +5,9 @@ in `../AGENTS.md`. They are not repeated here.
 
 ## Identity
 
-- A quiet Android record of a habit you are stepping away from: one plant with
-  user-named branches, slips that cut a branch into a herbarium, and a plant that
-  dies when it has no living branches left.
+- A quiet Android record of a habit you are stepping away from: one vessel with
+  one or three tanks, a title that is the average of the tanks, and a fall that
+  empties one tank and takes the title with it.
 - Package id: `io.github.hammer1900.stumpery`. **Provisional.** The display name
   is also provisional; both are fixed before the first release.
 - Repo: <https://github.com/hammer1900/stumpery> (not created yet) ·
@@ -16,8 +16,9 @@ in `../AGENTS.md`. They are not repeated here.
 
 ## Status
 
-Pre-code. Documentation complete 2026-12-05; implementation starts 2026-12-06.
-Detail and open decisions: [`docs/state.md`](docs/state.md).
+Pre-code. The vessel/rank pivot is approved 2026-12-05. The docs and the two
+grills come before code. Detail and open decisions:
+[`docs/state.md`](docs/state.md).
 
 ## Build and verify
 
@@ -30,7 +31,7 @@ Detail and open decisions: [`docs/state.md`](docs/state.md).
 - Visual checks: `./gradlew recordPaparazziDebug` to write goldens,
   `verifyPaparazziDebug` in CI. Paparazzi is test-only and never ships.
 - Green means the JVM tests in [`docs/testing.md`](docs/testing.md) pass and the
-  Paparazzi goldens match. The record model and plant geometry are JVM-testable;
+  Paparazzi goldens match. The rank model and vessel geometry are JVM-testable;
   nothing needs a device for them.
 - The merged-manifest gate runs on `check` and `assemble`.
 
@@ -77,8 +78,8 @@ is immutable.
 
 Nothing yet. Planned shape:
 
-- `record/` — event log, replay, derived plant state.
-- `plant/` — pure geometry and stage rules.
+- `record/` — event log, replay, tanks, rank.
+- `vessel/` — pure geometry, fill, glow.
 - `ui/` — Compose screens and theme.
 
 ## Known traps
@@ -89,9 +90,21 @@ Nothing yet. Planned shape:
   then `Files.move(..., ATOMIC_MOVE, REPLACE_EXISTING)`. Do not copy chatsweep's
   `DecisionStore` copy fallback; it truncates the target.
 - An unknown schema version is read-only. Never replay the part you understand
-  and show a partial plant.
-- Use SplitMix64, not `kotlin.random.Random(seed)`; Kotlin does not promise the
-  sequence across releases.
+  and show a partial vessel.
+- Rank = the highest rung whose threshold is at or below `floor(mean(tanks))`. It
+  is derived from the log, never stored as a streak.
+- One empty tank at a gate costs one rank from peasant through knight. The
+  ladder's spacing is a rule: each rung is at most two-thirds of the next.
+- Two empty tanks at knight average 10, which is freeman: three ranks, not two.
+  This is accepted; do not "fix" it without asking.
+- All tanks empty is prisoner. The floor clamps; no debt, scar, cooldown or
+  hidden counter.
+- Together mode is a cliff; split mode is a slide. State both at setup.
+- A slip on an already-empty tank is logged but does not move the rank.
+- The title is derived; the chronicle records the lost days. Do not store a rank
+  or a streak.
+- The vessel is Compose geometry, not an asset. No plant, branch rig, Rive or
+  Lottie.
 - `allowBackup` defaults to true. Set it false and ship both
   `backup_rules.xml` and `data_extraction_rules.xml`; one flag is not enough on
   Android 12+.
@@ -106,13 +119,6 @@ Nothing yet. Planned shape:
   Roborazzi; do not downgrade the app to satisfy the test tool.
 - The public repository is generic. Do not put the private motivating case in
   docs, fixtures, tests or commit messages. Keep it out of the repository.
-- The plant is staged, not proportional. Exactness lives in the herbarium and
-  the per-branch day counts.
-- Branch names and slip definitions are snapshotted into specimens. Renaming a
-  branch must not relabel the past.
-- A cut branch is not alive until its shoot returns after seven held days. The
-  plant dies the moment no branch is alive; a one-branch plant therefore dies on
-  its first slip. Say so during onboarding.
 - The name and package id are provisional until the first release.
 
 ## Do not
@@ -120,6 +126,8 @@ Nothing yet. Planned shape:
 - No network permission, analytics, ads, notifications, accounts, or new
   permissions without asking.
 - No runtime dependency beyond `kotlinx-serialization-json` without asking.
+- No plant, illustration pack, branch rig, Rive, Lottie or 3D pipeline.
+- No debt, scar, cooldown or hidden rank penalty at the floor.
 - No daily check-in, nudge, badge, streak hero, or advice. Silence is neutral.
 - No medical or efficacy claims. The app records; it does not treat or cure.
 - No real personal data in screenshots, fixtures, or tests.

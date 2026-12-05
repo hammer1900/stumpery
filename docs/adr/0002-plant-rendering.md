@@ -1,6 +1,7 @@
 # A staged plant drawn from pure geometry
 
-Status: accepted 2026-12-05.
+Status: **superseded by ADR 0005 (2026-12-05).** The plant rendering is
+historical; the vessel is now the hero.
 
 ## Context
 

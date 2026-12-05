@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stumpery — how the rank works</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Raleway:wght@300;400;500;600&display=swap');
+
+  :root {
+    --paper: #F4F1E8;
+    --ink: #1F2A24;
+    --muted: #6E766C;
+    --line: #D8D3C4;
+    --moss: #4F6F52;
+    --sage: #8FA98F;
+    --rust: #A65B3C;
+    --gold: #B08A2E;
+    --card: #FBF9F3;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 36px;
+    background: #E7E2D4;
+    color: var(--ink);
+    font-family: 'Raleway', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet { max-width: 1100px; margin: 0 auto; }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1 {
+    font-family: 'Lora', Georgia, serif;
+    font-weight: 500;
+    font-size: 34px;
+    letter-spacing: -.01em;
+    margin: 6px 0 8px;
+  }
+
+  h2 {
+    font-family: 'Lora', Georgia, serif;
+    font-weight: 500;
+    font-size: 20px;
+    margin: 0 0 14px;
+  }
+
+  .lede {
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 760px;
+    color: #4E564E;
+    margin: 0;
+  }
+
+  section {
+    border-top: 1px solid var(--line);
+    margin-top: 30px;
+    padding-top: 24px;
+  }
+
+  .formula {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    flex-wrap: wrap;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-top: 18px;
+  }
+
+  .formula .eq {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 24px;
+    color: var(--ink);
+  }
+
+  .formula .note {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .ladderwrap {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 10px 4px;
+  }
+
+  .ladder { width: 100%; height: auto; display: block; }
+
+  .example {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 30px;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px;
+  }
+
+  .tankdays {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 6px;
+  }
+
+  .tankdays div {
+    width: 64px;
+    text-align: center;
+    font-family: 'Lora', Georgia, serif;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .tankarea {
+    position: relative;
+    height: 160px;
+    display: flex;
+    gap: 18px;
+    align-items: flex-end;
+  }
+
+  .tank {
+    position: relative;
+    width: 64px;
+    height: 160px;
+    border: 1px solid var(--line);
+    border-radius: 8px 8px 4px 4px;
+    background: #EFEBDF;
+    overflow: hidden;
+  }
+
+  .tank .fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(180deg, #7F9B78, #4F6F52);
+  }
+
+  .tank.empty .fill { background: #2A2F2B; height: 0 !important; }
+  .tank.empty { border-color: var(--rust); }
+
+  .tank .tankday {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -24px;
+    text-align: center;
+    font-family: 'Lora', Georgia, serif;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .tank .tanklabel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -24px;
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .avgline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px dashed var(--rust);
+    pointer-events: none;
+  }
+
+  .avgline span {
+    position: absolute;
+    right: 0;
+    top: -18px;
+    font-size: 10px;
+    color: var(--rust);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: var(--card);
+    padding-left: 6px;
+  }
+
+  .tanklabels {
+    display: flex;
+    gap: 18px;
+    margin-top: 32px;
+  }
+
+  .tanklabels div {
+    width: 64px;
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .math {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #4E564E;
+  }
+
+  .math .sum {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 22px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .math .result {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 18px;
+    color: var(--moss);
+    margin: 8px 0;
+  }
+
+  .math p { margin: 6px 0 0; font-size: 12px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .case {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 15px 13px;
+  }
+
+  .case.warn { border-color: var(--rust); }
+  .case.floor { border-style: dashed; }
+
+  .casehead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .tag {
+    font-size: 8px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .case.warn .tag { color: var(--rust); }
+  .case.floor .tag { color: var(--rust); }
+
+  .minitanks {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+    height: 44px;
+    margin-bottom: 9px;
+  }
+
+  .mini {
+    width: 9px;
+    height: 44px;
+    background: #EFEBDF;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mini .mfill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--moss);
+  }
+
+  .mini.empty .mfill { height: 0 !important; }
+  .mini.empty { border-color: var(--rust); }
+
+  .casemath {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .casemath b { color: var(--ink); font-weight: 600; }
+
+  .caseresult {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .caseresult b { color: var(--moss); }
+  .case.warn .caseresult b { color: var(--rust); }
+  .caseresult span {
+    display: block;
+    font-family: 'Raleway', sans-serif;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  .titles {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .titlecard {
+    width: 220px;
+    border-radius: 10px;
+    padding: 16px;
+    color: #E9E5D8;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .titlecard .crest { display: block; width: 34px; height: 42px; margin-bottom: 12px; }
+  .titlecard .name { font-family: 'Lora', Georgia, serif; font-size: 19px; }
+  .titlecard .pct { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; margin-top: 4px; }
+
+  .titlecard.rot { background: #171B18; }
+  .titlecard.rot .crest { fill: #454D47; }
+  .titlecard.rot .name { color: #A7AFA7; }
+  .titlecard.rot .crack { stroke: #5A625B; }
+
+  .titlecard.dim { background: #222A24; }
+  .titlecard.dim .crest { fill: #4C6750; filter: drop-shadow(0 0 6px rgba(143,169,143,.35)); }
+  .titlecard.dim .name { color: #D8DCCF; }
+
+  .titlecard.glow { background: radial-gradient(circle at 50% 30%, #38452F, #1E251C 70%); }
+  .titlecard.glow .crest { fill: #C9A85A; filter: drop-shadow(0 0 10px rgba(201,168,90,.65)); }
+  .titlecard.glow .name { color: #F1E7C8; }
+
+  .meter {
+    height: 3px;
+    background: rgba(255,255,255,.12);
+    border-radius: 2px;
+    margin-top: 14px;
+    overflow: hidden;
+  }
+
+  .meter i { display: block; height: 100%; background: currentColor; }
+
+  .titlesnote {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #4E564E;
+    max-width: 700px;
+    margin-top: 14px;
+  }
+
+  .modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .mode {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px;
+  }
+
+  .mode h3 {
+    font-family: 'Lora', Georgia, serif;
+    font-weight: 500;
+    font-size: 16px;
+    margin: 0 0 12px;
+  }
+
+  .mode .row { display: flex; gap: 8px; align-items: flex-end; height: 70px; margin-bottom: 12px; }
+  .mode .bar { width: 22px; height: 70px; background: #EFEBDF; border: 1px solid var(--line); border-radius: 3px; position: relative; overflow: hidden; }
+  .mode .bar i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--moss); }
+  .mode .bar.empty { border-color: var(--rust); }
+  .mode .bar.empty i { height: 0 !important; }
+  .mode p { font-size: 12px; line-height: 1.55; color: #4E564E; margin: 0; }
+
+  .approve {
+    margin-top: 34px;
+    background: var(--ink);
+    color: #E9E5D8;
+    border-radius: 10px;
+    padding: 22px 24px;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .approve b { color: #F1E7C8; }
+  .approve em { color: #C9A85A; font-style: normal; }
+  .approve .small { display: block; margin-top: 10px; font-size: 11px; color: #AAB3A8; }
+
+  @media (max-width: 900px) {
+    .example { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 620px) {
+    body { padding: 18px; }
+    .grid { grid-template-columns: 1fr; }
+    .modes { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="eyebrow">Stumpery · the rank, on one page</div>
+  <h1>How the fall works</h1>
+  <p class="lede">The rank is not a streak counter. It is the average of the tanks, read against a ladder. A slip empties one tank. The average falls, so the title falls. Nothing is stored as a debt; the days that were lost are simply no longer in the light.</p>
+
+  <div class="formula">
+    <div class="eq">rank = (tank A + tank B + tank C) ÷ 3</div>
+    <div class="note">One tank if P/M/O are kept together. Three if split.<br>All three empty = 0 = prisoner.</div>
+  </div>
+
+  <section>
+    <h2>1 · The ladder</h2>
+    <div class="ladderwrap">
+      <svg class="ladder" viewBox="0 0 1120 180" role="img" aria-label="The rank ladder from prisoner at 0 days to champion at 60 days">
+        <line x1="80" y1="110" x2="1060" y2="110" stroke="#1F2A24" stroke-width="2"/>
+        <g stroke="#1F2A24" stroke-width="1.5">
+          <line x1="80" y1="102" x2="80" y2="118"/>
+          <line x1="129" y1="102" x2="129" y2="118"/>
+          <line x1="194" y1="102" x2="194" y2="118"/>
+          <line x1="276" y1="102" x2="276" y2="118"/>
+          <line x1="407" y1="102" x2="407" y2="118"/>
+          <line x1="570" y1="102" x2="570" y2="118"/>
+          <line x1="815" y1="102" x2="815" y2="118"/>
+          <line x1="1060" y1="102" x2="1060" y2="118"/>
+        </g>
+        <g fill="#4F6F52">
+          <circle cx="80" cy="110" r="4"/>
+          <circle cx="129" cy="110" r="4"/>
+          <circle cx="194" cy="110" r="4"/>
+          <circle cx="276" cy="110" r="4"/>
+          <circle cx="407" cy="110" r="4"/>
+          <circle cx="570" cy="110" r="4"/>
+          <circle cx="815" cy="110" r="4"/>
+          <circle cx="1060" cy="110" r="4" fill="#B08A2E"/>
+        </g>
+        <g font-family="Lora, Georgia, serif" font-size="13" fill="#1F2A24">
+          <text x="58" y="78" text-anchor="start">prisoner</text>
+          <text x="136" y="78" text-anchor="start">peasant</text>
+          <text x="194" y="78" text-anchor="start">freeman</text>
+          <text x="276" y="78" text-anchor="start">soldier</text>
+          <text x="407" y="78" text-anchor="start">squire</text>
+          <text x="570" y="78" text-anchor="start">knight</text>
+          <text x="815" y="78" text-anchor="start">banneret</text>
+          <text x="1060" y="78" text-anchor="end">champion</text>
+        </g>
+        <g font-family="Raleway, sans-serif" font-size="10" fill="#6E766C" text-anchor="middle">
+          <text x="80" y="144">0</text>
+          <text x="129" y="144">3</text>
+          <text x="194" y="144">7</text>
+          <text x="276" y="144">12</text>
+          <text x="407" y="144">20</text>
+          <text x="570" y="144">30</text>
+          <text x="815" y="144">45</text>
+          <text x="1060" y="144">60</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>2 · One fall, in numbers</h2>
+    <div class="example">
+      <div>
+        <div class="tankdays">
+          <div>30</div><div>30</div><div>0</div>
+        </div>
+        <div class="tankarea">
+          <div class="tank"><div class="fill" style="height:100%"></div></div>
+          <div class="tank"><div class="fill" style="height:100%"></div></div>
+          <div class="tank empty"><div class="fill" style="height:0"></div></div>
+          <div class="avgline" style="bottom:66.7%"><span>average 20</span></div>
+        </div>
+        <div class="tanklabels">
+          <div>A</div><div>B</div><div>C</div>
+        </div>
+      </div>
+      <div class="math">
+        <div class="sum">(30 + 30 + 0) ÷ 3 = 20</div>
+        <div class="result">20 days → squire</div>
+        <p>Knight with one tank empty. The title falls one rung, not to the bottom. The two full tanks are still lit; the empty one is dark and holds its lost days, crossed out, dated.</p>
+        <p>This is the slide you asked for.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3 · Every case you named</h2>
+    <div class="grid">
+
+      <div class="case">
+        <div class="casehead">Knight · one empty <span class="tag">slide</span></div>
+        <div class="minitanks">
+          <div class="mini empty"><div class="mfill" style="height:0"></div></div>
+          <div class="mini"><div class="mfill" style="height:100%"></div></div>
+          <div class="mini"><div class="mfill" style="height:100%"></div></div>
+        </div>
+        <div class="casemath">(0 + 30 + 30) ÷ 3 = <b>20</b></div>
+        <div class="caseresult">→ <b>squire</b><span>one rank down</span></div>
+      </div>
+
+      <div class="case warn">
+        <div class="casehead">Knight · two empty <span class="tag">the trade-off</span></div>
+        <div class="minitanks">
+          <div class="mini empty"><div class="mfill" style="height:0"></div></div>
+          <div class="mini empty"><div class="mfill" style="height:0"></div></div>
+          <div class="mini"><div class="mfill" style="height:100%"></div></div>
+        </div>
+        <div class="casemath">(0 + 0 + 30) ÷ 3 = <b>10</b></div>
+        <div class="caseresult">→ <b>freeman</b><span>three ranks down, not two. Still a slide, not the bottom.</span></div>
+      </div>
+
+      <div class="case">
+        <div class="casehead">Knight · three empty <span class="tag">bottom</span></div>
+        <div class="minitanks">
+          <div class="mini empty"><div class="mfill" style="height:0"></div></div>
+          <div class="mini empty"><div class="mfill" style="height:0"></div></div>
+          <div class="mini empty"><div class="mfill" style="height:0"></div></div>
+        </div>
+        <div class="casemath">(0 + 0 + 0) ÷ 3 = <b>0</b></div>
+        <div class="caseresult">→ <b>prisoner</b><span>the bottom, at once</span></div>
+      </div>
+
+      <div class="case">
+        <div class="casehead">Peasant · one empty <span class="tag">slide</span></div>
+        <div class="minitanks">
+          <div class="mini empty"><div class="mfill" style="height:0"></div></div>
+          <div class="mini"><div class="mfill" style="height:100%"></div></div>
+          <div class="mini"><div class="mfill" style="height:100%"></div></div>
+        </div>
+        <div class="casemath">(0 + 3 + 3) ÷ 3 = <b>2</b></div>
+        <div class="caseresult">→ <b>prisoner</b><span>one rank down: there is only one below</span></div>
+      </div>
+
+      <div class="case floor">
+        <div class="casehead">Peasant · two empty <span class="tag">the floor</span></div>
+        <div class="minitanks">
+          <div class="mini empty"><div class="mfill" style="height:0"></div></div>
+          <div class="mini empty"><div class="mfill" style="height:0"></div></div>
+          <div class="mini"><div class="mfill" style="height:100%"></div></div>
+        </div>
+        <div class="casemath">(0 + 0 + 3) ÷ 3 = <b>1</b></div>
+        <div class="caseresult">→ <b>prisoner</b><span>clamped. The extra empty is lost days, not debt.</span></div>
+      </div>
+
+      <div class="case">
+        <div class="casehead">Peasant · three empty <span class="tag">bottom</span></div>
+        <div class="minitanks">
+          <div class="mini empty"><div class="mfill" style="height:0"></div></div>
+          <div class="mini empty"><div class="mfill" style="height:0"></div></div>
+          <div class="mini empty"><div class="mfill" style="height:0"></div></div>
+        </div>
+        <div class="casemath">(0 + 0 + 0) ÷ 3 = <b>0</b></div>
+        <div class="caseresult">→ <b>prisoner</b><span>the bottom</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>4 · The floor, plainly</h2>
+    <p class="lede" style="font-size:13px;">At peasant there is only prisoner below. Two empty tanks average 1 day, so the title is prisoner. One empty averages 2 days, so the title is also prisoner. The second empty has nowhere lower to go. It does not become a debt, a scar, a cooldown, or a hidden counter. It is simply light that is no longer there, and the slip record says which tank lost which days and when. The floor is a floor on the <em>label</em>, not on the record.</p>
+  </section>
+
+  <section>
+    <h2>5 · Rot and glow</h2>
+    <div class="titles">
+      <div class="titlecard rot">
+        <svg class="crest" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 2 38 9v14c0 12-8 20-18 23C10 43 2 35 2 23V9Z"/><path class="crack" d="M20 8v12l-5 5" fill="none" stroke-width="1.2" stroke-linecap="round"/></svg>
+        <div class="name">prisoner</div>
+        <div class="pct">0% · rank gone</div>
+        <div class="meter" style="color:#3A423B"><i style="width:0%"></i></div>
+      </div>
+      <div class="titlecard dim">
+        <svg class="crest" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 2 38 9v14c0 12-8 20-18 23C10 43 2 35 2 23V9Z"/></svg>
+        <div class="name">prisoner</div>
+        <div class="pct">2/3 to peasant · already glowing</div>
+        <div class="meter" style="color:#8FA98F"><i style="width:67%"></i></div>
+      </div>
+      <div class="titlecard glow">
+        <svg class="crest" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 2 38 9v14c0 12-8 20-18 23C10 43 2 35 2 23V9Z"/></svg>
+        <div class="name">knight</div>
+        <div class="pct">90% of the rank · best at your rank</div>
+        <div class="meter" style="color:#C9A85A"><i style="width:90%"></i></div>
+      </div>
+    </div>
+    <p class="titlesnote">The glow is the fill within the current rank, not the rank itself. A prisoner close to peasant is already glowing; a knight at the floor of the rank is not. The title changes when the fill reaches the next rung.</p>
+  </section>
+
+  <section>
+    <h2>6 · Together or split</h2>
+    <div class="modes">
+      <div class="mode">
+        <h3>Together · one tank</h3>
+        <div class="row">
+          <div class="bar"><i style="height:100%"></i></div>
+        </div>
+        <p>One slip empties the only tank. Rank 0, prisoner. No slide is possible because there is no second column. This is the contract of combined mode, not a bug.</p>
+      </div>
+      <div class="mode">
+        <h3>Split · three tanks</h3>
+        <div class="row">
+          <div class="bar empty"><i style="height:0"></i></div>
+          <div class="bar"><i style="height:100%"></i></div>
+          <div class="bar"><i style="height:100%"></i></div>
+        </div>
+        <p>One slip empties one tank. The average falls from 30 to 20; the title falls from knight to squire. One rank, not the bottom. This is the slide.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="approve">
+    <b>If this is right, the rule is:</b> “Rank is the average of the tanks. A slip empties one tank. All three empty is prisoner. The floor clamps; the extra emptiness is lost days, not debt.”
+    <span class="small">The one number to accept: two empty tanks at knight costs <em>three</em> ranks on this ladder (knight → freeman), not two. If you need exactly two, the alternative is a separate rank walk that no longer equals the tank average.</span>
+  </div>
+
+</div>
+</body>
+</html>

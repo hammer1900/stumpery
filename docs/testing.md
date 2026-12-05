@@ -1,31 +1,43 @@
 # Test plan — v1
 
-Pre-code. Every test below runs on the JVM; v1 has no device-only behaviour.
-Use JUnit 4.13.2 (the AGP default; EPL-1.0, test-only) or JUnit 5, and real
+Pre-code. Every test below runs on the JVM; v1 has no device-only behaviour. Use
+JUnit 4.13.2 (the AGP default; EPL-1.0, test-only) or JUnit 5, and real
 `@TempDir` directories. `kotest-property` (Apache-2.0) is optional and test-only.
 No Jimfs: it cannot model a real power loss.
 
-## Record model
+## Rank and record
 
 1. Replay order: insertion order, reverse order and a seeded shuffle produce
-   identical state.
+   identical tanks, rank and fill.
 2. Late entry: a slip dated day 3 but recorded after day 10 equals the same log
    written in order.
-3. Death is absorbing: a branch-add, slip or follow-up dated after death does not
-   revive the plant; the death date is the latest cut.
-4. Day convention: created 2026-01-01, cut 2026-01-02 = 1 day; same-day cut = 0.
-5. DST and travel: a New York spring-forward span and a Tokyo log read in Los
-   Angeles give identical `LocalDate`s and days held. Fixed `Clock`/`ZoneId`.
-6. Bounds: a slip before the branch existed, or a future date, is rejected.
-7. Idempotence: the same event id twice, and a double-confirmed slip, produce one
-   cut.
-8. Follow-ups: notes never cut; N notes do not change the plant.
-9. Rename: a specimen label does not change after a later branch rename.
-10. Growth: monotone in days, bounded for a ten-year log, no NaN or negative
-    values; six days after a cut is not alive, seven is.
-11. One-branch death: the first slip kills the plant; a golden fixture.
-12. Undo at 59, 60 and 61 seconds with an injected clock; an undo revives a plant
-    the slip killed.
+3. Rank formula: `floor(mean(tanks))`, highest threshold at or below it. 13.3 is
+   13, which is soldier (12), not squire.
+4. One empty at a gate costs one rank: knight 30 → 20 squire; squire 20 → 13.3
+   soldier; soldier 12 → 8 freeman; freeman 7 → 4.7 peasant; peasant 3 → 2
+   prisoner.
+5. Two empty at knight: 10 → freeman, three ranks. This is accepted and pinned.
+6. All tanks empty: 0 → prisoner.
+7. Peasant floor: two empty average 1 → prisoner; three average 0 → prisoner.
+   The rank clamps. No debt, scar, cooldown or hidden counter appears in replay.
+8. A slip on an already-empty tank changes no rank and no fill; it is logged and
+   the screen says the tank was already dark.
+9. Combined mode: one tank, one slip → prisoner. Split mode: one empty leaves the
+   other tanks' days intact.
+10. Day convention: a tank started 2026-01-01 and slipped on 2026-01-02 held one
+    day; a same-day slip held zero.
+11. DST and travel: a New York spring-forward span and a Tokyo log read in Los
+    Angeles give identical `LocalDate`s and days. Fixed `Clock`/`ZoneId`.
+12. Bounds: a future date, a date before setup, an unknown tank and a slip in the
+    wrong mode are rejected.
+13. Idempotence: the same event id twice, and a double-confirmed slip, produce one
+    empty tank.
+14. Undo at 59, 60 and 61 seconds with an injected clock; the rank and fill are
+    restored exactly, and the `slipUndone` line survives.
+15. Chronicle: every slip records the tank, the date, the days lost and the rank
+    before and after. A late slip recomputes the chronicle.
+16. The ladder is a table. Changing a threshold changes one table; the rank
+    formula and the vessel code do not move.
 
 ## Storage
 
@@ -42,15 +54,19 @@ No Jimfs: it cannot model a real power loss.
 10. Missing final newline.
 11. A v1 golden fixture loads and re-derives after the schema changes.
 
-## Plant geometry
+## Vessel geometry
 
-1. Same `PlantView` → identical floats, across runs and replays.
-2. Bounds at 320 dp with one to five branches at 200% font.
-3. No NaN, no negative lengths, every branch inside the box.
-4. Every state: live, recovering (1–6 days), shoot (7), cut stump, dead plant.
-5. Stage mapping is monotone in feed; changing a stage threshold changes one
-   table, not the geometry code.
-6. The text list is present and complete regardless of the drawing.
+1. Same `VesselView` → identical floats, across runs and replays.
+2. One and three tanks at 320 dp, at 200% font; nothing clips and no content
+   hides behind a fixed bar.
+3. Fill and glow: 0, 0.25, 0.5, 0.9 and 1 map monotonically; no NaN, no negative
+   values.
+4. Rank fill: 0 at the gate, 1 at the next, clamped outside. A rank at 20 with a
+   mean of 20 is empty; at 29.9 it is nearly full.
+5. An empty tank is drawn dark; a full tank is lit. State is not carried by colour
+   alone; the text list has the tank name, days and rank.
+6. The accessible text list is present and complete for one and three tanks.
+7. Together and split layouts both render the mean line and the rank.
 
 ## Manifest gate
 
@@ -63,13 +79,13 @@ Do not use `preBuild`; it creates a cycle with `processManifest`.
 
 ## Visual snapshots (Paparazzi)
 
-Paparazzi (Apache-2.0, test-only) renders Compose on the JVM through LayoutLib. It
-is the first place a real screen is seen, not the HTML mockup.
+Paparazzi (Apache-2.0, test-only) renders Compose on the JVM through LayoutLib.
+It is the first place a real screen is seen, not the HTML mockup.
 
-- Snapshot the real `Home` and `Herbarium` composables with the real theme.
+- Snapshot the real `Home` and `Chronicle` composables with the real theme.
 - Matrix: 320×640 and 360×800; light and dark; font scale 1.0 and 2.0.
-- Plant states: one live branch; three live with one cut; recovering at 1, 6 and
-  7 days; a dead plant.
+- Vessel states: prisoner at 0%; peasant at 2/3; squire with one tank empty;
+  knight at 90%; all tanks empty; together and split.
 - Record with `./gradlew recordPaparazziDebug`; verify in CI with
   `verifyPaparazziDebug`.
 - Review the goldens by eye. A diff is a question, not a failure.

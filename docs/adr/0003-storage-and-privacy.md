@@ -1,6 +1,7 @@
 # A local JSONL log, no backup, no network
 
-Status: accepted 2026-12-05.
+Status: accepted 2026-12-05. The storage and privacy rules still apply; the
+event kinds and rank rules are in ADR 0005.
 
 ## Context
 
@@ -15,9 +16,10 @@ no sync. The storage choice decides how much of that is enforceable.
 - One file: `filesDir/events.jsonl`, UTF-8, one event per line.
 - Every line carries a schema version `v`. If any line has a `v` higher than the
   build understands, load read-only, refuse every append, and say "update the
-  app". Never replay the lines you understand and show a partial plant.
+  app". Never replay the lines you understand and show a partial vessel.
 - A new event kind that changes state bumps `v`. An unknown kind at the current
-  `v` must be annotation-only, or an older build would silently ignore a cut.
+  `v` must be annotation-only, or an older build would silently ignore a slip
+  that empties a tank.
 - One writer at a time. Every change rewrites the whole file to a temp file in
   the same directory, flushes it, calls `FileChannel.force(true)`, then
   `Files.move(tmp, target, ATOMIC_MOVE, REPLACE_EXISTING)`. If the filesystem
@@ -29,22 +31,22 @@ no sync. The storage choice decides how much of that is enforceable.
 - Unknown kinds at the current version are preserved verbatim and ignored by
   replay, so a newer build's log is not lost when read by an older one.
 - Replay sorts by `(localDate, seq)` and is pure. The same file always produces
-  the same plant.
+  the same vessel.
 
 ### Codec and dates
 
 - `kotlinx-serialization-json` with `ignoreUnknownKeys = true` and
   `encodeDefaults = true`; one `decodeFromString` per line.
-- Decode the envelope first (`v`, `id`, `kind`, `plantId`, `localDate`, `seq`,
+- Decode the envelope first (`v`, `id`, `kind`, `vesselId`, `localDate`, `seq`,
   `ts`) and then `data` by kind. No polymorphic sealed classes: an unknown
   subtype throws and breaks forward compatibility.
-- JSON escapes newlines, so branch names cannot break framing. Strip a UTF-8 BOM,
+- JSON escapes newlines, so tank names cannot break framing. Strip a UTF-8 BOM,
   skip blank lines, accept CRLF.
 - Unknown fields on a known kind are dropped on rewrite. Adding a field is a
   version bump, not an exception.
 - `java.time.LocalDate` (API 26) with an ISO `yyyy-MM-dd` serializer that rejects
   date-times. No `kotlinx-datetime`. `today` is injected at the UI edge; no
-  `now()` or `systemDefault()` in `record/` or `plant/`.
+  `now()` or `systemDefault()` in `record/` or `vessel/`.
 
 ### Backup and export
 
@@ -89,8 +91,8 @@ no sync. The storage choice decides how much of that is enforceable.
 ### Deletion
 
 - "Delete everything" rewrites the file empty after a deliberate confirmation.
-  It is the single operation that does not append an event. Per-plant deletion is
-  deferred.
+  It is the single operation that does not append an event. Per-vessel deletion
+  is deferred.
 
 ## Alternatives rejected
 
@@ -116,7 +118,7 @@ no sync. The storage choice decides how much of that is enforceable.
 - The log is plaintext to anyone with the unlocked device or root access.
 - A lost or truncated write leaves the previous file intact; a truncated tail is
   discarded and repaired on the next save.
-- An unknown schema version freezes writes instead of risking a partial plant.
+- An unknown schema version freezes writes instead of risking a partial vessel.
 - The file is small enough to rewrite on every event and to export in one go; one
   `force` per save is acceptable because slips are rare.
 - The full test list is in [`docs/testing.md`](../testing.md); none of it needs a

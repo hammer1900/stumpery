@@ -1,6 +1,7 @@
 # One plant, user-named branches, an append-only record
 
-Status: accepted 2026-12-05. Working name Stumpery; package id provisional.
+Status: **superseded by ADR 0005 (2026-12-05).** The plant model is historical;
+the vessel and rank model replaced it before any code was written.
 
 ## Context
 

@@ -44,7 +44,7 @@ The survey is in [`docs/repos.md`](../repos.md).
 - `EventLogFile` — atomic whole-file write and truncated-tail repair.
 - `EventCodec` — envelope plus per-kind payload, version handling.
 - `Replay` — pure `(date, seq)` ordering into derived state.
-- `PlantGeometry` — pure Kotlin staging and branch geometry.
+- `VesselGeometry` — pure Kotlin tanks, average, fill and glow.
 - The Compose Canvas layer.
 - `ManifestGate` — the merged-manifest check.
 
@@ -59,19 +59,19 @@ The survey is in [`docs/repos.md`](../repos.md).
 
 ### Determinism
 
-- A small SplitMix64 in the plant module, seeded from `plantId` and `branchId`.
-- `kotlin.random.Random(seed)` is not used: Kotlin does not promise the algorithm
-  stays fixed across releases.
+- The vessel geometry is a pure function of `VesselView`; no RNG in v1. If jitter
+  is ever added, use a fixed in-module generator with a recorded algorithm, not
+  `kotlin.random.Random(seed)`.
 
 ### Visual verification
 
 - Compose `@Preview` for every screen state, at 320 and 360 dp, light and dark,
   font scale 1.0 and 2.0.
-- Paparazzi goldens for `Home` and `Herbarium`; record and verify in CI.
+- Paparazzi goldens for `Home` and `Chronicle`; record and verify in CI.
 - One device screenshot pass before a release. Paparazzi is LayoutLib, not the
   phone.
-- The plant is the visual risk, so the Home screen is rendered before the record
-  model grows beyond a fake `PlantView`.
+- The vessel is the visual risk, so the Home screen is rendered before the rank
+  model grows beyond a fake `VesselView`.
 
 ## Alternatives rejected
 

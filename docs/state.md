@@ -5,15 +5,19 @@ stay out of this repository.
 
 ## What it is
 
-A quiet Android record of a habit you are stepping away from. One plant with one
-to five user-named branches; a slip cuts a branch into a herbarium; a cut branch
-regrows after seven held days; a plant with no living branch dies. No daily
-check-in, no network, no account.
+A quiet Android record of a habit you are stepping away from. One vessel with one
+or three tanks of clean days; the rank is the average of the tanks; a slip
+empties one tank and the rank falls; the chronicle keeps every title lost. No
+daily check-in, no network, no account.
+
+The plant model is historical (ADR 0001/0002). The vessel and rank model is
+ADR 0005.
 
 ## Status
 
-**Pre-code.** Documentation is complete as of 2026-12-05; implementation starts
-2026-12-06. There is no Gradle build, no Kotlin, no manifest and no APK.
+**Pre-code.** The pivot to the vessel/rank model is approved. Documents are being
+rewritten; the two grills are next. There is no Gradle build, no Kotlin, no
+manifest and no APK.
 
 | | |
 |---|---|
@@ -27,14 +31,23 @@ check-in, no network, no account.
 ## Documents
 
 - `README.md` — what it is and what it will not do.
-- `GLOSSARY.md` — the vocabulary the code and tests must use.
+- `GLOSSARY.md` — vessel, tank, rank, fill, glow, slip, floor, chronicle.
 - `docs/brief.md` — reconciled v1 scope, screens, acceptance.
-- `docs/repos.md` — the 2026-12-05 repository survey and what to take.
-- `docs/testing.md` — the v1 JVM test plan.
-- `docs/adr/0001-record-model.md` — one plant, branches, events, death, growth.
-- `docs/adr/0002-plant-rendering.md` — staged plant from pure geometry.
+- `docs/repos.md` — the repository survey and what to take.
+- `docs/testing.md` — the v1 JVM and visual test plan.
+- `docs/adr/0001-record-model.md` — historical plant model, superseded.
+- `docs/adr/0002-plant-rendering.md` — historical plant rendering, superseded.
 - `docs/adr/0003-storage-and-privacy.md` — JSONL, no backup, no network.
-- `docs/adr/0004-base-and-dependencies.md` — template, one dependency, gate.
+- `docs/adr/0004-base-and-dependencies.md` — template, dependencies, Paparazzi.
+- `docs/adr/0005-title-vessel.md` — the vessel, the average and the fall.
+
+## The rule
+
+`rank = highest rung whose threshold is ≤ floor(mean(tanks))`
+
+Ladder: prisoner 0, peasant 3, freeman 7, soldier 12, squire 20, knight 30,
+banneret 45, champion 60. A slip empties one tank. All empty is prisoner. The
+floor clamps; the lost days are recorded, not stored as a penalty.
 
 ## Base and dependencies
 
@@ -43,25 +56,23 @@ check-in, no network, no account.
   Retain the MIT notice.
 - Runtime dependency: `kotlinx-serialization-json` only. No Room, Okio,
   `kotlinx-datetime`, Hilt, Ktor or Firebase.
-- Test-only: JUnit and Paparazzi (Apache-2.0) for visual snapshots. Neither
-  ships.
-- Written here: `EventLogFile`, `EventCodec`, `Replay`, `PlantGeometry`, the
+- Test-only: JUnit and Paparazzi (Apache-2.0) for visual snapshots.
+- Written here: `EventLogFile`, `EventCodec`, `Replay`, `VesselGeometry`, the
   Canvas layer and the merged-manifest gate.
-- Full survey and licence notes: `docs/repos.md`; decision: ADR 0004.
 
 ## Decisions worth knowing
 
-- The plant is **staged**, not proportional. Exactness lives in the branch list
-  and the herbarium.
-- **Death is terminal** after the undo window, and planting is explicit. No
-  auto-replant.
+- **Rank is the average of the tanks.** It is derived from the log, never stored.
+- **One empty tank at a gate costs one rank**, from peasant through knight. The
+  ladder spacing is a constraint.
+- **Two empty at knight costs three ranks** (10 days, freeman). Accepted.
+- **The floor clamps.** No debt, scar, cooldown or hidden counter.
+- **Together is a cliff; split is a slide.** Both are stated at setup.
 - **No daily check-in.** Silence is neutral; the app never infers a slip.
-- **Follow-up notes never cut.** They are annotations in the user's words.
-- **One-branch plants die on the first slip.** Onboarding must say so.
-- **The public repository is generic.** The motivating case stays private; do
-  not put it in docs, fixtures, tests or commits.
-- **No full app base.** One MIT template, one runtime dependency; the core is
-  ours. A full habit app carries the opposite model and too much to delete.
+- **The title is identity, the chronicle is the record.** The fall screen names
+  the lost title, the days and the date, without advice or cheer.
+- **The public repository is generic.** The motivating case stays private; do not
+  put it in docs, fixtures, tests or commits.
 - **Name check:** Stumpery has no Android app on Play or F-Droid as of
   2026-12-05. The final name and package are decided before the first release.
 
@@ -75,33 +86,31 @@ check-in, no network, no account.
 
 ## Next
 
-Implementation starts 2026-12-06.
-
-1. Fork or copy the template at a pinned commit; record the commit; keep the MIT
-   notice; trim to one `app` module.
-2. Set minSdk 26, the provisional application id, `allowBackup="false"`, both
+1. Finish the pivot docs and run the two grills (domain and build) against
+   ADR 0005.
+2. Fork or copy the template at a pinned commit; keep the MIT notice; trim to one
+   `app` module.
+3. Set minSdk 26, the provisional application id, `allowBackup="false"`, both
    exclusion rule files, no `INTERNET`, and the merged-manifest gate.
-3. Add the serialization plugin and `kotlinx-serialization-json`.
-4. Build the record model first: event log, replay, death, feed, stages. Follow
-   `docs/testing.md`; the pure model is the gate for everything else.
-5. Render one real `Home` with a fake `PlantView`, add the preview matrix and
-   Paparazzi goldens. This is the first honest look at the app.
-6. Then `PlantGeometry` and the five-stage drawing (SplitMix64).
+4. Add the serialization plugin and `kotlinx-serialization-json`.
+5. Build the rank model first: event log, replay, tanks, average, ladder, floor.
+   Follow `docs/testing.md`.
+6. Then `VesselGeometry` and the Home render with Paparazzi goldens.
 7. Then the Compose screens in the order of the brief.
 8. Export last, before the first release. Freeze the name and package id before
    the first install.
 
 ## Open decisions
 
-- Long-term correction of a mis-dated slip.
-- Removing a branch without deleting the plant.
-- Deleting one archived plant.
-- Stage thresholds and the seven-day shoot.
-- Import, encrypted export, app lock.
-- Crisis-resource link and locale.
+- Final rank names and the top of the ladder.
+- The exact combined-mode contract and fall-screen copy.
+- Whether the app offers a private habit preset or stays generic.
+- Export, delete everything, crisis resources.
+- Import, encryption, app lock.
 
 ## Not planned
 
+- The plant, a branch rig, illustration packs, Rive, Lottie, 3D.
 - Accounts, cloud sync, analytics, ads, notifications, widgets.
+- Daily check-in, advice, coaching, or a medical claim.
 - Google Play.
-- Advising, coaching, or claiming a method.

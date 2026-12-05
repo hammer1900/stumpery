@@ -1,54 +1,64 @@
 # Stumpery — v1 brief
 
-Status: reconciled after the domain and build grills, 2026-12-05. Pre-code.
-Working name; package id provisional. Durable decisions are in ADR 0001–0003.
+Status: pivot approved 2026-12-05. The plant model is superseded. Pre-code.
+Working name; package id provisional.
 
 ## One line
 
-A quiet Android record of a habit you are stepping away from: one plant with
-branches you name, and a herbarium that keeps what actually happened.
+A quiet Android record of a habit you are stepping away from, where the record is
+a vessel of light and a title you can lose.
 
 ## The model
 
-- One active plant, one to five user-named branches, in the user's declared
-  order. Each branch may carry the user's own sentence for what counts as a slip.
-- A slip cuts that branch. The cut part becomes a specimen labelled with the
-  branch name, the days reached and the date. The rest of the plant is untouched.
-- A cut branch regrows a shoot after seven held days. The plant dies on the first
-  day no branch is alive. Death is terminal once the undo window passes; the next
-  plant is planted explicitly and may be prefilled from the old branch names.
-- Growth is feed: accumulated live branch-days, in five stages. More living
-  branches, faster growth. No number, no multiplier, no hero streak.
-- No daily check-in. A day with no slip is held. Silence is neutral and never
-  counts as a slip.
-- A slip can be undone for sixty seconds. After that it stands; the herbarium is
-  permanent.
+- **One vessel.** *Together*: one tank. *Split*: three tanks, one per component.
+  Each tank holds the clean days since that component's last slip.
+- **The rank is the average of the tanks.** Read against the ladder:
+
+  `0 prisoner · 3 peasant · 7 freeman · 12 soldier · 20 squire · 30 knight ·
+  45 banneret · 60 champion`
+
+  Names and thresholds are provisional; the spacing is the constraint.
+- **A slip empties one tank** (that tank goes to zero). The average falls, and the
+  rank is recomputed. **All tanks empty = 0 = prisoner.**
+- **One empty tank at a rank gate costs one rank.** The ladder is spaced so each
+  threshold is at most two-thirds of the next. At knight (30), one empty is 20,
+  squire. At squire (20), one empty is 13.3, soldier. At soldier (12), 8, freeman.
+  At freeman (7), 4.7, peasant. At peasant (3), 2, prisoner.
+- **Two empty tanks at knight average 10, which is freeman: three ranks, not
+  two.** This is accepted. It is a steep slide, not the bottom.
+- **The floor clamps.** At peasant, two empty tanks average 1 and three average
+  0; both are prisoner. Nothing is stored as debt, scar, cooldown or hidden
+  counter. The days that were lost are written down and shown crossed out.
+- **Fill and glow.** The fill within the current rank is
+  `(average - threshold(rank)) / (threshold(next) - threshold(rank))`. Empty is
+  matte and rotten; nearly full glows. The glow is the fill, not the title.
+- **Combined mode is a cliff by contract.** One tank, one slip, prisoner.
+  Split mode is the only mode that can slide.
+- **No daily check-in.** The user records slips; a day with no slip is a held
+  day. The rank is derived from the event log, never stored as a mutable streak.
 
 ## Screens
 
-1. **Onboarding** — one to five branches: name, optional slip definition, order.
-   A one-branch plant has no redundancy and dies on its first slip; say so here.
-   One line: nothing is uploaded.
-2. **Home** — the staged plant; a list of branches with days held and state
-   (live, recovering, cut); "planted <date>"; an entry to the herbarium; "record
-   a slip". If the plant is dead, show it pressed with "plant a new seed".
-3. **Record a slip** — pick a branch, pick a date (today by default; never the
-   future, never before the branch existed, never a branch that is still cut),
-   optional follow-up notes ("did this one follow?"), confirm, then a sixty-second
-   undo. Follow-up notes never cut anything.
-4. **Herbarium** — cut branches and dead plants, grouped by plant, with
-   snapshotted labels. Nothing here is inferred from the drawing.
-5. **About and settings** — export the record (SAF), delete everything (typed
-   confirmation), crisis resources (opens the browser), privacy statement,
-   licence, version.
+1. **Setup** — together or split; name the tanks if wanted; show the contract
+   plainly (together is a cliff, split slides). Nothing is uploaded.
+2. **Home / Vessel** — the vessel, the tanks, the rank, the fill/glow, and
+   "record a slip". No daily check-in and no streak number.
+3. **Record a slip** — choose a tank, choose a date (today by default, no future,
+   retroactive allowed), confirm. A sixty-second undo. Then the **fall screen**:
+   the lost title, the days it held, the tank, the date. No advice or cheer.
+4. **Chronicle** — the slips and rank changes, with the lost titles and the days
+   they held. The honest record, not a scoreboard.
+5. **About / settings** — export (SAF), delete everything (typed confirmation),
+   crisis resources (opens the browser), privacy, licence, version.
 
 ## Non-goals for v1
 
-- No notifications, widgets, accounts, sync, analytics, ads, network permission.
-- No daily check-in, reminders, badges, streak number, advice, programme or
+- No plant, no illustration pack, no branch rig, no Rive/Lottie/3D.
+- No daily check-in, notifications, reminders, badges, advice, programme or
   medical claim.
-- No app lock, import, animation, multiple live plants, per-plant deletion.
-- No F-Droid listing; metadata may exist, application waits for public history.
+- No accounts, sync, analytics, ads, network permission, cloud backup.
+- No app lock, import, multiple vessels, or per-tank deletion.
+- No F-Droid listing yet; metadata may exist, application waits for history.
 - No Google Play.
 
 ## Tech
@@ -56,39 +66,39 @@ branches you name, and a herbarium that keeps what actually happened.
 Kotlin, Jetpack Compose, JDK 17, compile/target SDK 36, minSdk 26. Package
 `io.github.hammer1900.stumpery` (provisional). GPL-3.0-or-later.
 
-- Storage: one local JSONL event log, whole-file atomic rewrite, replay-derived
-  state (ADR 0003).
 - Base: `cortinico/kotlin-android-template` (MIT), trimmed to one module; retain
   the notice (ADR 0004).
-- Dependency: `kotlinx-serialization-json` only.
+- Runtime dependency: `kotlinx-serialization-json` only.
+- Storage: one local JSONL event log, whole-file atomic rewrite, replay-derived
+  state (ADR 0003). Event kinds and the rank rules are in ADR 0005.
 - Backup: `allowBackup="false"` plus both exclusion rule files.
 - Network: none. A build check fails on `INTERNET` in the merged manifest.
-- Plant: pure `PlantGeometry` plus a Compose Canvas, static in v1 (ADR 0002).
+- Vessel: pure `VesselGeometry` plus a Compose Canvas, static in v1; Paparazzi
+  goldens (ADR 0004).
 - Dates: the chosen `LocalDate` is stored; never derived from an instant.
 - Tests: [`testing.md`](testing.md).
 
 ## Acceptance
 
-- A user can start with one branch, stay away for a week, and return to a larger
-  plant.
-- A slip entered late, dated before later events, replays identically to the same
-  log written in order.
-- A slip can be undone inside sixty seconds and the plant, death and herbarium
-  return exactly to the prior state.
-- A one-branch plant dies on its first slip, and onboarding said it would.
-- The merged manifest has no `INTERNET`, and `allowBackup` is false.
-- Every screen works at 320 dp width, dark mode, 200% font, with no content
-  behind a fixed bar, and the branch list is readable with the plant shrunk.
-- Export writes a file that is the canonical log.
+- `rank = floor(mean(tank days))`, mapped to the ladder; the rank is derived,
+  never stored.
+- One empty at a rank gate costs exactly one rank, at every rung from peasant to
+  knight.
+- All tanks empty is prisoner; the peasant floor clamps with no debt or scar.
+- Combined mode is a cliff; split mode slides. Both are stated at setup.
+- A late slip replays identically to the same log written in order; a sixty-second
+  undo restores the prior rank and fill.
+- The chronicle keeps the lost title, the days it held and the date.
+- The vessel renders at 320 and 360 dp, light and dark, font scale 1 and 2, with
+  the tank list readable and no content behind a fixed bar.
+- The merged manifest has no `INTERNET`; `allowBackup` is false.
 - No private-case wording in the repository, tests, fixtures or commit messages.
 
 ## Open, deferred
 
-- Name and package id, before the first release.
-- Long-term correction beyond the undo window.
-- Removing a branch without deleting the plant.
-- Deleting one archived plant.
-- Stage thresholds and the seven-day shoot after use.
-- Import and encrypted export.
-- App lock.
-- Crisis-resource link and its locale behaviour.
+- The final rank names and the top of the ladder.
+- The exact copy for the combined-mode contract and the fall screen.
+- Export and delete-everything details.
+- Whether the app offers a private habit preset or stays generic.
+- Import, encryption, app lock.
+- Crisis-resource link and locale.
