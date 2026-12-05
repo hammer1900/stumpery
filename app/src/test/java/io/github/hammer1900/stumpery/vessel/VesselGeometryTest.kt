@@ -8,14 +8,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VesselGeometryTest {
-    private fun view(days: List<Int>, mean: Double = days.average(), fill: Double = 0.5): VesselView =
-        VesselView(
-            mode = if (days.size == 1) Mode.TOGETHER else Mode.SPLIT,
-            tanks = days.mapIndexed { index, value -> VesselTank(index, "Tank ${index + 1}", value) },
-            mean = mean,
-            rank = Rank.KNIGHT,
-            fill = fill,
-        )
+    private fun view(
+        days: List<Int>,
+        mean: Double = days.average(),
+        fill: Double = 0.5,
+    ): VesselView = VesselView(
+        habitName = "Mornings",
+        mode = if (days.size == 1) Mode.TOGETHER else Mode.SPLIT,
+        tanks = days.mapIndexed { index, value -> VesselTank(index, "Tank ${index + 1}", value) },
+        mean = mean,
+        rank = Rank.KNIGHT,
+        fill = fill,
+    )
 
     @Test
     fun `the same view produces the same floats`() {
@@ -27,14 +31,10 @@ class VesselGeometryTest {
     }
 
     @Test
-    fun `one and three tanks both produce a complete geometry`() {
-        val one = computeVesselGeometry(view(listOf(30)))
-        assertEquals(1, one.tanks.size)
-        assertEquals(listOf("A"), one.tanks.map { it.label })
-
-        val three = computeVesselGeometry(view(listOf(30, 30, 0)))
-        assertEquals(3, three.tanks.size)
-        assertEquals(listOf("A", "B", "C"), three.tanks.map { it.label })
+    fun `one, two and ten tanks all produce a complete geometry`() {
+        assertEquals(1, computeVesselGeometry(view(listOf(30))).tanks.size)
+        assertEquals(2, computeVesselGeometry(view(listOf(30, 20))).tanks.size)
+        assertEquals(10, computeVesselGeometry(view(List(10) { 30 })).tanks.size)
     }
 
     @Test
@@ -74,8 +74,9 @@ class VesselGeometryTest {
     }
 
     @Test
-    fun `the accessible summary names every tank and the rank`() {
+    fun `the accessible summary names the habit, every tank and the rank`() {
         val summary = accessibleSummary(view(listOf(30, 30, 0), mean = 20.0))
+        assertTrue(summary.startsWith("Mornings."))
         assertTrue(summary.contains("Tank 1: 30 days"))
         assertTrue(summary.contains("Tank 2: 30 days"))
         assertTrue(summary.contains("Tank 3: 0 days"))
@@ -86,6 +87,7 @@ class VesselGeometryTest {
     @Test
     fun `duplicate names get an ordinal in the text list`() {
         val view = VesselView(
+            habitName = "Mornings",
             mode = Mode.SPLIT,
             tanks = listOf(
                 VesselTank(0, "Morning", 3),

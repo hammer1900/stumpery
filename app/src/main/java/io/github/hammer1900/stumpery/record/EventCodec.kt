@@ -30,6 +30,10 @@ sealed interface ParsedLog {
 /**
  * The JSONL codec. One event per line; the envelope is read first, then the payload by kind.
  * There are no polymorphic sealed classes, so an unknown kind is preserved instead of throwing.
+ *
+ * v1 is migrated in memory: a known v1 event becomes a v2 event (a split vessel gets the
+ * "Vessel" habit name; a together vessel keeps its single tank name). Unknown v1 kinds keep
+ * their raw line and their v1 byte for byte. The file is only rewritten on the next save.
  */
 class EventCodec {
     fun encode(event: Event): String {
@@ -37,7 +41,7 @@ class EventCodec {
             return event.rawLine ?: fail("An event of kind '${event.kind}' has no payload.")
         }
         val line = buildJsonObject {
-            put("v", event.v)
+            put("v", SCHEMA_VERSION)
             put("id", event.id)
             put("kind", event.kind)
             put("vesselId", event.vesselId)
@@ -60,21 +64,19 @@ class EventCodec {
         val obj = parseObject(line)
         val version = obj.requiredInt("v")
         if (version > SCHEMA_VERSION) return DecodedLine.Future(version)
-        if (version < SCHEMA_VERSION) {
-            fail("unsupported schema v$version; this build reads v$SCHEMA_VERSION")
-        }
+        if (version < 1) fail("unsupported schema v$version")
 
         val kind = obj.requiredString("kind")
         val data = if (kind in EventKinds.known) {
             val dataObject = obj["data"] as? JsonObject ?: fail("'$kind' has no data object")
-            decodeData(kind, dataObject)
+            decodeData(kind, dataObject, version)
         } else {
             null
         }
 
         return DecodedLine.Known(
             Event(
-                v = version,
+                v = if (data != null) SCHEMA_VERSION else version,
                 id = obj.requiredString("id"),
                 kind = kind,
                 vesselId = obj.requiredString("vesselId"),
@@ -144,30 +146,44 @@ class EventCodec {
         return element as? JsonObject ?: fail("not a JSON object")
     }
 
-    private fun decodeData(kind: String, data: JsonObject): EventData = when (kind) {
-        EventKinds.SETUP -> {
-            val modeName = data.requiredString("mode")
-            val mode = Mode.entries.firstOrNull { it.name == modeName }
-                ?: fail("unknown mode '$modeName'")
-            val tanks = data["tanks"] as? JsonArray ?: fail("'setup' has no tanks array")
-            val defs = tanks.map { element ->
-                val tank = element as? JsonObject ?: fail("a tank is not an object")
-                TankDef(tank.requiredInt("id"), tank.optionalString("name"))
+    private fun decodeData(kind: String, data: JsonObject, version: Int): EventData =
+        when (kind) {
+            EventKinds.SETUP -> {
+                val modeName = data.requiredString("mode")
+                val mode = Mode.entries.firstOrNull { it.name == modeName }
+                    ?: fail("unknown mode '$modeName'")
+                val tanks = data["tanks"] as? JsonArray ?: fail("'setup' has no tanks array")
+                val defs = tanks.map { element ->
+                    val tank = element as? JsonObject ?: fail("a tank is not an object")
+                    TankDef(tank.requiredInt("id"), tank.optionalString("name"))
+                }
+                val name = if (version >= 2) {
+                    data.requiredString("name")
+                } else {
+                    migratedHabitName(mode, defs)
+                }
+                EventData.Setup(mode, name, defs)
             }
-            EventData.Setup(mode, defs)
+            EventKinds.SLIP -> EventData.Slip(data.requiredInt("tankId"))
+            EventKinds.SLIP_UNDONE -> EventData.SlipUndone(data.requiredString("slipId"))
+            EventKinds.TANK_RENAMED -> EventData.TankRenamed(
+                tankId = data.requiredInt("tankId"),
+                name = data.requiredString("name"),
+            )
+            else -> fail("unknown kind '$kind'")
         }
-        EventKinds.SLIP -> EventData.Slip(data.requiredInt("tankId"))
-        EventKinds.SLIP_UNDONE -> EventData.SlipUndone(data.requiredString("slipId"))
-        EventKinds.TANK_RENAMED -> EventData.TankRenamed(
-            tankId = data.requiredInt("tankId"),
-            name = data.requiredString("name"),
-        )
-        else -> fail("unknown kind '$kind'")
-    }
+
+    private fun migratedHabitName(mode: Mode, tanks: List<TankDef>): String =
+        if (mode == Mode.TOGETHER) {
+            tanks.singleOrNull()?.name?.trim()?.takeIf { it.isNotEmpty() } ?: FALLBACK_HABIT_NAME
+        } else {
+            FALLBACK_HABIT_NAME
+        }
 
     private fun encodeData(data: EventData): JsonObject = when (data) {
         is EventData.Setup -> buildJsonObject {
             put("mode", data.mode.name)
+            put("name", data.name ?: fail("A setup event has no habit name."))
             put(
                 "tanks",
                 buildJsonArray {

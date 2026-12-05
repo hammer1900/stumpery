@@ -4,17 +4,26 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.floor
 
-/** How the components are held: one tank or three. Immutable once setup. */
+/** How the components are held: one tank or 2–10. Immutable once the vessel is created. */
 enum class Mode {
     TOGETHER,
     SPLIT,
     ;
 
-    val tankCount: Int
-        get() = when (this) {
-            TOGETHER -> 1
-            SPLIT -> 3
-        }
+    val minTanks: Int
+        get() = if (this == TOGETHER) 1 else 2
+
+    val maxTanks: Int
+        get() = if (this == TOGETHER) 1 else MAX_SPLIT_TANKS
+
+    val defaultTanks: Int
+        get() = if (this == TOGETHER) 1 else 3
+
+    fun accepts(tankCount: Int): Boolean = tankCount in minTanks..maxTanks
+
+    companion object {
+        const val MAX_SPLIT_TANKS = 10
+    }
 }
 
 /**

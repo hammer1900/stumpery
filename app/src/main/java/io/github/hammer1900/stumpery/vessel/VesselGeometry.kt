@@ -10,6 +10,7 @@ data class VesselTank(val id: Int, val name: String, val days: Int)
 
 /** The pure input to the vessel drawing. Compose only turns this into pixels. */
 data class VesselView(
+    val habitName: String,
     val mode: Mode,
     val tanks: List<VesselTank>,
     val mean: Double,
@@ -22,9 +23,12 @@ data class TankGeometry(
     val days: Int,
     val fill: Float,
     val isEmpty: Boolean,
-    val label: String,
 )
 
+/**
+ * The vessel at one height. The drawing scales tanks against the fullest; the label is
+ * presentation and comes from the view, not from here. Layout (rows, widths) is the UI's job.
+ */
 data class VesselGeometry(
     val tanks: List<TankGeometry>,
     val average: Float,
@@ -34,21 +38,15 @@ data class VesselGeometry(
     val maxDays: Int,
 )
 
-/**
- * Geometry is a pure function of the view: same input, same floats. Tanks are scaled against the
- * fullest tank, so a vessel at 3/3/3 and one at 60/60/60 have the same columns; the rank title
- * carries the absolute position.
- */
 fun computeVesselGeometry(view: VesselView): VesselGeometry {
     val maxDays = view.tanks.maxOfOrNull { it.days } ?: 0
     val scale = maxOf(maxDays, 1)
-    val tanks = view.tanks.mapIndexed { index, tank ->
+    val tanks = view.tanks.map { tank ->
         TankGeometry(
             id = tank.id,
             days = tank.days,
             fill = (tank.days.toFloat() / scale).coerceIn(0f, 1f),
             isEmpty = tank.days == 0,
-            label = ('A' + index).toString(),
         )
     }
     return VesselGeometry(
@@ -62,6 +60,7 @@ fun computeVesselGeometry(view: VesselView): VesselGeometry {
 }
 
 fun ReplayResult.toVesselView(): VesselView = VesselView(
+    habitName = habitName,
     mode = mode,
     tanks = tanks.map { VesselTank(it.id, it.name, it.days) },
     mean = mean,
@@ -80,8 +79,8 @@ fun accessibleSummary(view: VesselView): String {
     val tanks = view.tanks.mapIndexed { index, tank ->
         "${names[index]}: ${tank.days} ${if (tank.days == 1) "day" else "days"}"
     }
-    return "Vessel. ${tanks.joinToString(". ")}. Rank ${view.rank.title}, " +
-        "average ${formatDays(view.mean)} days."
+    return "${view.habitName}. ${tanks.joinToString(". ")}. " +
+        "Rank ${view.rank.title}, average ${formatDays(view.mean)} days."
 }
 
 fun formatDays(value: Double): String {

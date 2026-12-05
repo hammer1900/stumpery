@@ -2,6 +2,7 @@ package io.github.hammer1900.stumpery.record
 
 import io.github.hammer1900.stumpery.record.TestEvents.day
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,7 +15,7 @@ class EventCodecTest {
     private val codec = EventCodec()
 
     private val events = listOf(
-        TestEvents.setup(names = listOf("Mornings", null, "Nights")),
+        TestEvents.setup(name = "Habit", names = listOf("Mornings", null, "Nights")),
         TestEvents.slip("s", day(3), 0, 1),
         TestEvents.undo("u", day(4), "s", 2),
         TestEvents.rename("r", day(5), 2, "Nights", 3),
@@ -31,22 +32,33 @@ class EventCodecTest {
 
     @Test
     fun `the envelope and payload carry no derived state`() {
+        val forbidden = setOf("rank", "title", "streak", "fill", "glow")
         for (event in events) {
             val obj = Json.parseToJsonElement(codec.encode(event)).jsonObject
             assertEquals(
                 setOf("v", "id", "kind", "vesselId", "localDate", "seq", "ts", "data"),
                 obj.keys,
             )
-            val text = codec.encode(event).lowercase()
-            for (forbidden in listOf("rank", "title", "streak", "fill", "glow")) {
-                assertFalse("$forbidden must not be encoded", text.contains("\"$forbidden\""))
+            val data = obj["data"]!!.jsonObject
+            val keys = obj.keys + data.keys +
+                ((data["tanks"] as? JsonArray)?.flatMap { it.jsonObject.keys.orEmpty() } ?: emptyList())
+            for (key in keys) {
+                assertFalse("$key must not be encoded", key.lowercase() in forbidden)
             }
         }
     }
 
     @Test
+    fun `a habit name containing a forbidden word is still just a value`() {
+        val event = TestEvents.setup(name = "title and rank", names = listOf("fill", "glow", "streak"))
+        val text = codec.encode(event)
+        assertTrue(text.contains("title and rank"))
+        assertTrue(text.contains("\"v\":2"))
+    }
+
+    @Test
     fun `unknown kinds are preserved verbatim`() {
-        val line = "{\"v\":1,\"id\":\"n\",\"kind\":\"note\",\"vesselId\":\"vessel\"," +
+        val line = "{\"v\":2,\"id\":\"n\",\"kind\":\"note\",\"vesselId\":\"vessel\"," +
             "\"localDate\":\"2026-01-02\",\"seq\":4,\"ts\":0," +
             "\"data\":{\"text\":\"kept\"},\"extra\":true}"
         val decoded = codec.decodeLine(line) as DecodedLine.Known
@@ -100,14 +112,59 @@ class EventCodecTest {
 
     @Test
     fun `a future version stops the load`() {
-        val future = codec.encode(events[0]).replace("\"v\":1", "\"v\":2")
+        val future = codec.encode(events[0]).replace("\"v\":2", "\"v\":3")
         val parsed = codec.decodeLog(future + "\n")
-        assertEquals(ParsedLog.Future(2), parsed)
+        assertEquals(ParsedLog.Future(3), parsed)
     }
 
     @Test
-    fun `v1 is the first schema and v0 fails closed`() {
-        val older = codec.encode(events[0]).replace("\"v\":1", "\"v\":0")
+    fun `v1 setup migrates to v2 with the vessel fallback name`() {
+        val v1 = "{\"v\":1,\"id\":\"setup\",\"kind\":\"setup\",\"vesselId\":\"v1\"," +
+            "\"localDate\":\"2026-01-01\",\"seq\":0,\"ts\":0,\"data\":{\"mode\":\"SPLIT\"," +
+            "\"tanks\":[{\"id\":0,\"name\":\"Mornings\"},{\"id\":1,\"name\":\"Evenings\"}," +
+            "{\"id\":2,\"name\":\"Nights\"}]}}"
+        val decoded = codec.decodeLine(v1) as DecodedLine.Known
+        assertEquals(2, decoded.event.v)
+        val setup = decoded.event.data as EventData.Setup
+        assertEquals("Vessel", setup.name)
+        val encoded = codec.encode(decoded.event)
+        assertTrue(encoded.contains("\"v\":2"))
+        assertTrue(encoded.contains("\"name\":\"Vessel\""))
+    }
+
+    @Test
+    fun `v1 together keeps its single tank name`() {
+        val v1 = "{\"v\":1,\"id\":\"setup\",\"kind\":\"setup\",\"vesselId\":\"v1\"," +
+            "\"localDate\":\"2026-01-01\",\"seq\":0,\"ts\":0,\"data\":{\"mode\":\"TOGETHER\"," +
+            "\"tanks\":[{\"id\":0,\"name\":\"Music\"}]}}"
+        val decoded = codec.decodeLine(v1) as DecodedLine.Known
+        assertEquals("Music", (decoded.event.data as EventData.Setup).name)
+    }
+
+    @Test
+    fun `a known v1 slip is written as v2 and an unknown v1 line stays v1`() {
+        val slip = "{\"v\":1,\"id\":\"s\",\"kind\":\"slip\",\"vesselId\":\"v1\"," +
+            "\"localDate\":\"2026-01-02\",\"seq\":1,\"ts\":0,\"data\":{\"tankId\":0}}"
+        val decoded = codec.decodeLine(slip) as DecodedLine.Known
+        assertTrue(codec.encode(decoded.event).contains("\"v\":2"))
+
+        val note = "{\"v\":1,\"id\":\"n\",\"kind\":\"note\",\"vesselId\":\"v1\"," +
+            "\"localDate\":\"2026-01-03\",\"seq\":2,\"ts\":0,\"data\":{\"text\":\"kept\"}}"
+        val noteDecoded = codec.decodeLine(note) as DecodedLine.Known
+        assertEquals(note, codec.encode(noteDecoded.event))
+    }
+
+    @Test
+    fun `a v2 setup without a habit name fails`() {
+        val v2 = "{\"v\":2,\"id\":\"setup\",\"kind\":\"setup\",\"vesselId\":\"v1\"," +
+            "\"localDate\":\"2026-01-01\",\"seq\":0,\"ts\":0,\"data\":{\"mode\":\"SPLIT\"," +
+            "\"tanks\":[{\"id\":0},{\"id\":1},{\"id\":2}]}}"
+        assertThrows(LogParseException::class.java) { codec.decodeLine(v2) }
+    }
+
+    @Test
+    fun `v0 fails closed`() {
+        val older = codec.encode(events[0]).replace("\"v\":2", "\"v\":0")
         val parsed = codec.decodeLog(older + "\n")
         assertTrue(parsed is ParsedLog.Malformed)
         assertTrue((parsed as ParsedLog.Malformed).message.contains("schema"))
@@ -121,12 +178,19 @@ class EventCodecTest {
 
     @Test
     fun `a missing payload and a wrong field type are rejected`() {
-        val noData = """{"v":1,"id":"a","kind":"slip","vesselId":"v","localDate":"2026-01-01","seq":1,"ts":0}"""
+        val noData = "{\"v\":2,\"id\":\"a\",\"kind\":\"slip\",\"vesselId\":\"v\"," +
+            "\"localDate\":\"2026-01-01\",\"seq\":1,\"ts\":0}"
         assertThrows(LogParseException::class.java) { codec.decodeLine(noData) }
 
-        val wrongType = "{\"v\":1,\"id\":\"a\",\"kind\":\"slip\",\"vesselId\":\"v\"," +
+        val wrongType = "{\"v\":2,\"id\":\"a\",\"kind\":\"slip\",\"vesselId\":\"v\"," +
             "\"localDate\":\"2026-01-01\",\"seq\":1,\"ts\":0,\"data\":{\"tankId\":\"zero\"}}"
         assertThrows(LogParseException::class.java) { codec.decodeLine(wrongType) }
+    }
+
+    @Test
+    fun `an unknown mode is rejected`() {
+        val bad = codec.encode(events[0]).replace("SPLIT", "APART")
+        assertThrows(LogParseException::class.java) { codec.decodeLine(bad) }
     }
 
     @Test
@@ -136,11 +200,5 @@ class EventCodecTest {
         assertEquals(1_000_000L, decoded.event.ts)
         assertTrue(UndoWindow.isOpen(decoded.event.ts, 1_059_000L))
         assertFalse(UndoWindow.isOpen(decoded.event.ts, 1_060_000L))
-    }
-
-    @Test
-    fun `an unknown mode is rejected`() {
-        val bad = codec.encode(events[0]).replace("SPLIT", "APART")
-        assertThrows(LogParseException::class.java) { codec.decodeLine(bad) }
     }
 }

@@ -2,7 +2,10 @@ package io.github.hammer1900.stumpery.record
 
 import java.time.LocalDate
 
-const val SCHEMA_VERSION = 1
+const val SCHEMA_VERSION = 2
+
+/** The habit name a v1 log gets when it had no collective name. */
+const val FALLBACK_HABIT_NAME = "Vessel"
 
 object EventKinds {
     const val SETUP = "setup"
@@ -30,7 +33,11 @@ data class Event(
 )
 
 sealed interface EventData {
-    data class Setup(val mode: Mode, val tanks: List<TankDef>) : EventData
+    data class Setup(
+        val mode: Mode,
+        val name: String?,
+        val tanks: List<TankDef>,
+    ) : EventData
 
     data class Slip(val tankId: Int) : EventData
 

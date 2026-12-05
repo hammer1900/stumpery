@@ -19,7 +19,7 @@ class EventLogFileTest {
 
     private val codec = EventCodec()
     private val events = listOf(
-        TestEvents.setup(),
+        TestEvents.setup(name = "Habit"),
         TestEvents.slip("s", day(3), 0, 1),
         TestEvents.slip("t", day(4), 1, 2),
         TestEvents.rename("r", day(5), 2, "Nights", 3),
@@ -89,7 +89,7 @@ class EventLogFileTest {
         val target = file()
         val setup = codec.encode(events[0])
         val unknown =
-            "{\"v\":1,\"id\":\"n\",\"kind\":\"note\",\"vesselId\":\"vessel\"," +
+            "{\"v\":2,\"id\":\"n\",\"kind\":\"note\",\"vesselId\":\"vessel\"," +
                 "\"localDate\":\"2026-01-02\",\"seq\":9,\"ts\":0,\"data\":{\"text\":\"kept\"}}"
         target.writeText("$setup\n$unknown\n")
 
@@ -128,19 +128,19 @@ class EventLogFileTest {
     fun `copyTo copies a future log without parsing it`() {
         val target = file()
         val future =
-            "{\"v\":2,\"id\":\"x\",\"kind\":\"slip\",\"vesselId\":\"v\"," +
+            "{\"v\":3,\"id\":\"x\",\"kind\":\"slip\",\"vesselId\":\"v\"," +
                 "\"localDate\":\"2026-01-01\",\"seq\":0,\"ts\":0,\"data\":{\"tankId\":0}}\n"
         target.writeText(future)
 
         val log = EventLogFile(target)
-        assertEquals(LogLoad.ReadOnly(2), log.load())
+        assertEquals(LogLoad.ReadOnly(3), log.load())
         val output = ByteArrayOutputStream()
         log.copyTo(output)
         assertEquals(future, output.toString(Charsets.UTF_8.name()))
     }
 
     @Test
-    fun `the v1 golden fixture loads and re-derives`() {
+    fun `the v1 golden fixture loads, migrates and re-derives`() {
         val target = file()
         val text = requireNotNull(
             javaClass.classLoader?.getResource("fixtures/v1-events.jsonl"),
@@ -150,9 +150,13 @@ class EventLogFileTest {
         val log = EventLogFile(target)
         val loaded = log.load() as LogLoad.Loaded
         assertEquals(6, loaded.events.size)
-        assertTrue(loaded.events.any { it.data == null })
+        val setup = loaded.events.first { it.kind == EventKinds.SETUP }.data as EventData.Setup
+        assertEquals("Vessel", setup.name)
+        assertTrue(loaded.events.filter { it.data != null }.all { it.v == 2 })
+        val note = loaded.events.first { it.data == null }
+        assertEquals(1, note.v)
 
-        val state = Replay.derive(loaded.events, LocalDate.of(2026, 1, 31))
+        val state = Replay.deriveAll(loaded.events, LocalDate.of(2026, 1, 31)).single()
         assertEquals(listOf(20, 30, 30), state.tanks.map { it.days })
         assertEquals(listOf("Mornings", "Evenings", "Nights"), state.tanks.map { it.name })
         assertEquals(Rank.SQUIRE, state.rank)
@@ -161,7 +165,12 @@ class EventLogFileTest {
         assertEquals(10, state.slips.single().daysLost)
 
         log.save(loaded.events)
-        assertTrue(target.readText().contains("\"kind\":\"note\""))
-        assertEquals(6, target.readLines().size)
+        val saved = target.readText()
+        assertEquals(6, saved.lines().count { it.isNotBlank() })
+        val setupLine = saved.lines().first { it.contains("\"kind\":\"setup\"") }
+        assertTrue(setupLine.contains("\"v\":2"))
+        assertTrue(setupLine.contains("\"name\":\"Vessel\""))
+        val noteLine = saved.lines().first { it.contains("\"kind\":\"note\"") }
+        assertTrue(noteLine.contains("\"v\":1"))
     }
 }

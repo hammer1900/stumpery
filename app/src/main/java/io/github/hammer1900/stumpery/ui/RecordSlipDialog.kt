@@ -42,8 +42,9 @@ fun RecordSlipDialog(
     onRecord: (tankId: Int, date: LocalDate) -> Unit,
 ) {
     val palette = LocalStumperyPalette.current
-    var tankId by remember { mutableIntStateOf(state.tanks.first().id) }
-    var date by remember { mutableStateOf(today) }
+    var draft by remember {
+        mutableStateOf(SlipDraft(state.tanks.first().id, today))
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -56,30 +57,16 @@ fun RecordSlipDialog(
             )
         },
         text = {
-            Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
-                Text(
-                    text = "A slip empties one tank. The other tanks keep their days.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.muted,
-                )
-                Spacer(Modifier.height(12.dp))
-                TankChooser(
-                    tanks = state.tanks,
-                    selectedId = tankId,
-                    onSelect = { tankId = it },
-                )
-                Spacer(Modifier.height(10.dp))
-                DateStepper(
-                    date = date,
-                    earliest = state.setupDate,
-                    latest = today,
-                    onChange = { date = it },
-                )
-            }
+            SlipForm(
+                state = state,
+                draft = draft,
+                today = today,
+                onDraft = { draft = it },
+            )
         },
         confirmButton = {
             TextButton(
-                onClick = { onRecord(tankId, date) },
+                onClick = { onRecord(draft.tankId, draft.date) },
                 enabled = !busy,
             ) {
                 Text("Record")
@@ -91,6 +78,47 @@ fun RecordSlipDialog(
             }
         },
     )
+}
+
+private data class SlipDraft(val tankId: Int, val date: LocalDate)
+
+@Composable
+private fun SlipForm(
+    state: ReplayResult,
+    draft: SlipDraft,
+    today: LocalDate,
+    onDraft: (SlipDraft) -> Unit,
+) {
+    val palette = LocalStumperyPalette.current
+    Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
+        Text(
+            text = state.habitName,
+            style = MaterialTheme.typography.titleMedium,
+            color = palette.text,
+        )
+        Text(
+            text = if (state.tanks.size == 1) {
+                "A slip empties the only tank."
+            } else {
+                "A slip empties one tank. The other tanks keep their days."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = palette.muted,
+        )
+        Spacer(Modifier.height(12.dp))
+        TankChooser(
+            tanks = state.tanks,
+            selectedId = draft.tankId,
+            onSelect = { onDraft(draft.copy(tankId = it)) },
+        )
+        Spacer(Modifier.height(10.dp))
+        DateStepper(
+            date = draft.date,
+            earliest = state.setupDate,
+            latest = today,
+            onChange = { onDraft(draft.copy(date = it)) },
+        )
+    }
 }
 
 @Composable

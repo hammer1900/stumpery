@@ -352,8 +352,8 @@ class ReplayTest {
             }
         }
         assertInvalid(emptyList())
-        assertInvalid(listOf("A", "B"))
-        assertInvalid(listOf("A", "B", "C", "D"))
+        assertInvalid(listOf("A"))
+        assertInvalid(List(11) { "T$it" })
         assertInvalid(listOf("A"), mode = Mode.SPLIT)
         assertInvalid(listOf("A", "B", "C"), mode = Mode.TOGETHER)
 
@@ -367,6 +367,7 @@ class ReplayTest {
             ts = 0,
             data = EventData.Setup(
                 Mode.SPLIT,
+                TestEvents.HABIT,
                 listOf(TankDef(0, "A"), TankDef(0, "B"), TankDef(2, "C")),
             ),
         )
@@ -374,15 +375,91 @@ class ReplayTest {
     }
 
     @Test
+    fun `a second setup for the same vessel fails and a distinct vessel is allowed`() {
+        assertThrows(ReplayException::class.java) {
+            Replay.deriveAll(listOf(setup(), setup(id = "setup2")), day(0))
+        }
+        val vessels = Replay.deriveAll(
+            listOf(
+                setup(id = "setup1", vesselId = "v1", name = "One"),
+                setup(id = "setup2", vesselId = "v2", name = "Two", date = day(1), seq = 1),
+            ),
+            day(2),
+        )
+        assertEquals(listOf("One", "Two"), vessels.map { it.habitName })
+    }
+
+    @Test
+    fun `two vessels keep separate anchors and chronicles`() {
+        val events = listOf(
+            setup(id = "setup1", vesselId = "v1", name = "One"),
+            slip("a1", day(3), 0, 1, vesselId = "v1"),
+            setup(
+                id = "setup2",
+                vesselId = "v2",
+                name = "Two",
+                date = day(10),
+                seq = 2,
+            ),
+            slip("b1", day(12), 1, 3, vesselId = "v2"),
+        )
+        val vessels = Replay.deriveAll(events, day(20))
+        val one = vessels.first { it.vesselId == "v1" }
+        val two = vessels.first { it.vesselId == "v2" }
+        assertEquals(listOf(17, 20, 20), one.tanks.map { it.days })
+        assertEquals(listOf(10, 8, 10), two.tanks.map { it.days })
+        assertEquals(1, one.slips.size)
+        assertEquals(1, two.slips.size)
+        assertEquals("One", one.habitName)
+        assertEquals("Two", two.habitName)
+        assertEquals("A", one.slips.single().tankName)
+        assertEquals(1L, one.lastEventSeq)
+        assertEquals(3L, two.lastEventSeq)
+    }
+
+    @Test
+    fun `two equal tanks at a gate fall two ranks`() {
+        val state = replay(
+            listOf(
+                setup(names = listOf("A", "B")),
+                slip("s", day(30), 0, 1),
+            ),
+            day(30),
+        )
+        assertEquals(Rank.KNIGHT, state.slips.single().rankBefore)
+        assertEquals(Rank.SOLDIER, state.slips.single().rankAfter)
+        assertEquals(15.0, state.mean, 0.0)
+    }
+
+    @Test
+    fun `four and ten tanks at a gate fall one rank`() {
+        val four = replay(
+            listOf(
+                setup(names = listOf("A", "B", "C", "D")),
+                slip("s", day(30), 3, 1),
+            ),
+            day(30),
+        )
+        assertEquals(Rank.KNIGHT, four.slips.single().rankBefore)
+        assertEquals(Rank.SQUIRE, four.slips.single().rankAfter)
+        assertEquals(22.5, four.mean, 0.0)
+
+        val ten = replay(
+            listOf(
+                setup(names = List(10) { "T$it" }),
+                slip("s", day(30), 9, 1),
+            ),
+            day(30),
+        )
+        assertEquals(Rank.KNIGHT, ten.slips.single().rankBefore)
+        assertEquals(Rank.SQUIRE, ten.slips.single().rankAfter)
+        assertEquals(27.0, ten.mean, 0.0)
+    }
+
+    @Test
     fun `a second setup, another vessel, an unknown tank and a pre-setup slip fail closed`() {
         assertThrows(ReplayException::class.java) {
-            replay(listOf(setup(), setup(id = "setup2")), day(0))
-        }
-        assertThrows(ReplayException::class.java) {
-            replay(
-                listOf(setup(), slip("a", day(1), 0, 1).copy(vesselId = "other")),
-                day(1),
-            )
+            Replay.deriveAll(listOf(setup(), slip("a", day(1), 0, 1).copy(vesselId = "other")), day(1))
         }
         assertThrows(ReplayException::class.java) {
             replay(listOf(setup(), slip("a", day(1), 9, 1)), day(1))

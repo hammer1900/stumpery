@@ -2,8 +2,13 @@ package io.github.hammer1900.stumpery.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -14,16 +19,23 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import io.github.hammer1900.stumpery.record.ReplayResult
 import io.github.hammer1900.stumpery.record.SlipRecord
 import io.github.hammer1900.stumpery.record.UndoWindow
 import io.github.hammer1900.stumpery.ui.theme.LocalStumperyPalette
 import io.github.hammer1900.stumpery.vessel.formatDays
+import io.github.hammer1900.stumpery.vessel.toVesselView
 import kotlinx.coroutines.delay
 
-/** The fall state of Record a slip. It states the loss and owns the sixty-second undo. */
+/** The fall state of Record a slip. It states the loss, the vessel now, and owns the undo. */
 @Composable
 fun FallDialog(
+    state: ReplayResult,
     slip: SlipRecord,
     onDismiss: () -> Unit,
     onUndo: () -> Unit,
@@ -52,7 +64,7 @@ fun FallDialog(
                 color = palette.text,
             )
         },
-        text = { FallBody(slip) },
+        text = { FallContent(state = state, slip = slip) },
         confirmButton = {
             if (open) {
                 TextButton(onClick = onUndo) {
@@ -75,12 +87,48 @@ fun FallDialog(
 }
 
 @Composable
-private fun FallBody(slip: SlipRecord) {
+private fun FallContent(state: ReplayResult, slip: SlipRecord) {
+    val palette = LocalStumperyPalette.current
+    Column(
+        Modifier
+            .heightIn(max = 460.dp)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        FallBody(state = state, slip = slip)
+        Spacer(Modifier.height(12.dp))
+        HorizontalDivider(color = palette.line)
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = "The vessel now",
+            style = MaterialTheme.typography.labelSmall,
+            color = palette.muted,
+        )
+        Spacer(Modifier.height(6.dp))
+        Vessel(
+            view = state.toVesselView(),
+            modifier = Modifier.fillMaxWidth().height(150.dp),
+        )
+    }
+}
+
+@Composable
+private fun FallBody(state: ReplayResult, slip: SlipRecord) {
     val palette = LocalStumperyPalette.current
     Column {
         Text(
-            text = "${slip.tankName} lost ${slip.daysLost} " +
-                "${if (slip.daysLost == 1) "day" else "days"} on ${slip.date}.",
+            text = "${state.habitName} · ${slip.tankName}",
+            style = MaterialTheme.typography.titleMedium,
+            color = palette.text,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = buildAnnotatedString {
+                append("Lost ")
+                withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) {
+                    append("${slip.daysLost} ${if (slip.daysLost == 1) "day" else "days"}")
+                }
+                append(" on ${slip.date}.")
+            },
             style = MaterialTheme.typography.bodyLarge,
             color = palette.text,
         )
@@ -103,6 +151,14 @@ private fun FallBody(slip: SlipRecord) {
                 color = palette.muted,
             )
         }
+        if (state.tanks.size == 1) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "The vessel is dark. It held all of it.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.muted,
+            )
+        }
     }
 }
 
@@ -115,7 +171,7 @@ private fun fallTitle(slip: SlipRecord): String =
 
 /** The quiet confirmation for a slip on an already-dark tank. No fall screen. */
 @Composable
-fun AlreadyDarkDialog(slip: SlipRecord, onDismiss: () -> Unit) {
+fun AlreadyDarkDialog(state: ReplayResult, slip: SlipRecord, onDismiss: () -> Unit) {
     val palette = LocalStumperyPalette.current
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -129,8 +185,8 @@ fun AlreadyDarkDialog(slip: SlipRecord, onDismiss: () -> Unit) {
         },
         text = {
             Text(
-                text = "${slip.tankName} was already dark on ${slip.date}. " +
-                    "The slip is recorded; the title did not move.",
+                text = "${state.habitName} · ${slip.tankName} was already dark on ${slip.date}. " +
+                    "The slip is recorded; the rank did not move.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = palette.text,
             )

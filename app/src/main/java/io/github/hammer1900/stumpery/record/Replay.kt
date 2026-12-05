@@ -9,6 +9,7 @@ class ReplayException(message: String) : Exception(message)
  * on an already-dark tank is logged with [alreadyDark] and changes nothing.
  */
 data class SlipRecord(
+    val vesselId: String,
     val id: String,
     val date: LocalDate,
     val tankId: Int,
@@ -22,9 +23,10 @@ data class SlipRecord(
     val ts: Long,
 )
 
-/** The vessel at one date. Everything here is derived from the log; nothing is stored. */
+/** One vessel at one date. Everything here is derived from the log; nothing is stored. */
 data class ReplayResult(
     val vesselId: String,
+    val habitName: String,
     val mode: Mode,
     val setupDate: LocalDate,
     val today: LocalDate,
@@ -33,85 +35,91 @@ data class ReplayResult(
     val rank: Rank,
     val fill: Double,
     val slips: List<SlipRecord>,
+    val lastEventSeq: Long,
 )
 
 /**
- * Pure replay. The same events and the same date produce the same vessel.
+ * Pure replay. The same events and the same date produce the same vessels.
  *
- * Events are ordered by `(localDate, seq, id)`; duplicate ids are ignored after the first. Undos
- * are gathered as a set first, so a later `slipUndone` removes an earlier slip entirely and an
- * earlier `slipUndone` is idempotent. The wall clock is never read.
+ * Events are ordered by `(localDate, seq, id)`; duplicate ids are ignored after the first; the
+ * ordered list is grouped by `vesselId`. Each vessel has exactly one setup. Undos are gathered as
+ * a set first, so a later `slipUndone` removes an earlier slip entirely. The wall clock is never
+ * read.
  */
 object Replay {
-    fun derive(rawEvents: List<Event>, today: LocalDate): ReplayResult {
-        val events = ordered(rawEvents)
-        val setupEvent = singleSetup(events)
-        val setup = setupPayload(setupEvent)
-        validateVessel(events, setupEvent)
+    fun deriveAll(rawEvents: List<Event>, today: LocalDate): List<ReplayResult> {
+        val events = rawEvents
+            .sortedWith(compareBy({ it.localDate }, { it.seq }, { it.id }))
+            .distinctBy { it.id }
+        return events.groupBy { it.vesselId }
+            .mapNotNull { (vesselId, group) -> deriveVessel(vesselId, group, today) }
+            .sortedWith(compareBy({ it.setupDate }, { it.vesselId }))
+    }
+
+    private fun deriveVessel(
+        vesselId: String,
+        events: List<Event>,
+        today: LocalDate,
+    ): ReplayResult? {
+        val setups = events.filter { it.kind == EventKinds.SETUP }
+        if (setups.isEmpty()) {
+            if (events.all { it.data == null }) return null
+            fail("A known event belongs to a vessel with no setup.")
+        }
+        if (setups.size != 1) fail("Vessel $vesselId has ${setups.size} setups; exactly one is required.")
+        val setupEvent = setups.single()
+        val setup = setupEvent.data as? EventData.Setup
+            ?: fail("The setup event has no setup payload.")
         validateSetup(setup)
 
-        val tanks = resolvedTanks(setup)
-        val names = currentNames(tanks, events)
-        val records = chronicle(events, setupEvent, tanks, names)
-        return current(VesselState(setupEvent, setup.mode, tanks, names), records, today)
-    }
-
-    private fun ordered(events: List<Event>): List<Event> = events
-        .sortedWith(compareBy({ it.localDate }, { it.seq }, { it.id }))
-        .distinctBy { it.id }
-
-    private fun singleSetup(events: List<Event>): Event {
-        val setups = events.filter { it.kind == EventKinds.SETUP }
-        if (setups.size != 1) {
-            replayFail("The log must contain exactly one setup; found ${setups.size}.")
-        }
-        return setups.single()
-    }
-
-    private fun setupPayload(event: Event): EventData.Setup =
-        event.data as? EventData.Setup
-            ?: replayFail("The setup event has no setup payload.")
-
-    private fun validateVessel(events: List<Event>, setupEvent: Event) {
-        if (events.any { it.vesselId != setupEvent.vesselId }) {
-            replayFail("An event belongs to a different vessel.")
-        }
         val setupIndex = events.indexOf(setupEvent)
         if (events.take(setupIndex).any { it.data != null }) {
-            replayFail("An event precedes setup.")
+            fail("An event precedes setup in vessel $vesselId.")
         }
+
+        val habitName = setup.name?.trim()?.takeIf { it.isNotEmpty() }
+            ?: FALLBACK_HABIT_NAME
+        val tanks = resolvedTanks(setup, habitName)
+        val names = currentNames(tanks, events)
+        val records = chronicle(events, setupEvent, tanks, names, vesselId)
+        return current(
+            VesselSeed(setupEvent, habitName, tanks, names, records, events),
+            today,
+        )
     }
 
     private fun validateSetup(setup: EventData.Setup) {
-        if (setup.tanks.size != setup.mode.tankCount) {
-            replayFail(
-                "${setup.mode.name.lowercase()} needs ${setup.mode.tankCount} tanks; " +
-                    "the setup has ${setup.tanks.size}.",
+        if (!setup.mode.accepts(setup.tanks.size)) {
+            fail(
+                "${setup.mode.name.lowercase()} needs ${setup.mode.minTanks}.." +
+                    "${setup.mode.maxTanks} tanks; the setup has ${setup.tanks.size}.",
             )
         }
         val ids = setup.tanks.map { it.id }
-        if (ids.size != ids.toSet().size) {
-            replayFail("The setup has duplicate tank ids.")
-        }
-        val expected = (0 until setup.mode.tankCount).toSet()
-        if (ids.toSet() != expected) {
-            replayFail("The setup tank ids must be $expected; found $ids.")
-        }
+        if (ids.size != ids.toSet().size) fail("The setup has duplicate tank ids.")
+        val expected = (0 until setup.tanks.size).toSet()
+        if (ids.toSet() != expected) fail("The setup tank ids must be $expected; found $ids.")
+        if (setup.name.isNullOrBlank()) fail("The setup has no habit name.")
     }
 
-    private fun resolvedTanks(setup: EventData.Setup): List<TankDef> = setup.tanks
-        .map { TankDef(it.id, resolveTankName(it.name, it.id)) }
-        .sortedBy { it.id }
+    private fun resolvedTanks(setup: EventData.Setup, habitName: String): List<TankDef> =
+        setup.tanks.sortedBy { it.id }.map { tank ->
+            val name = if (setup.mode == Mode.TOGETHER) {
+                tank.name?.trim()?.takeIf { it.isNotEmpty() } ?: habitName
+            } else {
+                resolveTankName(tank.name, tank.id)
+            }
+            TankDef(tank.id, name)
+        }
 
     private fun currentNames(tanks: List<TankDef>, events: List<Event>): Map<Int, String> {
-        val byId = tanks.associateBy { it.id }
         val names = tanks.associate { it.id to resolveTankName(it.name, it.id) }.toMutableMap()
         for (event in events) {
             if (event.kind != EventKinds.TANK_RENAMED) continue
             val rename = event.data as? EventData.TankRenamed
-                ?: replayFail("The rename event has no rename payload.")
-            if (rename.tankId !in byId) {
-                replayFail("The rename names unknown tank ${rename.tankId}.")
+                ?: fail("The rename event has no rename payload.")
+            if (rename.tankId !in names) {
+                fail("The rename names unknown tank ${rename.tankId}.")
             }
             names[rename.tankId] = resolveTankName(rename.name, rename.tankId)
         }
@@ -123,12 +131,13 @@ object Replay {
         setupEvent: Event,
         tanks: List<TankDef>,
         names: Map<Int, String>,
+        vesselId: String,
     ): List<SlipRecord> {
         val undone = events
             .filter { it.kind == EventKinds.SLIP_UNDONE }
             .map { event ->
                 (event.data as? EventData.SlipUndone)?.slipId
-                    ?: replayFail("The undo event has no undo payload.")
+                    ?: fail("The undo event has no undo payload.")
             }
             .toSet()
 
@@ -136,12 +145,12 @@ object Replay {
             .filter { it.kind == EventKinds.SLIP && it.id !in undone }
             .map { event ->
                 val slip = event.data as? EventData.Slip
-                    ?: replayFail("The slip event has no slip payload.")
+                    ?: fail("The slip event has no slip payload.")
                 if (tanks.none { it.id == slip.tankId }) {
-                    replayFail("A slip names unknown tank ${slip.tankId}.")
+                    fail("A slip names unknown tank ${slip.tankId}.")
                 }
                 if (event.localDate < setupEvent.localDate) {
-                    replayFail("A slip precedes setup.")
+                    fail("A slip precedes setup.")
                 }
                 event to slip
             }
@@ -160,10 +169,11 @@ object Replay {
             val meanAfter = meanOf(tanks.map { after.getValue(it.id) })
 
             SlipRecord(
+                vesselId = vesselId,
                 id = event.id,
                 date = event.localDate,
                 tankId = slip.tankId,
-                tankName = names.getValue(slip.tankId),
+                tankName = displayName(names, tanks, slip.tankId),
                 daysLost = daysLost,
                 meanBefore = meanBefore,
                 meanAfter = meanAfter,
@@ -175,42 +185,47 @@ object Replay {
         }
     }
 
-    private fun current(
-        vessel: VesselState,
-        records: List<SlipRecord>,
-        today: LocalDate,
-    ): ReplayResult {
-        val anchors = vessel.tanks.associate { it.id to vessel.setupEvent.localDate }.toMutableMap()
+    private fun current(seed: VesselSeed, today: LocalDate): ReplayResult {
+        val setupEvent = seed.setupEvent
+        val tanks = seed.tanks
+        val names = seed.names
+        val records = seed.records
+        val anchors = tanks.associate { it.id to setupEvent.localDate }.toMutableMap()
         for (record in records) {
             anchors[record.tankId] = record.date
         }
-        val days = vessel.tanks.associate {
-            it.id to daysBetween(anchors.getValue(it.id), today)
-        }
-        val mean = meanOf(vessel.tanks.map { days.getValue(it.id) })
+        val days = tanks.associate { it.id to daysBetween(anchors.getValue(it.id), today) }
+        val mean = meanOf(tanks.map { days.getValue(it.id) })
         val rank = Ladder.rankForMean(mean)
         return ReplayResult(
-            vesselId = vessel.setupEvent.vesselId,
-            mode = vessel.mode,
-            setupDate = vessel.setupEvent.localDate,
+            vesselId = setupEvent.vesselId,
+            habitName = seed.habitName,
+            mode = (setupEvent.data as EventData.Setup).mode,
+            setupDate = setupEvent.localDate,
             today = today,
-            tanks = vessel.tanks.map {
-                TankState(it.id, vessel.names.getValue(it.id), days.getValue(it.id))
-            },
+            tanks = tanks.map { TankState(it.id, names.getValue(it.id), days.getValue(it.id)) },
             mean = mean,
             rank = rank,
             fill = Ladder.fill(mean, rank),
             slips = records,
+            lastEventSeq = seed.events.maxOf { it.seq },
         )
     }
+
+    private data class VesselSeed(
+        val setupEvent: Event,
+        val habitName: String,
+        val tanks: List<TankDef>,
+        val names: Map<Int, String>,
+        val records: List<SlipRecord>,
+        val events: List<Event>,
+    )
+
+    private fun displayName(names: Map<Int, String>, tanks: List<TankDef>, id: Int): String {
+        val name = names.getValue(id)
+        val duplicate = tanks.count { names.getValue(it.id) == name } > 1
+        return if (duplicate) "$name ${id + 1}" else name
+    }
+
+    private fun fail(message: String): Nothing = throw ReplayException(message)
 }
-
-private data class VesselState(
-    val setupEvent: Event,
-    val mode: Mode,
-    val tanks: List<TankDef>,
-    val names: Map<Int, String>,
-)
-
-private fun replayFail(message: String): Nothing = throw ReplayException(message)
-
