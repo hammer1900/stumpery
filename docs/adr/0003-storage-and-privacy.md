@@ -22,7 +22,8 @@ no sync. The storage choice decides how much of that is enforceable.
   that empties a tank.
 - One writer at a time. Every change rewrites the whole file to a temp file in
   the same directory, flushes it, calls `FileChannel.force(true)`, then
-  `Files.move(tmp, target, ATOMIC_MOVE, REPLACE_EXISTING)`. If the filesystem
+  `Files.move(tmp, target, ATOMIC_MOVE, REPLACE_EXISTING)`. The rename is the
+  durability boundary; there is no directory fsync in v1. If the filesystem
   cannot do an atomic move, fail clearly; never fall back to a copy that truncates
   the target. Delete the temp on failure.
 - Reading tolerates a truncated final line and discards it. A malformed middle
@@ -57,6 +58,9 @@ no sync. The storage choice decides how much of that is enforceable.
 - **Export is the only way out.** Settings offers "Export record" through the
   Storage Access Framework (`CreateDocument`, `application/jsonl`). It writes the
   canonical log. It is user-initiated and unencrypted in v1.
+- **Export is not a backup in v1.** There is no import, so the file cannot restore
+  the record. The UI says so in one sentence. A lost phone still loses the
+  record.
 - **No import in v1.** Import needs conflict rules and its own ADR.
 - Losing the phone loses the record. That is the price of local-only, and the
   export screen says it in one sentence.
@@ -69,7 +73,9 @@ no sync. The storage choice decides how much of that is enforceable.
 - A Gradle check reads the **merged** manifest through AGP's
   `SingleArtifact.MERGED_MANIFEST`. It fails if `INTERNET` appears in
   `uses-permission` or `uses-permission-sdk-23`, or if `application@allowBackup`
-  is absent or not `"false"`.
+  is absent or not `"false"`. It also checks that `backup_rules.xml` and
+  `data_extraction_rules.xml` are present and exclude the root and `file`
+  domains.
 - Wire the gate to `check` and `assemble` per variant, never `preBuild` (cycle
   through `processManifest`). Unit-test the pure checker with five XML fixtures:
   clean, `INTERNET`, `INTERNET` in `uses-permission-sdk-23`, missing
@@ -91,8 +97,9 @@ no sync. The storage choice decides how much of that is enforceable.
 ### Deletion
 
 - "Delete everything" rewrites the file empty after a deliberate confirmation.
-  It is the single operation that does not append an event. Per-vessel deletion
-  is deferred.
+  It is the single operation that does not append an event. It must work even
+  when the file is read-only from a future `v`, or the app is bricked. Per-vessel
+  deletion is deferred.
 
 ## Alternatives rejected
 
@@ -113,8 +120,8 @@ no sync. The storage choice decides how much of that is enforceable.
 
 ## Consequences
 
-- The export file is the backup. Without a recent export, a lost phone is a lost
-  record.
+- The export file is the only copy off-device. Without import it is not a restore
+  path.
 - The log is plaintext to anyone with the unlocked device or root access.
 - A lost or truncated write leaves the previous file intact; a truncated tail is
   discarded and repaired on the next save.

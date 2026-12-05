@@ -1,7 +1,8 @@
 # The vessel, the average and the fall
 
 Status: accepted 2026-12-05. Supersedes ADR 0001 (record model) and ADR 0002
-(plant rendering). ADR 0003 (storage) and ADR 0004 (base) still apply.
+(plant rendering). ADR 0003 (storage) and ADR 0004 (base) still apply. Reconciled
+after the domain and build grills.
 
 ## Context
 
@@ -10,128 +11,190 @@ branches, per-branch cut and recovery states, five stages, and a silhouette that
 was both honest and legible. It was beautiful and it was too much art and
 engineering for a five-screen app.
 
-The user's real insight is different. A plain day counter feels like nothing; a
-title feels like identity. At thirty days the title is quiet because the user is
+The real insight is different. A plain day counter feels like nothing; a title
+feels like identity. At thirty days the title is quiet because the user is
 living. At the fall it is the only thing that speaks. The app is therefore built
-around a **title that can be lost**, not a plant that grows.
+around a **title that can be lost**.
 
-## Decision
+That is a motivational frame. It is not a neutral record, not a prescribed
+method, not advice and not a treatment. This ADR says so rather than hiding it.
 
-### The vessel
+## The vessel
 
-- One vessel. **Together**: one tank. **Split**: three tanks, one per component
-  the user names. A tank holds the clean days since that component's last slip.
-- The vessel has no other state. There is no branch graph, no art asset, no
-  per-branch rig, no animation in v1.
+- One vessel, one habit, up to three components. Multiple vessels are deferred.
+- **Split** (default): three tanks, one per component.
+- **Together**: one tank. A cliff by construction; it requires an explicit
+  confirmation at setup.
+- A tank holds the clean days since its anchor: the setup date or its last slip.
+- No rank, streak, fill or glow is stored. All of it is derived from the event
+  log on read.
 
-### The rank
+## Dates and days
 
-- The rank is the **average of the tanks**, floored, read against the ladder:
+- The chosen `LocalDate` is the fact. It is never recomputed from an instant.
+- `days(anchor, date) = max(0, ChronoUnit.DAYS.between(anchor, date))`.
+  The anchor day is 0; the next day is 1. A slip on the anchor day held 0.
+- The anchor is the setup date for a fresh tank, or the last slip date for that
+  tank. A slip resets that tank's anchor to the slip date; the next day is 1.
+- A backdated slip is evaluated **at its own date**. The tank's days at that date
+  use the previous anchor; the rank before and after are computed there. “Now” is
+  only the current vessel on Home.
+- A backward clock change clamps at 0; it cannot make days negative. The app does
+  not store a last-seen value, so a manual clock change can lower the displayed
+  rank. That is accepted.
+- A future date is rejected at entry. Replay itself clamps, so a corrupt log
+  cannot produce negative days.
 
-  | Rank | Name | Days |
-  |---|---|---|
-  | R0 | prisoner | 0 |
-  | R1 | peasant | 3 |
-  | R2 | freeman | 7 |
-  | R3 | soldier | 12 |
-  | R4 | squire | 20 |
-  | R5 | knight | 30 |
-  | R6 | banneret | 45 |
-  | R7 | champion | 60 |
+## The rank
 
-  Names and the top thresholds are provisional. The spacing matters: each rung
-  from peasant to knight is at most two-thirds of the next, so one empty tank at
-  a gate costs exactly one rank.
+Ladder (provisional):
 
-- The rank is **derived from the event log on read**. It is never stored as a
-  mutable streak. A late slip rewrites the past correctly.
+| Rank | Name | Days |
+|---|---|---|
+| R0 | prisoner | 0 |
+| R1 | peasant | 3 |
+| R2 | freeman | 7 |
+| R3 | soldier | 12 |
+| R4 | squire | 20 |
+| R5 | knight | 30 |
+| R6 | banneret | 45 |
+| R7 | champion | 60 |
 
-### The fall
+- `rank = highest rung whose threshold is <= floor(mean(tanks))`.
+- With integer thresholds, the floor does not change the rank (if `mean >= T`
+  then `floor(mean) >= T`); it is kept for display and for one obvious formula.
+- **One empty at a gate costs one rank only in split mode, with equal tanks, from
+  peasant through knight.** The ladder is spaced so each threshold is at most
+  two-thirds of the next. 30→20 squire, 20→13 soldier, 12→8 freeman, 7→4 peasant,
+  3→2 prisoner.
+- **Uneven tanks can fall further or less.** 45/10/10 is 21.67, squire; slipping
+  the 45 leaves 6.67, peasant: three ranks. 30/30/1 is 20.33, squire; slipping a
+  30 leaves 10.33, freeman: two ranks. 45/45/10 is knight at 33.3; slipping a 45
+  leaves 18.3, soldier (two ranks); slipping the 10 leaves 30, knight (no change).
+  The fall screen shows the actual before/after mean.
+- **Two empty at knight** is 10, freeman: three ranks. Accepted.
+- **All empty** is 0, prisoner.
+- **The top is irregular.** 45 with one empty is 30, knight (one rank). 60 with
+  one empty is 40, knight (two ranks). The guarantee is stated only through
+  knight; the top rungs may be retuned later.
+- **The floor clamps.** At peasant, 1 and 0 are both prisoner. No debt, scar,
+  cooldown or hidden counter is stored.
 
-- A slip empties one tank. That tank goes to zero; the other tanks keep their
-  days. The average falls; the rank is recomputed.
-- **All tanks empty is 0, prisoner.**
-- **One empty at a gate** costs one rank: knight 30 → 20 squire; squire 20 →
-  13.3 soldier; soldier 12 → 8 freeman; freeman 7 → 4.7 peasant; peasant 3 → 2
-  prisoner.
-- **Two empty at knight** average 10, which is freeman: three ranks, not two.
-  This is accepted. It is a steep slide, not the bottom.
-- **The floor clamps.** At peasant, two empties average 1 and three average 0;
-  both are prisoner. Nothing is stored as debt, scar, cooldown or hidden
-  counter. The lost days are recorded and shown crossed out.
-- **A slip on an already-empty tank** changes nothing in the rank; it is logged,
-  and the screen says the tank was already dark. It is not double-charged.
-- **Three empties on different days** step the rank down three times. Three on
-  the same day recompute once to the same final state. The chronicle keeps the
-  path.
+## The fall
 
-### Fill and glow
+- A slip empties one tank; the others keep their days. The average falls and the
+  rank is recomputed at the slip date.
+- **The fall screen is a state of Record a slip.** It shows the lost title, the
+  days that tank held at the slip date, the tank and the date, and the vessel
+  now. It also owns the sixty-second undo.
+- **A slip on an already-dark tank** changes no rank. It is logged, shows a quiet
+  “already dark” confirmation and no fall screen.
+- **Same-day slips** replay in `(date, seq)` order. Each is a chronicle entry;
+  the final state is the same as if they were applied together.
+- **The chronicle is derived**, not a stored ledger. Each entry is computed at
+  its slip date. A late slip recomputes the entries; an undone slip disappears
+  because it is treated as never having happened. The event log is the truth.
 
-- The fill within the current rank is
-  `(average - threshold(rank)) / (threshold(next) - threshold(rank))`, clamped
-  to 0..1.
-- Empty is matte, ashen, rotten. Nearly full glows. The glow is the fill, not the
-  title: a prisoner close to peasant already glows, and a knight at the floor of
-  the rank does not.
+## Events
+
+The envelope is ADR 0003's: `{v, id, kind, vesselId, localDate, seq, ts, data}`.
+
+| Kind | Data | Rules |
+|---|---|---|
+| `setup` | `mode` (`TOGETHER`/`SPLIT`), `tanks[{id,name}]` | Exactly once; the envelope `localDate` is the start date; split has ids 0,1,2; together has id 0; names optional, default `Tank 1..n`; duplicates allowed and shown with an ordinal; mode immutable |
+| `slip` | `tankId` | The envelope `localDate` is the slip date; the tank must exist and belong to the vessel; not future, not before setup; a slip on an already-dark tank is logged but changes nothing |
+| `slipUndone` | `slipId` | References a `slip`; idempotent; replay ignores the slip; no time check in replay |
+| `tankRenamed` | `tankId`, `name` | Cosmetic; ids immutable; the current name is shown; never changes rank |
+
+- No rank, title, streak, fill or glow field is ever encoded.
+- A second `setup`, a mode change, an unknown tank, zero/two/four tanks,
+  duplicate tank ids or a slip before setup fail closed.
+- `delete everything` rewrites the file empty. It is not an event. It must work
+  even when the log is read-only from a future `v`; the next launch is Setup with
+  a new `vesselId`.
+
+## Fill and glow
+
+- `fill = (mean - threshold(rank)) / (threshold(next) - threshold(rank))`,
+  clamped to 0..1. Champion has no next rung: its fill is 1.
+- Empty is matte and rotten; nearly full glows. The glow is the fill, not the
+  title.
+- Promotion resets the new rung to 0. Each rung starts dark; that is the price of
+  a fresh rung, not a bug.
 - A slip drains the affected tank; the title crossfades once to the new rank.
   Downward changes settle quietly. No red, no shake, no reward-sounding audio.
 
-### Modes
+## Together and split
 
-- **Together** is one tank. A slip empties it, so the rank is prisoner. This is a
-  cliff by construction and is stated at setup. There is no second column to
-  slide down.
-- **Split** is three tanks. A slip empties one, and the average gives the slide.
-  This is the only mode where the fall is gradual.
+- **Split** is the default and the only mode that can slide.
+- **Together** is one tank, one slip, prisoner: a cliff. Setup says so in one
+  sentence and requires an explicit confirmation. The fall screen says “the
+  vessel is dark. It held all of it.”
+- Changing mode is not supported. It requires deleting everything and starting a
+  new vessel; Setup says so.
 
-### The chronicle
+## Undo
 
-- Every slip records the tank, the date, the days that tank held, and the rank
-  before and after. The chronicle is the honest record; it is not a scoreboard.
-- The fall screen names the lost title, the days, the tank and the date, and
-  shows the vessel as it is now. It does not advise, cheer, or say "start again".
-- A sixty-second undo appends a `slipUndone` event; replay ignores the slip and
-  restores the rank and fill exactly.
+- A slip records a wall-clock `ts`. The UI offers undo for 60 seconds from it.
+- Replay accepts `slipUndone` idempotently and does not read the clock. This
+  makes the undo survive process death and keeps replay pure. A backward clock
+  change can reopen the window; that is accepted and documented.
+- After the window, the slip stands. There is no long-term editing of history.
 
-### No daily check-in
+## Read-only and failure
 
-- The user records slips only. A day with no slip is a held day. There is no
-  daily confirmation, no notification and no streak number.
+- If any line has a `v` above the build's, load read-only: Home shows a banner,
+  recording is disabled, export and delete still work. Never replay a partial
+  vessel.
+- A malformed middle line fails closed with a line number; a truncated tail is
+  discarded. Unknown kinds at the current `v` are preserved and ignored; a
+  state-changing kind bumps `v`.
+
+## Tone
+
+- The app states facts. It does not moralise, advise, cheer, or say “start
+  again”.
+- The bottom title is “prisoner”, deliberately. The floor copy is neutral: the
+  tank was already dark, or nothing is left to lose. It is a mirror, not an
+  insult.
+- A crisis-resources link is in About. It opens the browser; the app itself has
+  no network.
+- The ladder names are provisional; their tone and audience are reviewed before
+  release.
 
 ## Alternatives rejected
 
 - **The plant rig.** Too much art and engineering; the state space was the
   product instead of the app.
-- **Weakest tank sets the rank.** One empty tank is a total cliff, and the
+- **Weakest tank sets the rank.** One empty is a total cliff, and the
   peasant-with-two-empty case cannot exist.
-- **One rank per empty tank (the ladder walk).** It gives exact counts, but the
-  rank becomes a separate walk from the light. A slip near the top of a rank can
-  preserve progress and return in one clean day, and the title can sit higher
-  than every tank. The title and the vessel stop agreeing.
+- **One rank per empty tank (the ladder walk).** Exact counts, but the rank
+  becomes a separate walk from the light; a slip near the top can preserve
+  progress and return in one day; the title can sit higher than every tank.
 - **Debt, scar or cooldown at the floor.** Invisible state and a visible
-  accusation. The lost days are already the record; a second penalty is shame
-  with a mechanism.
-- **Two-stage fall (drain the fill, then drop a rank).** It duplicates the
-  cushion the average already provides and needs hidden bookkeeping.
-- **The original ladder with squire at 21.** One empty at knight averages 20,
-  which would be two ranks. The spacing is part of the rule, not a detail.
+  accusation.
+- **Two-stage fall.** Duplicates the cushion the average already provides and
+  needs hidden bookkeeping.
+- **The original squire at 21.** One empty at knight would be two ranks. The
+  spacing is part of the rule.
 
 ## Consequences
 
-- The rank can fall several ranks when two tanks empty at knight. That is the
-  accepted price of keeping title and light as one thing.
-- Combined mode is a cliff. The setup screen must say so in one sentence.
-- The ladder spacing is a constraint on every future threshold. Changing a rung
-  can break "one empty, one rank" at that gate.
-- The top rungs (banneret, champion) are less regular; the one-empty guarantee is
-  stated for peasant through knight.
-- There is no art pipeline. The vessel is Compose geometry: tanks, fill, crest,
-  glow. Paparazzi can snapshot it.
-- The chronicle is the memory. The title is derived; the lost days are the truth.
+- The rank can fall several ranks with uneven tanks or at the top. The fall
+  screen shows the actual means; the promise is “at the gate”.
+- Together is a cliff and needs a confirmation.
+- The ladder spacing is a constraint on every future threshold.
+- The chronicle is a derived view; a late slip rewrites the past. The event log is
+  the only immutable record.
+- The title is a motivational frame; the app does not claim it is neutral or
+  therapeutic.
+- There is no art pipeline. The vessel is Compose geometry, and Paparazzi covers
+  Home.
 
 ## Open
 
-- Final rank names and the top of the ladder.
-- The exact wording of the combined-mode contract and the fall screen.
-- Whether the app offers a private habit preset or stays generic.
-- Export and delete-everything details.
+- Final rank names and the top rungs.
+- The exact fall and floor copy.
+- Whether the top rungs are retuned so one empty stays one rank there too.
+- Import, encryption, app lock.
+- The crisis-resource link and locale.

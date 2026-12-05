@@ -56,21 +56,27 @@ floor clamps; the lost days are recorded, not stored as a penalty.
   Retain the MIT notice.
 - Runtime dependency: `kotlinx-serialization-json` only. No Room, Okio,
   `kotlinx-datetime`, Hilt, Ktor or Firebase.
-- Test-only: JUnit and Paparazzi (Apache-2.0) for visual snapshots.
+- Test-only: JUnit and Paparazzi (Apache-2.0) for Home snapshots, four goldens.
 - Written here: `EventLogFile`, `EventCodec`, `Replay`, `VesselGeometry`, the
   Canvas layer and the merged-manifest gate.
 
 ## Decisions worth knowing
 
 - **Rank is the average of the tanks.** It is derived from the log, never stored.
-- **One empty tank at a gate costs one rank**, from peasant through knight. The
-  ladder spacing is a constraint.
+- **One empty at a gate costs one rank only in split mode, with equal tanks, from
+  peasant through knight.** Uneven tanks can fall further; the fall screen shows
+  the actual means.
 - **Two empty at knight costs three ranks** (10 days, freeman). Accepted.
 - **The floor clamps.** No debt, scar, cooldown or hidden counter.
-- **Together is a cliff; split is a slide.** Both are stated at setup.
+- **Split is the default; together is a cliff** and needs an explicit
+  confirmation. The fall screen says so.
 - **No daily check-in.** Silence is neutral; the app never infers a slip.
-- **The title is identity, the chronicle is the record.** The fall screen names
-  the lost title, the days and the date, without advice or cheer.
+- **The chronicle is derived**, not a stored ledger. A late slip recomputes it;
+  an undone slip disappears.
+- **The title is a motivational frame**, not a method or treatment. The fall
+  screen names the lost title, the days and the date, without advice or cheer.
+- **No built-in preset.** The user names the tanks; the private case is not
+  shipped.
 - **The public repository is generic.** The motivating case stays private; do not
   put it in docs, fixtures, tests or commits.
 - **Name check:** Stumpery has no Android app on Play or F-Droid as of
@@ -86,8 +92,8 @@ floor clamps; the lost days are recorded, not stored as a penalty.
 
 ## Next
 
-1. Finish the pivot docs and run the two grills (domain and build) against
-   ADR 0005.
+1. Docs are reconciled and the two grills are done. Add the event kind table and
+   setup validation to the plan (ADR 0005) before code.
 2. Fork or copy the template at a pinned commit; keep the MIT notice; trim to one
    `app` module.
 3. Set minSdk 26, the provisional application id, `allowBackup="false"`, both
@@ -95,22 +101,24 @@ floor clamps; the lost days are recorded, not stored as a penalty.
 4. Add the serialization plugin and `kotlinx-serialization-json`.
 5. Build the rank model first: event log, replay, tanks, average, ladder, floor.
    Follow `docs/testing.md`.
-6. Then `VesselGeometry` and the Home render with Paparazzi goldens.
+6. Then `VesselGeometry` and the Home render with Paparazzi goldens (Home only,
+   four).
 7. Then the Compose screens in the order of the brief.
 8. Export last, before the first release. Freeze the name and package id before
    the first install.
 
 ## Open decisions
 
-- Final rank names and the top of the ladder.
-- The exact combined-mode contract and fall-screen copy.
-- Whether the app offers a private habit preset or stays generic.
+- Final rank names, the tone review and the top of the ladder.
+- The exact fall and floor copy; the uneven-tank wording.
 - Export, delete everything, crisis resources.
 - Import, encryption, app lock.
+- Whether the top rungs are retuned so one empty stays one rank there too.
 
 ## Not planned
 
 - The plant, a branch rig, illustration packs, Rive, Lottie, 3D.
+- A built-in habit preset; the private case is never shipped.
 - Accounts, cloud sync, analytics, ads, notifications, widgets.
 - Daily check-in, advice, coaching, or a medical claim.
 - Google Play.

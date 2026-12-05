@@ -21,6 +21,7 @@ captures/
 # Secrets and signing
 *.jks
 *.keystore
+*.signing.properties
 google-services.json
 
 # Misc

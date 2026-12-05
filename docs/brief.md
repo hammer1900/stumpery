@@ -1,7 +1,7 @@
 # Stumpery — v1 brief
 
-Status: pivot approved 2026-12-05. The plant model is superseded. Pre-code.
-Working name; package id provisional.
+Status: pivot approved and reconciled after the domain and build grills,
+2026-12-05. Pre-code. Working name; package id provisional.
 
 ## One line
 
@@ -10,56 +10,99 @@ a vessel of light and a title you can lose.
 
 ## The model
 
-- **One vessel.** *Together*: one tank. *Split*: three tanks, one per component.
-  Each tank holds the clean days since that component's last slip.
-- **The rank is the average of the tanks.** Read against the ladder:
+- **One vessel, one habit.** A habit has up to three components. One vessel holds
+  them; multiple vessels are deferred. The title is one identity, not a dashboard.
+- **Split is the default.** Three tanks, one per component. **Together** is one
+  tank and a cliff by construction; it requires an explicit confirmation at
+  setup. Split is the only mode that can slide.
+- **A tank holds clean days.** The anchor is the setup date or the tank's last
+  slip. Days held = calendar days from the anchor to the date, not counting the
+  anchor day: the anchor day is 0, the next day is 1. A slip on the anchor day is
+  0.
+- **The rank is the average of the tanks**, read against the ladder:
 
   `0 prisoner · 3 peasant · 7 freeman · 12 soldier · 20 squire · 30 knight ·
   45 banneret · 60 champion`
 
-  Names and thresholds are provisional; the spacing is the constraint.
-- **A slip empties one tank** (that tank goes to zero). The average falls, and the
-  rank is recomputed. **All tanks empty = 0 = prisoner.**
-- **One empty tank at a rank gate costs one rank.** The ladder is spaced so each
-  threshold is at most two-thirds of the next. At knight (30), one empty is 20,
-  squire. At squire (20), one empty is 13.3, soldier. At soldier (12), 8, freeman.
-  At freeman (7), 4.7, peasant. At peasant (3), 2, prisoner.
-- **Two empty tanks at knight average 10, which is freeman: three ranks, not
-  two.** This is accepted. It is a steep slide, not the bottom.
-- **The floor clamps.** At peasant, two empty tanks average 1 and three average
-  0; both are prisoner. Nothing is stored as debt, scar, cooldown or hidden
-  counter. The days that were lost are written down and shown crossed out.
-- **Fill and glow.** The fill within the current rank is
-  `(average - threshold(rank)) / (threshold(next) - threshold(rank))`. Empty is
-  matte and rotten; nearly full glows. The glow is the fill, not the title.
-- **Combined mode is a cliff by contract.** One tank, one slip, prisoner.
-  Split mode is the only mode that can slide.
-- **No daily check-in.** The user records slips; a day with no slip is a held
-  day. The rank is derived from the event log, never stored as a mutable streak.
+  Names and the top rungs are provisional. The spacing is the constraint.
+- **One empty tank at a gate costs one rank — in split mode, with equal tanks,
+  from peasant through knight.** At knight (30), one empty is 20, squire. At
+  squire (20), 13.3, soldier. At soldier (12), 8, freeman. At freeman (7), 4.7,
+  peasant. At peasant (3), 2, prisoner.
+- **Uneven tanks can fall further or less.** 45/10/10 is squire (21.67); slipping
+  the 45 leaves 6.67, peasant: three ranks. 30/30/1 is squire (20.33); slipping a
+  30 leaves 10.33, freeman: two ranks. The fall screen shows the actual
+  before/after mean. The promise is “at the gate”, not everywhere.
+- **Two empty at knight** average 10, freeman: three ranks. Accepted.
+- **All tanks empty is 0, prisoner.**
+- **The floor clamps.** At peasant, two empties average 1 and three average 0;
+  both are prisoner. Nothing is stored as debt, scar, cooldown or hidden counter.
+  The lost days are recorded and shown crossed out.
+- **Fill and glow.** Fill within the rank is
+  `(average - threshold(rank)) / (threshold(next) - threshold(rank))`, clamped to
+  0..1. Empty is matte and rotten; nearly full glows. Champion has no next rung;
+  its fill is 1. Promotion resets the new rung to 0: each rung starts dark.
+- **The rank is a motivational frame, not a clinical method.** It does not
+  prescribe a programme, give advice, or claim treatment. The chronicle is a
+  record, not a scoreboard.
+- **No daily check-in.** The user records slips; a day with no slip is held. The
+  rank is derived from the event log, never stored as a streak.
+
+## The fall
+
+- A slip empties one tank. The other tanks keep their days. The average falls;
+  the rank is recomputed.
+- **The fall screen is a state of Record a slip**, not a sixth screen. It names
+  the lost title, the days the tank held at the slip date, the tank and the date,
+  and shows the vessel now. The sixty-second undo lives there.
+- **A backdated slip is evaluated at its own date**, not today. The chronicle and
+  the fall screen show the historical loss; “now” is the current vessel.
+- **A slip on an already-dark tank** changes nothing in the rank. It is logged,
+  shows a quiet “already dark” confirmation and no fall screen.
+- **The chronicle is derived** from the event log at each slip's date. A late
+  slip recomputes it; an undone slip disappears because it is treated as never
+  having happened. The event log is the truth.
+- **Same-day slips** replay in `(date, seq)` order; each entry is derived and
+  shown; the final state is the same.
+
+## Tone
+
+- The app states facts. It does not moralise, advise, cheer or say “start again”.
+- The bottom title is “prisoner”, deliberately. The floor copy is neutral: the
+  tank was already dark, or nothing is left to lose. It is a mirror, not an
+  insult.
+- A crisis-resources link is available in About. It opens the browser; the app
+  itself has no network.
+- The ladder names are provisional and their tone must be reviewed with the final
+  audience before release.
 
 ## Screens
 
-1. **Setup** — together or split; name the tanks if wanted; show the contract
-   plainly (together is a cliff, split slides). Nothing is uploaded.
-2. **Home / Vessel** — the vessel, the tanks, the rank, the fill/glow, and
-   "record a slip". No daily check-in and no streak number.
+1. **Setup** — split is the default. Together shows the cliff in one sentence and
+   requires an explicit confirmation. Name the tanks if wanted; names are
+   optional. Nothing is uploaded.
+2. **Home** — the vessel, the tanks, the rank, the fill/glow, and “record a
+   slip”. If the log is read-only (a future schema), show a banner and disable
+   recording; export and delete still work.
 3. **Record a slip** — choose a tank, choose a date (today by default, no future,
-   retroactive allowed), confirm. A sixty-second undo. Then the **fall screen**:
-   the lost title, the days it held, the tank, the date. No advice or cheer.
-4. **Chronicle** — the slips and rank changes, with the lost titles and the days
-   they held. The honest record, not a scoreboard.
-5. **About / settings** — export (SAF), delete everything (typed confirmation),
-   crisis resources (opens the browser), privacy, licence, version.
+   retroactive allowed), confirm, then the fall state or the “already dark”
+   confirmation. Undo for sixty seconds.
+4. **Chronicle** — the derived slips and rank changes, with the lost titles, the
+   days and the dates. The honest record, not a scoreboard.
+5. **About / settings** — export (a file, not a backup: there is no import in
+   v1), delete everything (typed confirmation; it must work even when the log is
+   read-only), crisis resources, privacy, licence, version.
 
 ## Non-goals for v1
 
-- No plant, no illustration pack, no branch rig, no Rive/Lottie/3D.
-- No daily check-in, notifications, reminders, badges, advice, programme or
-  medical claim.
-- No accounts, sync, analytics, ads, network permission, cloud backup.
-- No app lock, import, multiple vessels, or per-tank deletion.
-- No F-Droid listing yet; metadata may exist, application waits for history.
-- No Google Play.
+- No plant, illustration pack, branch rig, Rive, Lottie or 3D.
+- No built-in habit preset; the private case is never shipped in the public
+  source. The user types the tank names.
+- No multiple vessels, daily check-in, notifications, reminders, badges, advice,
+  programme or medical claim.
+- No accounts, sync, analytics, ads, network permission or cloud backup.
+- No app lock, import, per-tank deletion.
+- No F-Droid listing yet; no Google Play.
 
 ## Tech
 
@@ -70,35 +113,46 @@ Kotlin, Jetpack Compose, JDK 17, compile/target SDK 36, minSdk 26. Package
   the notice (ADR 0004).
 - Runtime dependency: `kotlinx-serialization-json` only.
 - Storage: one local JSONL event log, whole-file atomic rewrite, replay-derived
-  state (ADR 0003). Event kinds and the rank rules are in ADR 0005.
+  state (ADR 0003). The event kinds are in ADR 0005.
 - Backup: `allowBackup="false"` plus both exclusion rule files.
-- Network: none. A build check fails on `INTERNET` in the merged manifest.
-- Vessel: pure `VesselGeometry` plus a Compose Canvas, static in v1; Paparazzi
-  goldens (ADR 0004).
+- Network: none. A build check fails on `INTERNET` in the merged manifest and on
+  the two backup rule files being absent.
+- Vessel: pure `VesselGeometry` plus a Compose Canvas, static in v1. Paparazzi
+  goldens for **Home only**: 360/light, 320/dark at 200%, split one-empty,
+  all-empty.
 - Dates: the chosen `LocalDate` is stored; never derived from an instant.
 - Tests: [`testing.md`](testing.md).
 
 ## Acceptance
 
-- `rank = floor(mean(tank days))`, mapped to the ladder; the rank is derived,
-  never stored.
-- One empty at a rank gate costs exactly one rank, at every rung from peasant to
+- Rank = the highest rung at or below `mean(tanks)`; derived, never stored.
+- One empty at a gate costs one rank in split mode, equal tanks, peasant through
   knight.
-- All tanks empty is prisoner; the peasant floor clamps with no debt or scar.
-- Combined mode is a cliff; split mode slides. Both are stated at setup.
-- A late slip replays identically to the same log written in order; a sixty-second
-  undo restores the prior rank and fill.
-- The chronicle keeps the lost title, the days it held and the date.
+- Uneven tanks: 45/10/10 slipping the 45 is peasant (three ranks); 30/30/1
+  slipping a 30 is freeman (two ranks); the fall screen shows the actual means.
+- Two empty at knight is freeman (three ranks); all empty is prisoner.
+- The peasant floor clamps at 1 and 0; no debt, scar, cooldown or rank field.
+- Champion fill is 1; promotion resets the next rung to 0.
+- Together requires confirmation and is a cliff; split is the default and slides.
+- A backdated slip is evaluated at its date; a late slip recomputes the chronicle.
+- Undo at 59/60/61 seconds; it survives process death via the persisted slip time;
+  an undone slip disappears from the chronicle.
+- A slip on an already-dark tank logs, changes no rank, and shows no fall screen.
+- Setup rejects zero, two or four tanks, duplicate ids, a second setup and a mode
+  change. Renaming is cosmetic and never changes the rank.
+- A future-schema log is read-only: banner, recording disabled, export and delete
+  work.
 - The vessel renders at 320 and 360 dp, light and dark, font scale 1 and 2, with
-  the tank list readable and no content behind a fixed bar.
-- The merged manifest has no `INTERNET`; `allowBackup` is false.
+  the tank list readable.
+- The merged manifest has no `INTERNET`; `allowBackup` is false and both rule
+  files are present.
+- Export is a file, not a restore path; the copy says import is not in v1.
 - No private-case wording in the repository, tests, fixtures or commit messages.
 
 ## Open, deferred
 
-- The final rank names and the top of the ladder.
-- The exact copy for the combined-mode contract and the fall screen.
-- Export and delete-everything details.
-- Whether the app offers a private habit preset or stays generic.
+- Final rank names, the top rungs and the tone review.
+- The exact fall and floor copy.
 - Import, encryption, app lock.
-- Crisis-resource link and locale.
+- The crisis-resource link and its locale.
+- Whether the top rungs are retuned so one empty stays one rank there too.

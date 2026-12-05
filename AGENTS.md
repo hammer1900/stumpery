@@ -29,9 +29,10 @@ grills come before code. Detail and open decisions:
 - When scaffolded: JDK 17, Android SDK platform 36,
   `./gradlew testDebugUnitTest assembleDebug`.
 - Visual checks: `./gradlew recordPaparazziDebug` to write goldens,
-  `verifyPaparazziDebug` in CI. Paparazzi is test-only and never ships.
+  `verifyPaparazziDebug` in CI. Paparazzi covers **Home only**, four goldens. It
+  is test-only and never ships.
 - Green means the JVM tests in [`docs/testing.md`](docs/testing.md) pass and the
-  Paparazzi goldens match. The rank model and vessel geometry are JVM-testable;
+  Home goldens match. The rank model and vessel geometry are JVM-testable;
   nothing needs a device for them.
 - The merged-manifest gate runs on `check` and `assemble`.
 
@@ -93,16 +94,29 @@ Nothing yet. Planned shape:
   and show a partial vessel.
 - Rank = the highest rung whose threshold is at or below `floor(mean(tanks))`. It
   is derived from the log, never stored as a streak.
-- One empty tank at a gate costs one rank from peasant through knight. The
-  ladder's spacing is a rule: each rung is at most two-thirds of the next.
+- One empty tank at a gate costs one rank **only in split mode, with equal tanks,
+  from peasant through knight**. Uneven tanks can fall further; the fall screen
+  shows the actual before/after mean.
 - Two empty tanks at knight average 10, which is freeman: three ranks, not two.
   This is accepted; do not "fix" it without asking.
 - All tanks empty is prisoner. The floor clamps; no debt, scar, cooldown or
   hidden counter.
-- Together mode is a cliff; split mode is a slide. State both at setup.
-- A slip on an already-empty tank is logged but does not move the rank.
-- The title is derived; the chronicle records the lost days. Do not store a rank
-  or a streak.
+- **Split is the default. Together is a cliff** and needs an explicit
+  confirmation at setup. State both plainly.
+- A slip on an already-empty tank is logged, moves no rank and opens no fall
+  screen.
+- The title is derived; the chronicle is derived at each slip date. A late slip
+  recomputes it, an undo removes the slip. Do not store a rank or a streak.
+- Day count: the anchor day is 0; the next day is 1. A slip on the anchor day
+  held 0.
+- Champion fill is 1. Promotion resets the new rung to 0; each rung starts dark.
+- Setup is exactly once; tank ids are 0..2; mode is immutable; no rank, title,
+  streak, fill or glow field is ever encoded.
+- No built-in habit preset. The user types the tank names; the private case is
+  never shipped in the public source.
+- Export is a file, not a backup: v1 has no import. The copy says so.
+- A future-schema log is read-only: recording disabled, export and delete still
+  work; delete must work from a read-only file.
 - The vessel is Compose geometry, not an asset. No plant, branch rig, Rive or
   Lottie.
 - `allowBackup` defaults to true. Set it false and ship both
@@ -129,7 +143,8 @@ Nothing yet. Planned shape:
 - No plant, illustration pack, branch rig, Rive, Lottie or 3D pipeline.
 - No debt, scar, cooldown or hidden rank penalty at the floor.
 - No daily check-in, nudge, badge, streak hero, or advice. Silence is neutral.
-- No medical or efficacy claims. The app records; it does not treat or cure.
+- No medical or efficacy claims. The app reflects a record and a title; it does
+  not treat, cure, or prescribe.
 - No real personal data in screenshots, fixtures, or tests.
 - No private-case naming in the public repository.
 - Do not generate or export a release key without asking.

@@ -53,6 +53,8 @@ The survey is in [`docs/repos.md`](../repos.md).
 - Read the merged manifest through AGP's `SingleArtifact.MERGED_MANIFEST`.
 - Fail on `INTERNET` in `uses-permission` or `uses-permission-sdk-23`.
 - Fail if `application@allowBackup` is absent or not `"false"`.
+- Check that `backup_rules.xml` and `data_extraction_rules.xml` are present and
+  exclude the root and `file` domains.
 - Wire it to `check` and `assemble` per variant, never `preBuild`.
 - Unit-test the pure checker with fixtures; prove the wiring with
   `./gradlew :app:checkMergedManifestDebug` and `:app:assembleDebug`.
@@ -67,11 +69,14 @@ The survey is in [`docs/repos.md`](../repos.md).
 
 - Compose `@Preview` for every screen state, at 320 and 360 dp, light and dark,
   font scale 1.0 and 2.0.
-- Paparazzi goldens for `Home` and `Chronicle`; record and verify in CI.
+- Paparazzi goldens for **Home only in v1**: 360/light/font 1; 320/dark/font 2;
+  split one-empty; all-empty. Chronicle goldens are deferred.
 - One device screenshot pass before a release. Paparazzi is LayoutLib, not the
   phone.
 - The vessel is the visual risk, so the Home screen is rendered before the rank
   model grows beyond a fake `VesselView`.
+- Check Paparazzi's AGP/Compose compatibility at fork time. If it lags, use
+  Roborazzi or one device screenshot; do not downgrade the app.
 
 ## Alternatives rejected
 
@@ -95,7 +100,10 @@ The survey is in [`docs/repos.md`](../repos.md).
 - The template's extras must be removed once, deliberately; no architecture is
   inherited by accident.
 - A third-party notice file is required from the first commit that contains
-  template code.
+  template code. The app's `LICENSE` alone does not satisfy the template's MIT
+  terms.
+- The launcher icon and the 512 px store icon are separate assets, even though
+  there is no illustration pipeline.
 - One extra Gradle plugin (serialization) and one runtime library.
 - The merged-manifest gate is ours; no surveyed template has it.
 - The template and dependency versions are pinned at fork time and recorded, so a
