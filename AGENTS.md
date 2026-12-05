@@ -5,9 +5,10 @@ in `../AGENTS.md`. They are not repeated here.
 
 ## Identity
 
-- A quiet Android record of a habit you are stepping away from: one vessel with
-  one or three tanks, a title that is the average of the tanks, and a fall that
-  empties one tank and takes the title with it.
+- A quiet Android record of the habits you are stepping away from: each habit is
+  one vessel with a required habit name, 2–10 tanks in split or one in together,
+  a rank that is the average of the tanks, and a fall that empties one tank and
+  takes the rank with it. Several vessels share one local log.
 - Package id: `io.github.hammer1900.stumpery`. **Provisional.** The display name
   is also provisional; both are fixed before the first release.
 - Repo: <https://github.com/hammer1900/stumpery> (not created yet) ·
@@ -17,10 +18,11 @@ in `../AGENTS.md`. They are not repeated here.
 
 ## Status
 
-First slice implemented 2026-12-05: Gradle scaffold, event log, codec, replay,
-rank, vessel geometry, Home and four goldens, Setup and the slip/fall flow.
-Chronicle, About/export/delete UI, the device pass and the release path are not
-built. Detail and open decisions: [`docs/state.md`](docs/state.md).
+v2 implemented 2026-12-05: multiple vessels, schema v2 with v1 migration, 2–10
+tanks, the habit-name Home, the signet crest, Setup, the slip/fall dialog, the
+Chronicle and five goldens. About/export/delete UI, per-vessel delete, habit
+rename, the release device pass and the release path are not built. Detail:
+[`docs/state.md`](docs/state.md); model: [`docs/brief-v2.md`](docs/brief-v2.md).
 
 ## Build and verify
 
@@ -32,8 +34,8 @@ built. Detail and open decisions: [`docs/state.md`](docs/state.md).
   `./gradlew testDebugUnitTest assembleDebug`.
 - Full local gate: `./gradlew check assembleDebug verifyPaparazziDebug`.
 - Visual checks: `./gradlew recordPaparazziDebug` to write goldens,
-  `verifyPaparazziDebug` in CI. Paparazzi covers **Home only**, four goldens. It
-  is test-only and never ships.
+  `verifyPaparazziDebug` in CI. Paparazzi covers **Home only**, five goldens. It
+  is test-only and never ships. `ui/Previews.kt` holds the IDE preview matrix.
 - Green means the JVM tests in [`docs/testing.md`](docs/testing.md) pass and the
   Home goldens match. The rank model and vessel geometry are JVM-testable;
   nothing needs a device for them.
@@ -82,11 +84,13 @@ is immutable.
 
 - `record/` — `Event`/`EventData`, the `Rank` ladder table, `EventCodec`,
   `EventLogFile`, `Replay`, `RecordRepository`, `UndoWindow`.
-- `vessel/` — pure `VesselGeometry` and the accessible summary.
-- `ui/` — theme, crest, vessel canvas, Home, Setup, the slip and fall dialogs,
-  read-only/corrupt notices, the app shell.
+- `vessel/` — pure `VesselGeometry`, display names and the accessible summary.
+- `ui/` — theme, signet crest, one/two-row vessel, Home, Setup, Record/Fall,
+  Chronicle, notices, previews, the app shell.
 - `buildSrc/` — the merged-manifest checker and gate task.
-- `app/src/test/snapshots/images/` — the four Home goldens.
+- `docs/adr/0006-multiple-vessels-v2.md` and `0007-native-chrome-crest.md` —
+  the current model and visual decisions.
+- `app/src/test/snapshots/images/` — the five Home goldens.
 
 ## Known traps
 
@@ -95,35 +99,42 @@ is immutable.
 - The write protocol is a temp file in the same directory, `FileChannel.force(true)`,
   then `Files.move(..., ATOMIC_MOVE, REPLACE_EXISTING)`. Do not copy chatsweep's
   `DecisionStore` copy fallback; it truncates the target.
-- An unknown schema version is read-only. Never replay the part you understand
-  and show a partial vessel.
+- An unknown schema version is read-only for the **whole file**: never replay the
+  part you understand and show a partial vessel.
 - Rank = the highest rung whose threshold is at or below `floor(mean(tanks))`. It
   is derived from the log, never stored as a streak.
-- One empty tank at a gate costs one rank **only in split mode, with equal tanks,
-  from peasant through knight**. Uneven tanks can fall further; the fall screen
-  shows the actual before/after mean.
+- One empty tank at a gate costs one rank **only in split mode, with three equal
+  tanks, from peasant through knight**. Two tanks, four or more, or uneven tanks
+  fall by whatever the average says; the fall shows the actual before/after mean.
+  Two equal tanks at knight (30/0) is 15, soldier: two ranks.
 - Two empty tanks at knight average 10, which is freeman: three ranks, not two.
-  This is accepted; do not "fix" it without asking.
+  This is a three-tank example and is accepted; do not "fix" it without asking.
 - All tanks empty is prisoner. The floor clamps; no debt, scar, cooldown or
   hidden counter.
 - **Split is the default. Together is a cliff** and needs an explicit
   confirmation at setup. State both plainly.
 - A slip on an already-empty tank is logged, moves no rank and opens no fall
   screen.
-- The title is derived; the chronicle is derived at each slip date. A late slip
-  recomputes it, an undo removes the slip. Do not store a rank or a streak.
+- The habit name is stored once in setup; the rank is derived; the chronicle is
+  derived at each slip date. A late slip recomputes it, an undo removes the slip.
+  Do not store a rank or a streak.
 - Day count: the anchor day is 0; the next day is 1. A slip on the anchor day
   held 0.
 - Champion fill is 1. Promotion resets the new rung to 0; each rung starts dark.
-- Setup is exactly once; tank ids are 0..2; mode is immutable; no rank, title,
-  streak, fill or glow field is ever encoded.
-- No built-in habit preset. The user types the tank names; the private case is
-  never shipped in the public source.
-- Export is a file, not a backup: v1 has no import. The copy says so.
+- Setup is exactly once **per vessel**; a second setup for the same vessel fails,
+  a new `vesselId` appends. Split has 2–10 tanks with ids `0..n-1`; together has
+  one. Mode, count, ids, start date and habit name are immutable. The setup write
+  must save `events + setup`, never a lone setup. No rank, title, streak, fill or
+  glow field is ever encoded.
+- No built-in habit preset. The user types the habit and component names; the
+  private case is never shipped in the public source. Fixtures and screenshots
+  use neutral names.
+- Export is a file, not a backup: there is no import yet. The copy says so.
 - A future-schema log is read-only: recording disabled, export and delete still
   work; delete must work from a read-only file.
-- The vessel is Compose geometry, not an asset. No plant, branch rig, Rive or
-  Lottie.
+- The vessel is Compose geometry, not an asset. The crest is a signet drawn in
+  Compose, with no icon dependency (`material-icons-core` is not on the
+  classpath). No plant, branch rig, Rive or Lottie.
 - `allowBackup` defaults to true. Set it false and ship both
   `backup_rules.xml` and `data_extraction_rules.xml`; one flag is not enough on
   Android 12+.
@@ -133,7 +144,9 @@ is immutable.
 - Copy code only from MIT, Apache-2.0, BSD or GPL-3.0-or-later, and keep the
   notice. GPL-3.0-only code and NC assets are reading material.
 - Paparazzi renders through LayoutLib, not the device. Keep one device screenshot
-  pass; a green golden is not proof of what the phone shows.
+  pass; a green golden is not proof of what the phone shows. The interim TECNO
+  API 33 pass does not cover Android 15/16 edge-to-edge enforcement or API 26–28
+  system bars.
 - Paparazzi is test-only. If it lags the AGP/Compose versions, switch to
   Roborazzi; do not downgrade the app to satisfy the test tool. It is pinned at
   `2.0.0-alpha05.1` to match AGP 8.13.2; upgrade them together.
@@ -145,6 +158,10 @@ is immutable.
   folder is flagged as obsolete.
 - The signing properties are read only if the file exists; a malformed file
   fails the build rather than producing an unsigned release by accident.
+- The 4+ tank line is arithmetic (“each one is a smaller part of the rank”), not
+  advice; 10 is the hard maximum. Setup appends vessels.
+- v1 migrates in memory: known v1 events become v2 on the next save; unknown v1
+  lines stay v1 byte-for-byte; mixed files are accepted; a v3 line is read-only.
 - The public repository is generic. Do not put the private motivating case in
   docs, fixtures, tests or commit messages. Keep it out of the repository.
 - The name and package id are provisional until the first release.
@@ -156,7 +173,8 @@ is immutable.
 - No runtime dependency beyond `kotlinx-serialization-json` without asking.
 - No plant, illustration pack, branch rig, Rive, Lottie or 3D pipeline.
 - No debt, scar, cooldown or hidden rank penalty at the floor.
-- No daily check-in, nudge, badge, streak hero, or advice. Silence is neutral.
+- No daily check-in, nudge, achievement badge, streak hero, or advice. Silence is
+  neutral. The rank crest is a state indicator, not a collectible.
 - No medical or efficacy claims. The app reflects a record and a title; it does
   not treat, cure, or prescribe.
 - No real personal data in screenshots, fixtures, or tests.

@@ -42,10 +42,10 @@ tests).
 
 ## Vessel
 
-No asset or illustration repo. The vessel is Compose geometry: one or three
-tanks, the average line, a crest, fill and glow. It is deterministic and derived
-from the log, so there is nothing to commission, license or scale. Paparazzi
-snapshots it (see Visual tooling).
+No asset or illustration repo. The vessel is Compose geometry: one tank in
+together mode or 2–10 in split, the average line, a signet crest, fill and glow.
+It is deterministic and derived from the log, so there is nothing to commission,
+license or scale. Paparazzi snapshots it (see Visual tooling).
 
 The old plant survey (`gart`, `SobrieTree`) is historical and no longer part of
 the plan.

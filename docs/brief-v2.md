@@ -1,0 +1,119 @@
+# Stumpery — v2 brief
+
+Status: implemented 2026-12-05. Supersedes the one-vessel/three-tank parts of the
+v1 brief. ADR 0006 (model and schema v2) and ADR 0007 (native chrome and the
+crest) are the decisions; ADR 0003 still governs storage.
+
+## One line
+
+A quiet Android record of the habits you are stepping away from: each habit is a
+vessel of light with a name, one or more tanks, and a rank that can be lost.
+
+## The model
+
+- **Many vessels, one log.** Each habit is its own vessel with its own tanks,
+  rank and chronicle. A switcher moves between them. The switcher shows names
+  only; it is navigation, not a dashboard of ranks.
+- **Every vessel has a required habit name.** Split: the habit name is the
+  collective name and the tank names are its components. Together: one
+  habit/tank name, no second name.
+- **Split is the default.** 2–10 tanks; the default is 3 and 10 is the hard
+  maximum. Four or more shows one factual line: each tank is a smaller part of
+  the average. It is arithmetic, not advice, and it does not block.
+- **Together is one tank and a cliff.** It keeps the explicit confirmation.
+- A vessel is immutable in mode, tank count, tank ids, start date and habit
+  name. A new habit is a new vessel. Tank names stay cosmetic; there is no habit
+  rename in v2.
+- **The rank is the average of the tanks**, read against the ladder:
+  `0 prisoner · 3 peasant · 7 freeman · 12 soldier · 20 squire · 30 knight ·
+  45 banneret · 60 champion`. Names and the top rungs remain provisional.
+- **The one-empty promise is a three-tank property.** In split with three equal
+  tanks at a gate, one empty costs one rank from peasant through knight. With
+  two or four or more, the fall is whatever the average says; the fall shows the
+  actual before and after means. Every doc example names its tank count.
+- **All tanks empty is prisoner. The floor clamps.** No debt, scar, cooldown or
+  hidden counter. Lost days are recorded, not stored as a penalty.
+- **Fill and glow** are the position inside the rank; champion is 1; promotion
+  resets the new rung to 0. The crest is a signet with one pip per rung and a
+  fill arc; the rank word stays, so state is not carried by colour alone.
+- **No daily check-in.** A day with no slip is held. The app records slips; it
+  does not ask for good days.
+
+## Schema v2
+
+- `SCHEMA_VERSION = 2`.
+- `setup` data: `{mode, name, tanks:[{id,name}]}`. `name` is required and
+  non-blank. Split has ids `0..n-1` with 2 ≤ n ≤ 10; together has one.
+- Multiple setup events are allowed, one per `vesselId`. A second setup for the
+  same vessel fails closed. `setup` appends; it never replaces the log.
+- v1 migrates in memory: known v1 events become v2 on the next save; unknown v1
+  kinds stay byte-for-byte at v1; mixed files are accepted. A v1 split vessel
+  gets the habit name `Vessel`; a v1 together vessel keeps its single tank name.
+- `seq` is global; replay sorts by `(localDate, seq, id)` and groups by
+  `vesselId`. Event ids are global.
+- A line with `v > 2` makes the whole file read-only: no vessel is shown in
+  part; every append is refused; export and delete-everything still work.
+- Delete-everything is global. Per-vessel delete is deferred to About.
+
+## Screens
+
+1. **Setup** — create a vessel. Split/Together rows, a required habit name, a
+   tank count 2–10, optional component names, the 4+ line, the together
+   confirmation. Cancel returns to Home when a vessel exists.
+2. **Home** — habit name, rank crest and word, fill meter, the vessel, the
+   vessel switcher (names only), History, and a pinned “Record a slip”.
+3. **Record a slip** — tank, date (today by default, no future, retroactive
+   allowed), confirm, then the fall or the already-dark confirmation. The fall
+   names the habit, the tank, the lost days crossed out, the date, before/after
+   means, the vessel now, and the sixty-second undo. The undo is restored from
+   the persisted `ts` if the app returns within the window.
+4. **Chronicle** — per vessel, newest first: date, tank, lost days crossed out,
+   rank before and after; an already-dark entry says the rank held. Derived;
+   a late slip recomputes it; an undone slip disappears.
+5. **About / settings** — deferred: export (a file, not a restore path; no
+   import in v2), delete everything, per-vessel delete, crisis resources.
+
+## Visual and platform
+
+- Edge-to-edge with the paper/night status bar; the dark habit hero starts below
+  it; 48dp touch targets; font scale 2 at 320dp.
+- One to three tanks draw in one row; four to ten draw in two rows of at most
+  five, with adaptive widths. Component names are the captions (two lines,
+  ellipsis); the full names, days, rank and average are one accessible summary.
+- Five Home goldens at real phone heights: 360×800 light knight, 320×640 dark
+  200% banneret, split one-empty squire, all-empty prisoner, champion.
+- Previews cover Home light/dark and 2/3/10 tanks, Setup, Record, Fall,
+  Chronicle, and the crest at prisoner/knight/champion.
+- One interim device pass on the TECNO at 360×820, dark, API 33, plus a 320dp /
+  200% pass. The ADR 0004 release pass and an Android 15 edge-to-edge check are
+  still owed.
+
+## Non-goals for v2
+
+- No habit rename, per-vessel delete or import yet.
+- No achievement badges, streak heroes, advice, daily check-ins or notifications.
+- No accounts, sync, analytics, ads, network or cloud backup.
+- No built-in habit preset; the public repo stays generic.
+- No plant, Rive, Lottie or illustration pipeline.
+
+## Acceptance
+
+- Multiple vessels load, switch and keep separate tanks, ranks and chronicles.
+- Setup appends a vessel and never replaces the file; one setup per vessel.
+- 2 and 10 tanks are accepted; 1 and 11 are rejected; the 4+ line is factual.
+- The rank is the average; two equal tanks at a gate fall two ranks; four and ten
+  fall one at the same gate; the three-tank gate cases stay pinned.
+- A v1 fixture migrates to v2, preserves an unknown line at v1, and re-derives
+  its vessel.
+- A future v3 line is read-only, exportable and deletable.
+- The five goldens match; the device pass is interim; the release pass is owed.
+- The Chronicle is per vessel, newest first, and recomputes after a late slip or
+  undo.
+- No private-case wording in docs, fixtures, goldens, screenshots or commits.
+
+## Open
+
+- Final rank names, the top rungs, the tone review.
+- The exact fall/floor and 4+ copy.
+- Habit rename, per-vessel delete, export, import.
+- Whether the top rungs are retuned.

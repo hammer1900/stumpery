@@ -5,21 +5,22 @@ stay out of this repository.
 
 ## What it is
 
-A quiet Android record of a habit you are stepping away from. One vessel with one
-or three tanks of clean days; the rank is the average of the tanks; a slip
-empties one tank and the rank falls; the chronicle keeps every title lost. No
-daily check-in, no network, no account.
+A quiet Android record of the habits you are stepping away from. Each habit is
+one vessel with a required name, 2–10 tanks in split mode or one in together
+mode; the rank is the average of the tanks; a slip empties one tank and the rank
+falls; the chronicle keeps every title lost. Several vessels share one local log.
+No daily check-in, no network, no account.
 
-The plant model is historical (ADR 0001/0002). The vessel and rank model is
-ADR 0005.
+The plant model is historical (ADR 0001/0002). The one-vessel/three-tank model is
+ADR 0005; multiple vessels, 2–10 tanks and schema v2 are ADR 0006. The native
+chrome and the signet crest are ADR 0007.
 
 ## Status
 
-**First slice implemented.** The Gradle scaffold, the event log, replay, the
-rank model, the vessel geometry, Home and the four Home goldens are in place.
-The app can set up a vessel and record a slip, show the fall and undo it for
-sixty seconds. The chronicle, About/export/delete UI, the device pass and the
-release path are not built.
+**v2 implemented.** The scaffold, event log, codec, replay, rank, vessel
+geometry, Home, Setup, the slip/fall flow and the Chronicle exist. The v1 log
+migrates. Five Home goldens and the previews are in place. About/export/delete,
+per-vessel delete, habit rename and the release path are not built.
 
 | | |
 |---|---|
@@ -28,31 +29,38 @@ release path are not built.
 | Licence | GPL-3.0-or-later |
 | minSdk / target / compile | 26 / 36 / 36 |
 | Version | `0.1.0`, versionCode 1, unreleased; first tag planned `v0.1.0` |
-| Base | `cortinico/kotlin-android-template` @ `8270dd1bef0c7a546bd1700d6cb5fca5cadd72d2` |
-| Tests | 77 JVM tests, 4 Paparazzi goldens; 7 buildSrc gate tests |
+| Schema | v2; v1 migrates on read; future v3 is read-only |
+| Base | `cortinico/kotlin-android-template` @ `8270dd1…` |
+| Tests | 89 JVM tests, 5 Home goldens; 7 buildSrc gate tests |
 
 ## What exists
 
 - Gradle 8.14.7, AGP 8.13.2, Kotlin 2.5.0, Compose BOM 2025.12.01, JDK 17
-  target. One `app` module. The template's version catalog, detekt/ktlint, JVM
-  tests and CI are kept; the library modules, publishing and sample code are
-  gone. The MIT notice is in [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
+  target. One `app` module; the template's catalog, detekt/ktlint, JVM tests and
+  CI are kept. The MIT notice is in `THIRD_PARTY_NOTICES.md`.
 - One runtime third-party dependency: `kotlinx-serialization-json` 1.13.0.
-  Paparazzi 2.0.0-alpha05.1 is test-only and matched to AGP 8.13.2.
-- `record/`: `Event`/`EventData`, `Mode`, the `Rank` ladder table, `EventCodec`,
-  `EventLogFile`, `Replay`, `RecordRepository`, `UndoWindow`.
-- `vessel/`: pure `VesselGeometry`, the tank/average/glow fractions and the
-  accessible summary. `ui/`: theme, crest, vessel canvas, Home, Setup, the slip
-  and fall dialogs, read-only/corrupt notices, the app shell.
-- The write protocol is a temp file in the same directory, `FileChannel.force`,
-  then `Files.move(ATOMIC_MOVE, REPLACE_EXISTING)`. A truncated tail is
-  discarded; a malformed middle line fails with its line number; a newer schema
-  is read-only; unknown kinds are preserved verbatim.
-- `allowBackup="false"` with both `backup_rules.xml` and
-  `data_extraction_rules.xml`; no `INTERNET`; the merged-manifest gate runs on
-  `check` and on each variant's `assemble`.
-- Four goldens under `app/src/test/snapshots/images`: 360/light/font 1,
-  320/dark/font 2, split one-empty, all-empty.
+  Paparazzi 2.0.0-alpha05.1 is test-only.
+- `record/`: `Event`/`EventData` (v2 setup with a habit name), the `Rank` ladder,
+  `EventCodec` (v1 migration, mixed versions, unknown kinds verbatim), the
+  atomic `EventLogFile`, `Replay.deriveAll` (grouped by vessel), the
+  `RecordRepository` (setup appends; every operation takes a `vesselId`), and
+  `UndoWindow`.
+- `vessel/`: pure `VesselGeometry`, display names with duplicate ordinals and the
+  accessible summary.
+- `ui/`: paper/night theme, signet crest, one/two-row vessel, Home with the
+  habit-name hero and the names-only switcher, Setup (name, 2–10, 4+ line,
+  together confirmation), Record/Fall/AlreadyDark dialogs, Chronicle, notices,
+  previews.
+- Edge-to-edge: `enableEdgeToEdge`, paper/night status bar, the hero below it,
+  navigation-bar and IME padding. The merged-manifest gate still runs on
+  `check` and `assemble`.
+- Five goldens at `app/src/test/snapshots/images`: 360×800 light knight,
+  320×640 dark 200% banneret, split one-empty squire, all-empty prisoner,
+  champion.
+- Interim device check 2026-12-05 on the TECNO KJ6 (Android 13, 360×820, dark,
+  gesture nav): the v1 demo log migrated to the habit name `Vessel`; Home, Setup
+  with the 4+ line, the Record dialog and the Chronicle were checked. The fall
+  and undo, 2/10 tanks and the 320dp/200% pass are still to do.
 
 ## The rule
 
@@ -60,67 +68,77 @@ release path are not built.
 
 Ladder: prisoner 0, peasant 3, freeman 7, soldier 12, squire 20, knight 30,
 banneret 45, champion 60. A slip empties one tank. All empty is prisoner. The
-floor clamps; the lost days are recorded, not stored as a penalty.
+floor clamps; lost days are recorded, not stored as a penalty.
+
+The one-empty-at-a-gate one-rank promise is stated for **three equal tanks**.
+With 2 or 4+ tanks the fall is whatever the average says. Two equal tanks at
+knight (30/0) average 15: soldier, two ranks. Four or ten equal tanks at knight
+with one empty average 22.5 or 27: squire, one rank. The fall shows the actual
+means.
 
 ## Decisions worth knowing
 
-- **Rank is the average of the tanks.** It is derived from the log, never stored.
-- **One empty at a gate costs one rank only in split mode, with equal tanks, from
-  peasant through knight.** Uneven tanks can fall further; the fall screen shows
-  the actual means.
-- **Two empty at knight costs three ranks** (10 days, freeman). Accepted.
+- **Many vessels, one log.** One setup per vessel; a second setup for the same
+  vessel fails; a new vessel appends. Existing vessels are immutable in mode,
+  count, ids, start date and habit name. Setup never overwrites the log.
+- **The habit name is the stable headline; the rank is the title you can lose.**
+  The switcher lists names only; it is not a dashboard.
+- **Split is 2–10, default 3, hard maximum 10.** Four or more states the
+  arithmetic, not advice. Together is one tank and keeps the cliff confirmation.
+- **The rank is the average of all tanks.** The three-tank promise is labelled;
+  the uneven examples are three-tank examples.
 - **The floor clamps.** No debt, scar, cooldown or hidden counter.
-- **Split is the default; together is a cliff** and needs an explicit
-  confirmation. The fall screen says so.
-- **No daily check-in.** Silence is neutral; the app never infers a slip.
-- **The chronicle is derived**, not a stored ledger. A late slip recomputes it;
-  an undone slip disappears.
-- **The title is a motivational frame**, not a method or treatment.
-- **No built-in preset.** The user names the tanks; the private case is not
-  shipped.
-- **The public repository is generic.** The motivating case stays private.
-- **v1 is the first schema.** A v0 or future file fails closed; a migration hook
-  exists for a later v2.
+- **v2 is the current schema.** Known v1 events are rewritten as v2 on save;
+  unknown v1 lines stay byte-for-byte at v1; a v3 line freezes the whole file
+  read-only. `seq` is global; replay groups by vessel and sorts by date/seq/id.
+- **The Chronicle is derived** per vessel, newest first. A late slip recomputes
+  it; an undone slip disappears.
+- **The 4+ line is arithmetic.** “Each one is a smaller part of the rank.” No
+  nudge, no block.
+- **The crest is a signet, not a shield with a word.** One pip per rung, a fill
+  arc, the rank word for accessibility. No assets, no icon dependency.
 - **The merged manifest carries AndroidX's signature-level
-  `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.** It is not a runtime permission
-  and is not a network path. The gate forbids `INTERNET`; it does not pretend
-  the manifest has zero permissions.
+  `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.** Not a runtime permission, not a
+  network path. The gate forbids `INTERNET`.
+- **The public repository is generic.** Fixtures, goldens and device screenshots
+  use neutral names; the motivating case stays private.
 
 ## Not started
 
-- **Chronicle.** The model derives it; the screen is not built.
-- **About / settings.** Export (a file, not a backup; no import in v1),
-  delete-everything with a typed confirmation and a working read-only path,
+- **About / settings:** export (a file, not a backup; no import), delete
+  everything with a typed confirmation and a read-only path, per-vessel delete,
   crisis resources, privacy, licence, version.
-- **Device pass.** Paparazzi is LayoutLib; no phone has rendered this yet.
+- **Habit rename.** The v2 habit name is permanent; Setup says so. Per-vessel
+  delete and rename come later.
+- **Setup/Chronicle device shots, the 320dp/200% pass, and the ADR 0004 release
+  pass.** The TECNO is API 33; an API 35/36 edge-to-edge check is still owed.
 - **Release signing.** `~/.android/stumpery.jks` does not exist. Do not create
   without asking.
-- **Git remote.** The local repository is the only copy for now.
-- **Orion / F-Droid metadata and screenshots.**
+- **Git remote, Orion, F-Droid metadata and screenshots.**
 - **Import, encryption, app lock.**
 
 ## Next
 
-1. Build the chronicle screen from `ReplayResult.slips`; keep it a record, not a
-   scoreboard.
-2. Build About: export the log file, delete everything (typed confirmation;
-   must work on a read-only future file), crisis link, privacy, licence,
-   version.
-3. Run one device screenshot pass against the four Home states.
-4. Freeze the name and package id, create the signing key, then prepare the
-   `0.1.0` release, Orion submission and F-Droid metadata.
+1. Finish the device pass: Setup at 360/320, the 4+ line, the Chronicle, the
+   fall/undo, the switcher, 2 and 10 tanks; then one full-size screenshot set.
+2. Build About: export, delete-everything, per-vessel delete, crisis link,
+   privacy, licence, version.
+3. Decide on habit rename; add it as a cosmetic event if wanted.
+4. Freeze the name and package id, create the signing key, release `0.1.0`,
+   Orion and F-Droid.
 
 ## Open decisions
 
 - Final rank names, the tone review and the top of the ladder.
-- The exact fall and floor copy; the uneven-tank wording.
-- The crisis-resource link and its locale.
-- Whether the top rungs are retuned so one empty stays one rank there too.
+- The exact fall/floor and 4+ copy.
+- Habit rename and per-vessel delete.
+- Whether the top rungs are retuned.
+- The crisis link and locale.
 
 ## Not planned
 
 - The plant, a branch rig, illustration packs, Rive, Lottie, 3D.
 - A built-in habit preset; the private case is never shipped.
 - Accounts, cloud sync, analytics, ads, notifications, widgets.
-- Daily check-in, advice, coaching, or a medical claim.
+- Achievement badges, daily check-ins, advice, coaching, medical claims.
 - Google Play.

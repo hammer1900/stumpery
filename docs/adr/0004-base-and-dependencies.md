@@ -1,6 +1,8 @@
 # Base and dependencies
 
-Status: accepted 2026-12-05.
+Status: accepted 2026-12-05. **Amended by ADR 0006** (multiple vessels, variable
+tanks, schema v2) and **ADR 0007** (native chrome, five Home goldens, previews,
+interim device pass). The base/dependency decisions still apply.
 
 ## Context
 

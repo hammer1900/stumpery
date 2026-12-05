@@ -2,7 +2,9 @@
 
 Status: accepted 2026-12-05. Supersedes ADR 0001 (record model) and ADR 0002
 (plant rendering). ADR 0003 (storage) and ADR 0004 (base) still apply. Reconciled
-after the domain and build grills.
+after the domain and build grills. **Amended by ADR 0006** for multiple vessels,
+2–10 tanks, one setup per vessel and the three-tank scope of the one-rank
+promise; **amended by ADR 0007** for the Home, crest and golden clauses.
 
 ## Context
 

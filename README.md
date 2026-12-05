@@ -1,41 +1,47 @@
 # Stumpery
 
-> Working name. The release name and package id are not final. The first slice
-> is implemented: setup, Home, the vessel, recording a slip and the fall. There
-> is no release yet.
+> Working name. The release name and package id are not final. v2 is
+> implemented: several vessels, a habit name, 2–10 tanks, the slip/fall flow,
+> the migration and the Chronicle. There is no release yet.
 
-A quiet Android record of a habit you are stepping away from, where the record is
-a vessel of light and a title you can lose.
+A quiet Android record of the habits you are stepping away from, where each
+habit is a vessel of light and a title you can lose.
 
 ## How it works
 
-- **One vessel, one or three tanks.** Split is the default: three components,
-  each with its own tank of clean days. Together is one tank and a cliff by
-  construction; it needs an explicit confirmation.
+- **Several vessels, one per habit.** Each has a required habit name, its own
+  tanks, rank and chronicle. A names-only switcher moves between them.
+- **Split is the default: 2–10 tanks.** Three is the default and ten the hard
+  maximum. Four or more states plainly that each tank is a smaller part of the
+  average. Together is one tank and a cliff by construction; it needs an explicit
+  confirmation.
 - **The rank is the average of the tanks.** The ladder is prisoner, peasant,
-  freeman, soldier, squire, knight, banneret, champion. The title is derived from
+  freeman, soldier, squire, knight, banneret, champion. The rank is derived from
   the tanks, never stored. It is a motivational frame, not a method or treatment.
-- **A slip empties one tank.** The average falls and the title falls with it. In
-  split mode, with equal tanks, one empty at a gate costs one rank from peasant to
-  knight. Uneven tanks can fall further; the fall screen shows the actual means.
+- **A slip empties one tank.** The average falls and the rank falls with it. With
+  three equal tanks, one empty at a gate costs one rank from peasant to knight.
+  With two or four or more, or uneven tanks, the fall is whatever the average
+  says; the fall screen shows the actual means.
 - **All tanks empty is prisoner.** The bottom.
 - **The floor clamps.** At peasant, a second empty tank has nowhere lower to go.
   Nothing is stored as debt or a scar; the days that were lost are written down
   and crossed out.
 - **Fill and glow.** A rank that is nearly full glows; a rank that is empty is
-  matte and rotten. The glow is the fill, not the title. A prisoner close to
+  matte and rotten. The glow is the fill, not the rank word. A prisoner close to
   peasant is already glowing. Champion is always full; a new rung starts dark.
-- **The chronicle** is derived from the log: every slip and every title lost, with
-  the days and the date. A late slip recomputes it; an undone slip disappears. It
-  is the record, not a scoreboard.
+  The crest is a signet with one pip per rung and a fill arc.
+- **The chronicle** is derived per vessel from the log: every slip and every
+  rank lost, with the days and the date. A late slip recomputes it; an undone
+  slip disappears. Newest first. It is the record, not a scoreboard.
 - **No daily check-in.** A day with no slip is a held day. The app never asks you
   to confirm a good day.
 
 ## What it will not do
 
 - No plant, illustration pack, branch rig, Rive, Lottie or 3D.
-- No built-in habit preset; the user names the tanks.
-- No daily check-in, notifications, reminders, badges, advice or programme.
+- No built-in habit preset; the user names the components.
+- No daily check-in, notifications, reminders, achievement badges, advice or
+  programme. The crest is a rank state, not a collectible.
 - No accounts, network permission, analytics, ads or cloud backup.
 - No streak number presented as the truth.
 - No debt, scar, cooldown or hidden penalty at the floor.
@@ -45,7 +51,7 @@ a vessel of light and a title you can lose.
 The record is one local event log in the app's private storage. The app itself
 has no `INTERNET` permission and asks for no runtime permissions, so it cannot
 send anything anywhere. The crisis link in About opens your browser, which is a
-different app. Export is a file you choose to write; there is no import in v1, so
+different app. Export is a file you choose to write; there is no import yet, so
 an export is not a restore path. The log is not encrypted; the device lock and
 the app sandbox are the boundary.
 
@@ -65,14 +71,16 @@ JDK 17 (or a newer JDK targeting 17) and Android SDK platform 36.
 ```sh
 ./gradlew testDebugUnitTest     # the JVM tests
 ./gradlew assembleDebug         # APK, with the merged-manifest gate
-./gradlew recordPaparazziDebug  # rewrite the four Home goldens
+./gradlew recordPaparazziDebug  # rewrite the five Home goldens
 ./gradlew verifyPaparazziDebug  # verify them
 ./gradlew check                 # tests, detekt, lint, the gate
 ```
 
-The four goldens are in `app/src/test/snapshots/images`. Paparazzi is test-only
+The five goldens are in `app/src/test/snapshots/images`. Paparazzi is test-only
 and never ships. The record, rank and storage decisions are in
-[`docs/adr/`](docs/adr/); the current state is in [`docs/state.md`](docs/state.md).
+[`docs/adr/`](docs/adr/); the current model is in
+[`docs/brief-v2.md`](docs/brief-v2.md); the state is in
+[`docs/state.md`](docs/state.md).
 There is no signing key yet: without `~/.android/stumpery-signing.properties`
 the release variant is unsigned, which is what F-Droid wants.
 
