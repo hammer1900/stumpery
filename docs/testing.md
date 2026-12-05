@@ -1,9 +1,18 @@
 # Test plan — v1
 
-Pre-code. Every test below runs on the JVM; v1 has no device-only behaviour. Use
-JUnit 4.13.2 (the AGP default; EPL-1.0, test-only) or JUnit 5, and real
-`@TempDir` directories. `kotest-property` (Apache-2.0) is optional and test-only.
-No Jimfs: it cannot model a real power loss.
+Every test below runs on the JVM; v1 has no device-only behaviour. Use JUnit
+4.13.2 (the AGP default; EPL-1.0, test-only) or JUnit 5, and real `@TempDir`
+directories. `kotest-property` (Apache-2.0) is optional and test-only. No Jimfs:
+it cannot model a real power loss.
+
+## Status
+
+Implemented in the first slice: the rank and record tests 1–24 (the fall-screen
+assertions are model-level: `alreadyDark` and the before/after means), storage
+1–5 and 7–11, all vessel geometry checks, the five manifest fixtures and the
+four Home goldens. Deferred: storage 6 (there is no schema older than v1 yet),
+the Storage Access Framework export sheet, the delete UI, and the one device
+pass.
 
 ## Rank and record
 
@@ -67,7 +76,9 @@ No Jimfs: it cannot model a real power loss.
 3. Malformed middle line: fails closed with a line number.
 4. Unknown kind: ignored by replay, preserved byte-for-byte on rewrite.
 5. Future `v`: every append throws and the file bytes are unchanged.
-6. Old `v`: migrated on read and written as the current version.
+6. An older schema would go through the migration hook; v1 is the first schema,
+   so no older file exists yet. A v0 line fails closed with its line number. Add
+   the migration test when v2 lands.
 7. Unicode, newlines, CRLF and a BOM: still one event per line.
 8. Injected write or move failure: the old file is intact and the temp is removed.
 9. Empty file and absent file.

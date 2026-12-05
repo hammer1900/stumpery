@@ -15,31 +15,44 @@ ADR 0005.
 
 ## Status
 
-**Pre-code.** The pivot to the vessel/rank model is approved. Documents are being
-rewritten; the two grills are next. There is no Gradle build, no Kotlin, no
-manifest and no APK.
+**First slice implemented.** The Gradle scaffold, the event log, replay, the
+rank model, the vessel geometry, Home and the four Home goldens are in place.
+The app can set up a vessel and record a slip, show the fall and undo it for
+sixty seconds. The chronicle, About/export/delete UI, the device pass and the
+release path are not built.
 
 | | |
 |---|---|
 | Working name | Stumpery (not final) |
 | Package id | `io.github.hammer1900.stumpery` (provisional) |
 | Licence | GPL-3.0-or-later |
-| minSdk / target | 26 / 36 |
-| Version | none yet; first release planned as `0.1.0`, tag `v0.1.0` |
-| Tests | none |
+| minSdk / target / compile | 26 / 36 / 36 |
+| Version | `0.1.0`, versionCode 1, unreleased; first tag planned `v0.1.0` |
+| Base | `cortinico/kotlin-android-template` @ `8270dd1bef0c7a546bd1700d6cb5fca5cadd72d2` |
+| Tests | 77 JVM tests, 4 Paparazzi goldens; 7 buildSrc gate tests |
 
-## Documents
+## What exists
 
-- `README.md` — what it is and what it will not do.
-- `GLOSSARY.md` — vessel, tank, rank, fill, glow, slip, floor, chronicle.
-- `docs/brief.md` — reconciled v1 scope, screens, acceptance.
-- `docs/repos.md` — the repository survey and what to take.
-- `docs/testing.md` — the v1 JVM and visual test plan.
-- `docs/adr/0001-record-model.md` — historical plant model, superseded.
-- `docs/adr/0002-plant-rendering.md` — historical plant rendering, superseded.
-- `docs/adr/0003-storage-and-privacy.md` — JSONL, no backup, no network.
-- `docs/adr/0004-base-and-dependencies.md` — template, dependencies, Paparazzi.
-- `docs/adr/0005-title-vessel.md` — the vessel, the average and the fall.
+- Gradle 8.14.7, AGP 8.13.2, Kotlin 2.5.0, Compose BOM 2025.12.01, JDK 17
+  target. One `app` module. The template's version catalog, detekt/ktlint, JVM
+  tests and CI are kept; the library modules, publishing and sample code are
+  gone. The MIT notice is in [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
+- One runtime third-party dependency: `kotlinx-serialization-json` 1.13.0.
+  Paparazzi 2.0.0-alpha05.1 is test-only and matched to AGP 8.13.2.
+- `record/`: `Event`/`EventData`, `Mode`, the `Rank` ladder table, `EventCodec`,
+  `EventLogFile`, `Replay`, `RecordRepository`, `UndoWindow`.
+- `vessel/`: pure `VesselGeometry`, the tank/average/glow fractions and the
+  accessible summary. `ui/`: theme, crest, vessel canvas, Home, Setup, the slip
+  and fall dialogs, read-only/corrupt notices, the app shell.
+- The write protocol is a temp file in the same directory, `FileChannel.force`,
+  then `Files.move(ATOMIC_MOVE, REPLACE_EXISTING)`. A truncated tail is
+  discarded; a malformed middle line fails with its line number; a newer schema
+  is read-only; unknown kinds are preserved verbatim.
+- `allowBackup="false"` with both `backup_rules.xml` and
+  `data_extraction_rules.xml`; no `INTERNET`; the merged-manifest gate runs on
+  `check` and on each variant's `assemble`.
+- Four goldens under `app/src/test/snapshots/images`: 360/light/font 1,
+  320/dark/font 2, split one-empty, all-empty.
 
 ## The rule
 
@@ -48,17 +61,6 @@ manifest and no APK.
 Ladder: prisoner 0, peasant 3, freeman 7, soldier 12, squire 20, knight 30,
 banneret 45, champion 60. A slip empties one tank. All empty is prisoner. The
 floor clamps; the lost days are recorded, not stored as a penalty.
-
-## Base and dependencies
-
-- Fork `cortinico/kotlin-android-template` (MIT) at a pinned commit and trim it to
-  one `app` module. Keep the version catalog, detekt/ktlint, JVM tests and CI.
-  Retain the MIT notice.
-- Runtime dependency: `kotlinx-serialization-json` only. No Room, Okio,
-  `kotlinx-datetime`, Hilt, Ktor or Firebase.
-- Test-only: JUnit and Paparazzi (Apache-2.0) for Home snapshots, four goldens.
-- Written here: `EventLogFile`, `EventCodec`, `Replay`, `VesselGeometry`, the
-  Canvas layer and the merged-manifest gate.
 
 ## Decisions worth knowing
 
@@ -73,46 +75,46 @@ floor clamps; the lost days are recorded, not stored as a penalty.
 - **No daily check-in.** Silence is neutral; the app never infers a slip.
 - **The chronicle is derived**, not a stored ledger. A late slip recomputes it;
   an undone slip disappears.
-- **The title is a motivational frame**, not a method or treatment. The fall
-  screen names the lost title, the days and the date, without advice or cheer.
+- **The title is a motivational frame**, not a method or treatment.
 - **No built-in preset.** The user names the tanks; the private case is not
   shipped.
-- **The public repository is generic.** The motivating case stays private; do not
-  put it in docs, fixtures, tests or commits.
-- **Name check:** Stumpery has no Android app on Play or F-Droid as of
-  2026-12-05. The final name and package are decided before the first release.
+- **The public repository is generic.** The motivating case stays private.
+- **v1 is the first schema.** A v0 or future file fails closed; a migration hook
+  exists for a later v2.
+- **The merged manifest carries AndroidX's signature-level
+  `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.** It is not a runtime permission
+  and is not a network path. The gate forbids `INTERNET`; it does not pretend
+  the manifest has zero permissions.
 
 ## Not started
 
-- Git remote (the local repository is the only copy for now).
-- Gradle scaffold and dependencies.
-- Signing key (`~/.android/stumpery.jks`); do not create without asking.
-- Orion submission; F-Droid metadata; screenshots.
-- Any device check.
+- **Chronicle.** The model derives it; the screen is not built.
+- **About / settings.** Export (a file, not a backup; no import in v1),
+  delete-everything with a typed confirmation and a working read-only path,
+  crisis resources, privacy, licence, version.
+- **Device pass.** Paparazzi is LayoutLib; no phone has rendered this yet.
+- **Release signing.** `~/.android/stumpery.jks` does not exist. Do not create
+  without asking.
+- **Git remote.** The local repository is the only copy for now.
+- **Orion / F-Droid metadata and screenshots.**
+- **Import, encryption, app lock.**
 
 ## Next
 
-1. Docs are reconciled and the two grills are done. Add the event kind table and
-   setup validation to the plan (ADR 0005) before code.
-2. Fork or copy the template at a pinned commit; keep the MIT notice; trim to one
-   `app` module.
-3. Set minSdk 26, the provisional application id, `allowBackup="false"`, both
-   exclusion rule files, no `INTERNET`, and the merged-manifest gate.
-4. Add the serialization plugin and `kotlinx-serialization-json`.
-5. Build the rank model first: event log, replay, tanks, average, ladder, floor.
-   Follow `docs/testing.md`.
-6. Then `VesselGeometry` and the Home render with Paparazzi goldens (Home only,
-   four).
-7. Then the Compose screens in the order of the brief.
-8. Export last, before the first release. Freeze the name and package id before
-   the first install.
+1. Build the chronicle screen from `ReplayResult.slips`; keep it a record, not a
+   scoreboard.
+2. Build About: export the log file, delete everything (typed confirmation;
+   must work on a read-only future file), crisis link, privacy, licence,
+   version.
+3. Run one device screenshot pass against the four Home states.
+4. Freeze the name and package id, create the signing key, then prepare the
+   `0.1.0` release, Orion submission and F-Droid metadata.
 
 ## Open decisions
 
 - Final rank names, the tone review and the top of the ladder.
 - The exact fall and floor copy; the uneven-tank wording.
-- Export, delete everything, crisis resources.
-- Import, encryption, app lock.
+- The crisis-resource link and its locale.
 - Whether the top rungs are retuned so one empty stays one rank there too.
 
 ## Not planned

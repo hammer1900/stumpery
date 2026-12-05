@@ -1,7 +1,8 @@
 # Stumpery
 
-> Working name. The release name and package id are not final. This repository
-> is pre-code: decisions and documents only, no application yet.
+> Working name. The release name and package id are not final. The first slice
+> is implemented: setup, Home, the vessel, recording a slip and the fall. There
+> is no release yet.
 
 A quiet Android record of a habit you are stepping away from, where the record is
 a vessel of light and a title you can lose.
@@ -59,9 +60,21 @@ first install.
 
 ## Building
 
-There is no build yet. The record, rank and storage decisions are in
-[`docs/adr/`](docs/adr/). When code starts: Kotlin, Jetpack Compose, JDK 17,
-compile/target SDK 36, minSdk 26.
+JDK 17 (or a newer JDK targeting 17) and Android SDK platform 36.
+
+```sh
+./gradlew testDebugUnitTest     # the JVM tests
+./gradlew assembleDebug         # APK, with the merged-manifest gate
+./gradlew recordPaparazziDebug  # rewrite the four Home goldens
+./gradlew verifyPaparazziDebug  # verify them
+./gradlew check                 # tests, detekt, lint, the gate
+```
+
+The four goldens are in `app/src/test/snapshots/images`. Paparazzi is test-only
+and never ships. The record, rank and storage decisions are in
+[`docs/adr/`](docs/adr/); the current state is in [`docs/state.md`](docs/state.md).
+There is no signing key yet: without `~/.android/stumpery-signing.properties`
+the release variant is unsigned, which is what F-Droid wants.
 
 ## Licence
 

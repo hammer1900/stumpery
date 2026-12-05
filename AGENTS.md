@@ -12,13 +12,15 @@ in `../AGENTS.md`. They are not repeated here.
   is also provisional; both are fixed before the first release.
 - Repo: <https://github.com/hammer1900/stumpery> (not created yet) ·
   GPL-3.0-or-later · minSdk 26, compile/target SDK 36.
-- No version yet. First release will be `0.1.0`, tag `v0.1.0`.
+- Version `0.1.0` (versionCode 1) in the build, unreleased. First tag will be
+  `v0.1.0`.
 
 ## Status
 
-Pre-code. The vessel/rank pivot is approved 2026-12-05. The docs and the two
-grills come before code. Detail and open decisions:
-[`docs/state.md`](docs/state.md).
+First slice implemented 2026-12-05: Gradle scaffold, event log, codec, replay,
+rank, vessel geometry, Home and four goldens, Setup and the slip/fall flow.
+Chronicle, About/export/delete UI, the device pass and the release path are not
+built. Detail and open decisions: [`docs/state.md`](docs/state.md).
 
 ## Build and verify
 
@@ -28,6 +30,7 @@ grills come before code. Detail and open decisions:
   without asking.
 - When scaffolded: JDK 17, Android SDK platform 36,
   `./gradlew testDebugUnitTest assembleDebug`.
+- Full local gate: `./gradlew check assembleDebug verifyPaparazziDebug`.
 - Visual checks: `./gradlew recordPaparazziDebug` to write goldens,
   `verifyPaparazziDebug` in CI. Paparazzi covers **Home only**, four goldens. It
   is test-only and never ships.
@@ -77,11 +80,13 @@ is immutable.
 
 ## Code map
 
-Nothing yet. Planned shape:
-
-- `record/` — event log, replay, tanks, rank.
-- `vessel/` — pure geometry, fill, glow.
-- `ui/` — Compose screens and theme.
+- `record/` — `Event`/`EventData`, the `Rank` ladder table, `EventCodec`,
+  `EventLogFile`, `Replay`, `RecordRepository`, `UndoWindow`.
+- `vessel/` — pure `VesselGeometry` and the accessible summary.
+- `ui/` — theme, crest, vessel canvas, Home, Setup, the slip and fall dialogs,
+  read-only/corrupt notices, the app shell.
+- `buildSrc/` — the merged-manifest checker and gate task.
+- `app/src/test/snapshots/images/` — the four Home goldens.
 
 ## Known traps
 
@@ -130,7 +135,16 @@ Nothing yet. Planned shape:
 - Paparazzi renders through LayoutLib, not the device. Keep one device screenshot
   pass; a green golden is not proof of what the phone shows.
 - Paparazzi is test-only. If it lags the AGP/Compose versions, switch to
-  Roborazzi; do not downgrade the app to satisfy the test tool.
+  Roborazzi; do not downgrade the app to satisfy the test tool. It is pinned at
+  `2.0.0-alpha05.1` to match AGP 8.13.2; upgrade them together.
+- The merged manifest carries AndroidX's signature-level
+  `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It is not a runtime permission and
+  not a network path. The gate forbids `INTERNET`; it does not claim zero
+  permissions.
+- The launcher icons live in `mipmap-anydpi` because minSdk is 26; a `-v26`
+  folder is flagged as obsolete.
+- The signing properties are read only if the file exists; a malformed file
+  fails the build rather than producing an unsigned release by accident.
 - The public repository is generic. Do not put the private motivating case in
   docs, fixtures, tests or commit messages. Keep it out of the repository.
 - The name and package id are provisional until the first release.
