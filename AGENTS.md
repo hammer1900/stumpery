@@ -28,7 +28,7 @@ built. Detail and open decisions: [`docs/state.md`](docs/state.md).
   trimmed to one `app` module. Retain the MIT notice. Decision: ADR 0004.
 - One runtime dependency: `kotlinx-serialization-json`. Do not add another
   without asking.
-- When scaffolded: JDK 17, Android SDK platform 36,
+- JDK 17, Android SDK platform 36:
   `./gradlew testDebugUnitTest assembleDebug`.
 - Full local gate: `./gradlew check assembleDebug verifyPaparazziDebug`.
 - Visual checks: `./gradlew recordPaparazziDebug` to write goldens,
