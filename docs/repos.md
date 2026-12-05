@@ -80,6 +80,21 @@ deterministic painter, and a matching licence. Stars did not decide.
   merged-manifest task shape. GitHub shows no licence metadata; use the API idea
   and write the task, do not copy code.
 
+## Visual tooling
+
+| Tool | Licence | ★ | Use |
+|---|---|---|---|
+| [cashapp/paparazzi](https://github.com/cashapp/paparazzi) | Apache-2.0 | 2,647 | JVM snapshots of real Compose screens; chosen for v1 |
+| [takahirom/roborazzi](https://github.com/takahirom/roborazzi) | Apache-2.0 | 1,097 | JVM snapshots through Robolectric, with interaction; fallback |
+| [excalidraw/excalidraw](https://github.com/excalidraw/excalidraw) | MIT | 136,923 | Flow sketches, only if needed |
+| [penpot/penpot](https://github.com/penpot/penpot) | MPL-2.0 | 63,167 | Open-source hi-fi design, SVG |
+| [wandb/openui](https://github.com/wandb/openui) | Apache-2.0 | 22,818 | Prompt-to-web UI, exploration only |
+| [abi/screenshot-to-code](https://github.com/abi/screenshot-to-code) | MIT | 81,577 | Screenshot-to-HTML, exploration only |
+
+No tool here fixes a weak asset. The plant is a separate art problem: a fixed
+stage pack or a commissioned modular kit. A wireframe tells you where things sit;
+Paparazzi tells you what Compose actually renders.
+
 ## Rejected as a base
 
 - Full habit apps: one counter per behaviour, stored streaks, daily check-ins,

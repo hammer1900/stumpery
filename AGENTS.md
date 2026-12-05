@@ -27,8 +27,11 @@ Detail and open decisions: [`docs/state.md`](docs/state.md).
   without asking.
 - When scaffolded: JDK 17, Android SDK platform 36,
   `./gradlew testDebugUnitTest assembleDebug`.
-- Green means the JVM tests in [`docs/testing.md`](docs/testing.md) pass. The
-  record model and plant geometry are JVM-testable; nothing needs a device.
+- Visual checks: `./gradlew recordPaparazziDebug` to write goldens,
+  `verifyPaparazziDebug` in CI. Paparazzi is test-only and never ships.
+- Green means the JVM tests in [`docs/testing.md`](docs/testing.md) pass and the
+  Paparazzi goldens match. The record model and plant geometry are JVM-testable;
+  nothing needs a device for them.
 - The merged-manifest gate runs on `check` and `assemble`.
 
 ## Signing
@@ -97,6 +100,10 @@ Nothing yet. Planned shape:
 - Do not copy chatsweep's Gradle `9.0-milestone-1`. Pin stable Gradle/AGP/Kotlin.
 - Copy code only from MIT, Apache-2.0, BSD or GPL-3.0-or-later, and keep the
   notice. GPL-3.0-only code and NC assets are reading material.
+- Paparazzi renders through LayoutLib, not the device. Keep one device screenshot
+  pass; a green golden is not proof of what the phone shows.
+- Paparazzi is test-only. If it lags the AGP/Compose versions, switch to
+  Roborazzi; do not downgrade the app to satisfy the test tool.
 - The public repository is generic. Do not put the private motivating case in
   docs, fixtures, tests or commit messages. Keep it out of the repository.
 - The plant is staged, not proportional. Exactness lives in the herbarium and

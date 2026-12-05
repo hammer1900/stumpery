@@ -61,6 +61,23 @@ Prove the wiring separately: `./gradlew :app:checkMergedManifestDebug` fails the
 bad fixtures and passes the clean one, and `:app:assembleDebug` includes the task.
 Do not use `preBuild`; it creates a cycle with `processManifest`.
 
+## Visual snapshots (Paparazzi)
+
+Paparazzi (Apache-2.0, test-only) renders Compose on the JVM through LayoutLib. It
+is the first place a real screen is seen, not the HTML mockup.
+
+- Snapshot the real `Home` and `Herbarium` composables with the real theme.
+- Matrix: 320×640 and 360×800; light and dark; font scale 1.0 and 2.0.
+- Plant states: one live branch; three live with one cut; recovering at 1, 6 and
+  7 days; a dead plant.
+- Record with `./gradlew recordPaparazziDebug`; verify in CI with
+  `verifyPaparazziDebug`.
+- Review the goldens by eye. A diff is a question, not a failure.
+- Limits: single frame, no interaction, LayoutLib rather than the device
+  renderer. Keep one device screenshot pass at the end.
+- If Paparazzi lags the AGP/Compose versions, move to Roborazzi. Do not downgrade
+  the app to satisfy the test tool.
+
 ## Not covered by JVM
 
 - `Canvas` paint output, colour and visual quality: a manual check on the test

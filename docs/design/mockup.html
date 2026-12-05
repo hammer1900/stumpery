@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stumpery — mid-fidelity look</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Raleway:wght@300;400;500;600&display=swap');
+
+  :root {
+    --paper: #F4F1E8;
+    --ink: #1F2A24;
+    --muted: #6E766C;
+    --line: #D8D3C4;
+    --moss: #4F6F52;
+    --sage: #8FA98F;
+    --rust: #A65B3C;
+    --gold: #B08A2E;
+    --card: #FBF9F3;
+    --trunk: #6B5B45;
+    --leaf: #5E7D5A;
+    --leaf2: #7F9B78;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 40px;
+    background: #E7E2D4;
+    color: #1F2A24;
+    font-family: 'Raleway', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet { max-width: 1240px; margin: 0 auto; }
+
+  h1 {
+    font-family: 'Lora', Georgia, serif;
+    font-weight: 500;
+    font-size: 28px;
+    letter-spacing: -.01em;
+    margin: 0 0 6px;
+  }
+
+  .lede {
+    color: #5E665E;
+    margin: 0 0 30px;
+    max-width: 660px;
+    line-height: 1.55;
+    font-size: 14px;
+  }
+
+  .phones {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .phone {
+    width: 360px;
+    height: 780px;
+    border-radius: 38px;
+    background: var(--paper);
+    border: 1px solid #CFC9B8;
+    box-shadow: 0 24px 60px rgba(40, 45, 35, .18);
+    overflow: hidden;
+    position: relative;
+    flex: none;
+  }
+
+  .phone.dark {
+    --paper: #121614;
+    --ink: #E9E5D8;
+    --muted: #9AA397;
+    --line: #2C342E;
+    --moss: #8FB08F;
+    --sage: #6F8A72;
+    --rust: #D08A6A;
+    --gold: #D8B95A;
+    --card: #1A201C;
+    --trunk: #8A7A62;
+    --leaf: #7FA07D;
+    --leaf2: #5F7F63;
+    border-color: #2C342E;
+  }
+
+  .screen {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 22px 20px 0;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .wordmark {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 14px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .iconbtn {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+  }
+
+  .iconbtn svg { width: 15px; height: 15px; }
+
+  .plantwrap {
+    position: relative;
+    margin: 6px -8px 0;
+    height: 300px;
+  }
+
+  .stage {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    font-size: 9px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .plant { width: 100%; height: 100%; display: block; }
+
+  .trunk { stroke: var(--trunk); fill: none; }
+  .leaf { fill: var(--leaf); }
+  .leaf2 { fill: var(--leaf2); }
+  .cutwood { stroke: var(--rust); fill: none; }
+  .cutend { fill: var(--rust); }
+  .bud { fill: var(--gold); }
+  .ground { stroke: var(--line); fill: none; }
+
+  .branchlist { margin-top: 2px; border-top: 1px solid var(--line); }
+
+  .branch {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 2px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .dot.live { background: var(--moss); }
+  .dot.recovering { background: var(--gold); }
+  .dot.cut { background: var(--rust); }
+
+  .bname { flex: 1; font-size: 14px; color: var(--ink); }
+  .bstate {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: .04em;
+    margin-top: 2px;
+  }
+
+  .days {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 18px;
+    color: var(--ink);
+    min-width: 44px;
+    text-align: right;
+    line-height: 1;
+  }
+
+  .days small {
+    font-family: 'Raleway', sans-serif;
+    font-size: 8px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-top: 4px;
+  }
+
+  .record {
+    margin: 18px 0 0;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 13px 18px;
+    font: 500 11px/1 'Raleway', sans-serif;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    width: 100%;
+    cursor: pointer;
+  }
+
+  .record:hover { background: var(--ink); color: var(--paper); }
+
+  .planted {
+    margin: 10px 0 0;
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .tabbar {
+    margin-top: auto;
+    display: flex;
+    border-top: 1px solid var(--line);
+    padding: 10px 0 18px;
+  }
+
+  .tab {
+    flex: 1;
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .tab.active { color: var(--ink); }
+  .tab svg { display: block; width: 15px; height: 15px; margin: 0 auto 5px; }
+
+  .herbhead { margin: 4px 0 16px; }
+
+  .herbhead h2 {
+    font-family: 'Lora', Georgia, serif;
+    font-weight: 500;
+    font-size: 24px;
+    margin: 0 0 4px;
+    color: var(--ink);
+  }
+
+  .herbhead p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .specimens { overflow: auto; padding-bottom: 14px; }
+
+  .specimen {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 13px 13px 11px;
+    margin-bottom: 11px;
+  }
+
+  .specimen .paper {
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: 2px;
+    height: 88px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 9px;
+    overflow: hidden;
+  }
+
+  .specimen .label {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .specimen .meta {
+    font-size: 9px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .specimen.dead { border-left: 2px solid var(--rust); }
+
+  .note {
+    font-size: 9px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-top: 2px;
+  }
+
+  .caption {
+    width: 360px;
+    margin-top: 12px;
+    font-size: 11px;
+    color: #6E766C;
+    line-height: 1.5;
+    flex: none;
+  }
+
+  .caption b { font-weight: 600; color: #3E463E; }
+
+  .swatches { display: flex; gap: 6px; margin-top: 9px; }
+
+  .sw {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, .1);
+  }
+
+  .foot {
+    margin-top: 34px;
+    padding-top: 16px;
+    border-top: 1px solid #CFC9B8;
+    max-width: 900px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #5E665E;
+  }
+
+  .foot b { color: #2E362E; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>Stumpery — a mid-fidelity look</h1>
+  <p class="lede">Not the app. This is the second rung of the fidelity ladder: real type, real colour, real content, and a plant drawn at the stage it would actually be. The next rung is Compose, rendered and screenshotted at 360&nbsp;dp.</p>
+
+  <div class="phones">
+
+    <!-- HOME, LIGHT -->
+    <div class="phone">
+      <div class="screen">
+        <div class="topbar">
+          <div class="wordmark">Stumpery</div>
+          <div class="iconbtn" title="Herbarium">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 19c6.5 0 12-4.5 12-12V5h-2C7 5 3 10.5 3 17v2h2Z"/>
+              <path d="M5 19 15 9"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="plantwrap">
+          <div class="stage">young tree</div>
+          <svg class="plant" viewBox="0 0 320 300" aria-hidden="true">
+            <path class="ground" d="M38 270C92 262 228 262 282 270" stroke-width="1.2"/>
+            <path class="trunk" d="M160 270C158 232 162 194 160 154C159 132 161 112 163 96" stroke-width="7" stroke-linecap="round"/>
+            <path class="trunk" d="M160 206C140 191 118 173 96 151" stroke-width="4.5" stroke-linecap="round"/>
+            <path class="trunk" d="M161 179C186 161 206 139 226 119" stroke-width="4" stroke-linecap="round"/>
+            <path class="cutwood" d="M160 222C149 213 139 205 129 199" stroke-width="5" stroke-linecap="round"/>
+            <ellipse class="cutend" cx="129" cy="199" rx="5" ry="3" transform="rotate(-35 129 199)"/>
+            <circle class="bud" cx="126" cy="195" r="2.3"/>
+            <g class="leaf">
+              <ellipse cx="112" cy="167" rx="13" ry="5" transform="rotate(-38 112 167)"/>
+              <ellipse cx="126" cy="177" rx="12" ry="4.5" transform="rotate(-25 126 177)"/>
+              <ellipse cx="98" cy="152" rx="11" ry="4" transform="rotate(-48 98 152)"/>
+              <ellipse cx="146" cy="197" rx="11" ry="4" transform="rotate(-25 146 197)"/>
+            </g>
+            <g class="leaf2">
+              <ellipse cx="205" cy="147" rx="13" ry="5" transform="rotate(35 205 147)"/>
+              <ellipse cx="220" cy="129" rx="11" ry="4" transform="rotate(45 220 129)"/>
+              <ellipse cx="188" cy="165" rx="10" ry="4" transform="rotate(20 188 165)"/>
+              <ellipse cx="232" cy="113" rx="9" ry="3.6" transform="rotate(55 232 113)"/>
+            </g>
+            <g class="leaf">
+              <ellipse cx="166" cy="97" rx="10" ry="4" transform="rotate(15 166 97)"/>
+              <ellipse cx="156" cy="105" rx="9" ry="3.6" transform="rotate(-20 156 105)"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="branchlist">
+          <div class="branch">
+            <span class="dot live"></span>
+            <div style="flex:1">
+              <div class="bname">Example one</div>
+              <div class="bstate">live</div>
+            </div>
+            <div class="days">41<small>days</small></div>
+          </div>
+          <div class="branch">
+            <span class="dot recovering"></span>
+            <div style="flex:1">
+              <div class="bname">Example two</div>
+              <div class="bstate">shoot in 3 days</div>
+            </div>
+            <div class="days">4<small>days</small></div>
+          </div>
+          <div class="branch">
+            <span class="dot cut"></span>
+            <div style="flex:1">
+              <div class="bname">Example three</div>
+              <div class="bstate">cut 4 Dec</div>
+            </div>
+            <div class="days">2<small>reached</small></div>
+          </div>
+        </div>
+
+        <button class="record">Record a slip</button>
+        <div class="planted">planted 12 Oct</div>
+
+        <div class="tabbar">
+          <div class="tab active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 13C8 13 5 10 5 6c4 0 7 3 7 7Z"/><path d="M12 10c0-4 3-7 7-7 0 4-3 7-7 7Z"/></svg>
+            Plant
+          </div>
+          <div class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c6.5 0 12-4.5 12-12V5h-2C7 5 3 10.5 3 17v2h2Z"/><path d="M5 19 15 9"/></svg>
+            Herbarium
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOME, DARK -->
+    <div class="phone dark">
+      <div class="screen">
+        <div class="topbar">
+          <div class="wordmark">Stumpery</div>
+          <div class="iconbtn" title="Herbarium">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 19c6.5 0 12-4.5 12-12V5h-2C7 5 3 10.5 3 17v2h2Z"/>
+              <path d="M5 19 15 9"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="plantwrap">
+          <div class="stage">young tree</div>
+          <svg class="plant" viewBox="0 0 320 300" aria-hidden="true">
+            <path class="ground" d="M38 270C92 262 228 262 282 270" stroke-width="1.2"/>
+            <path class="trunk" d="M160 270C158 232 162 194 160 154C159 132 161 112 163 96" stroke-width="7" stroke-linecap="round"/>
+            <path class="trunk" d="M160 206C140 191 118 173 96 151" stroke-width="4.5" stroke-linecap="round"/>
+            <path class="trunk" d="M161 179C186 161 206 139 226 119" stroke-width="4" stroke-linecap="round"/>
+            <path class="cutwood" d="M160 222C149 213 139 205 129 199" stroke-width="5" stroke-linecap="round"/>
+            <ellipse class="cutend" cx="129" cy="199" rx="5" ry="3" transform="rotate(-35 129 199)"/>
+            <circle class="bud" cx="126" cy="195" r="2.3"/>
+            <g class="leaf">
+              <ellipse cx="112" cy="167" rx="13" ry="5" transform="rotate(-38 112 167)"/>
+              <ellipse cx="126" cy="177" rx="12" ry="4.5" transform="rotate(-25 126 177)"/>
+              <ellipse cx="98" cy="152" rx="11" ry="4" transform="rotate(-48 98 152)"/>
+              <ellipse cx="146" cy="197" rx="11" ry="4" transform="rotate(-25 146 197)"/>
+            </g>
+            <g class="leaf2">
+              <ellipse cx="205" cy="147" rx="13" ry="5" transform="rotate(35 205 147)"/>
+              <ellipse cx="220" cy="129" rx="11" ry="4" transform="rotate(45 220 129)"/>
+              <ellipse cx="188" cy="165" rx="10" ry="4" transform="rotate(20 188 165)"/>
+              <ellipse cx="232" cy="113" rx="9" ry="3.6" transform="rotate(55 232 113)"/>
+            </g>
+            <g class="leaf">
+              <ellipse cx="166" cy="97" rx="10" ry="4" transform="rotate(15 166 97)"/>
+              <ellipse cx="156" cy="105" rx="9" ry="3.6" transform="rotate(-20 156 105)"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="branchlist">
+          <div class="branch">
+            <span class="dot live"></span>
+            <div style="flex:1">
+              <div class="bname">Example one</div>
+              <div class="bstate">live</div>
+            </div>
+            <div class="days">41<small>days</small></div>
+          </div>
+          <div class="branch">
+            <span class="dot recovering"></span>
+            <div style="flex:1">
+              <div class="bname">Example two</div>
+              <div class="bstate">shoot in 3 days</div>
+            </div>
+            <div class="days">4<small>days</small></div>
+          </div>
+          <div class="branch">
+            <span class="dot cut"></span>
+            <div style="flex:1">
+              <div class="bname">Example three</div>
+              <div class="bstate">cut 4 Dec</div>
+            </div>
+            <div class="days">2<small>reached</small></div>
+          </div>
+        </div>
+
+        <button class="record">Record a slip</button>
+        <div class="planted">planted 12 Oct</div>
+
+        <div class="tabbar">
+          <div class="tab active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 13C8 13 5 10 5 6c4 0 7 3 7 7Z"/><path d="M12 10c0-4 3-7 7-7 0 4-3 7-7 7Z"/></svg>
+            Plant
+          </div>
+          <div class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c6.5 0 12-4.5 12-12V5h-2C7 5 3 10.5 3 17v2h2Z"/><path d="M5 19 15 9"/></svg>
+            Herbarium
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HERBARIUM, LIGHT -->
+    <div class="phone">
+      <div class="screen">
+        <div class="topbar">
+          <div class="wordmark">Stumpery</div>
+          <div class="iconbtn" title="Back to plant">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 13C8 13 5 10 5 6c4 0 7 3 7 7Z"/><path d="M12 10c0-4 3-7 7-7 0 4-3 7-7 7Z"/></svg>
+          </div>
+        </div>
+
+        <div class="herbhead">
+          <h2>Herbarium</h2>
+          <p>What the record kept. Nothing here is inferred from the drawing.</p>
+        </div>
+
+        <div class="specimens">
+          <div class="specimen">
+            <div class="paper">
+              <svg width="150" height="70" viewBox="0 0 150 70" aria-hidden="true">
+                <path d="M18 56C50 48 86 30 126 14" stroke="#6B5B45" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+                <g fill="#7F9B78">
+                  <ellipse cx="46" cy="44" rx="10" ry="3.6" transform="rotate(-28 46 44)"/>
+                  <ellipse cx="66" cy="36" rx="9" ry="3.2" transform="rotate(-24 66 36)"/>
+                  <ellipse cx="92" cy="26" rx="9" ry="3.2" transform="rotate(-22 92 26)"/>
+                  <ellipse cx="112" cy="18" rx="8" ry="3" transform="rotate(-20 112 18)"/>
+                </g>
+                <path d="M58 40C64 32 72 30 78 30" stroke="#6B5B45" stroke-width="1" fill="none"/>
+              </svg>
+            </div>
+            <div class="label">Example three</div>
+            <div class="meta">2 days reached · cut 4 Dec</div>
+          </div>
+
+          <div class="specimen">
+            <div class="paper">
+              <svg width="160" height="70" viewBox="0 0 160 70" aria-hidden="true">
+                <path d="M14 58C48 50 82 36 120 18" stroke="#6B5B45" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <g fill="#5E7D5A">
+                  <ellipse cx="38" cy="48" rx="11" ry="4" transform="rotate(-26 38 48)"/>
+                  <ellipse cx="58" cy="41" rx="10" ry="3.6" transform="rotate(-22 58 41)"/>
+                  <ellipse cx="78" cy="33" rx="10" ry="3.6" transform="rotate(-20 78 33)"/>
+                  <ellipse cx="98" cy="25" rx="9" ry="3.2" transform="rotate(-18 98 25)"/>
+                  <ellipse cx="118" cy="18" rx="8" ry="3" transform="rotate(-16 118 18)"/>
+                </g>
+              </svg>
+            </div>
+            <div class="label">Example one</div>
+            <div class="meta">30 days reached · cut 2 Nov</div>
+          </div>
+
+          <div class="specimen dead">
+            <div class="paper">
+              <svg width="150" height="72" viewBox="0 0 150 72" aria-hidden="true">
+                <path d="M75 64V28" stroke="#A65B3C" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                <path d="M75 40C62 32 52 24 44 14" stroke="#A65B3C" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                <path d="M75 34C88 26 98 18 106 10" stroke="#A65B3C" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+                <g fill="#B08A2E">
+                  <ellipse cx="50" cy="22" rx="7" ry="2.6" transform="rotate(-40 50 22)"/>
+                  <ellipse cx="100" cy="18" rx="7" ry="2.6" transform="rotate(40 100 18)"/>
+                </g>
+              </svg>
+            </div>
+            <div class="label">Previous plant</div>
+            <div class="meta">12 days · died 18 Nov</div>
+          </div>
+
+          <div class="note">Pressed whole, not reset. A new seed is planted deliberately.</div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9"/><path d="M12 13C8 13 5 10 5 6c4 0 7 3 7 7Z"/><path d="M12 10c0-4 3-7 7-7 0 4-3 7-7 7Z"/></svg>
+            Plant
+          </div>
+          <div class="tab active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c6.5 0 12-4.5 12-12V5h-2C7 5 3 10.5 3 17v2h2Z"/><path d="M5 19 15 9"/></svg>
+            Herbarium
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="phones" style="margin-top:12px">
+    <div class="caption">
+      <b>Home, light.</b> The plant is the state, not a score. One branch is cut; the stump and bud show it is still recovering.
+      <div class="swatches">
+        <span class="sw" style="background:#F4F1E8"></span>
+        <span class="sw" style="background:#1F2A24"></span>
+        <span class="sw" style="background:#4F6F52"></span>
+        <span class="sw" style="background:#A65B3C"></span>
+        <span class="sw" style="background:#B08A2E"></span>
+      </div>
+    </div>
+    <div class="caption">
+      <b>Home, dark.</b> Same structure, not a different theme. The cut branch stays rust, the living leaves stay green.
+    </div>
+    <div class="caption">
+      <b>Herbarium.</b> The exact record: a label, the days reached, the date. The dead plant is pressed whole, never reset.
+    </div>
+  </div>
+
+  <div class="foot">
+    <b>What this is:</b> a mid-fidelity mockup at 360×800, with real type and content. It is deliberately static and hand-drawn in SVG.<br>
+    <b>What it cannot tell you:</b> touch targets, 200% font reflow, real Compose layout, five branches on a small phone, or whether the plant still looks good at “mature”. That is the next rung: the actual Compose screen, rendered and screenshotted at 320 and 360 dp, light and dark.
+  </div>
+</div>
+</body>
+</html>

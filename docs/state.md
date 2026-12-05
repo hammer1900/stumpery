@@ -43,6 +43,8 @@ check-in, no network, no account.
   Retain the MIT notice.
 - Runtime dependency: `kotlinx-serialization-json` only. No Room, Okio,
   `kotlinx-datetime`, Hilt, Ktor or Firebase.
+- Test-only: JUnit and Paparazzi (Apache-2.0) for visual snapshots. Neither
+  ships.
 - Written here: `EventLogFile`, `EventCodec`, `Replay`, `PlantGeometry`, the
   Canvas layer and the merged-manifest gate.
 - Full survey and licence notes: `docs/repos.md`; decision: ADR 0004.
@@ -82,9 +84,11 @@ Implementation starts 2026-12-06.
 3. Add the serialization plugin and `kotlinx-serialization-json`.
 4. Build the record model first: event log, replay, death, feed, stages. Follow
    `docs/testing.md`; the pure model is the gate for everything else.
-5. Then `PlantGeometry` and the five-stage drawing (SplitMix64).
-6. Then the Compose screens in the order of the brief.
-7. Export last, before the first release. Freeze the name and package id before
+5. Render one real `Home` with a fake `PlantView`, add the preview matrix and
+   Paparazzi goldens. This is the first honest look at the app.
+6. Then `PlantGeometry` and the five-stage drawing (SplitMix64).
+7. Then the Compose screens in the order of the brief.
+8. Export last, before the first release. Freeze the name and package id before
    the first install.
 
 ## Open decisions

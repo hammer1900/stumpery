@@ -34,6 +34,8 @@ The survey is in [`docs/repos.md`](../repos.md).
   the JSONL log needs.
 - **Test: JUnit 4.13.2 (AGP default) or JUnit 5.** `kotest-property` is optional
   and test-only. The test licences do not ship in the APK.
+- **Test: Paparazzi (Apache-2.0, test-only)** for visual snapshots of the real
+  Compose screens. It is not a runtime dependency and never ships.
 - No Room, Okio, `kotlinx-datetime`, Hilt, Ktor, Firebase, analytics or ads. Each
   was considered and is either unnecessary at minSdk 26 or contradicts the brief.
 
@@ -60,6 +62,16 @@ The survey is in [`docs/repos.md`](../repos.md).
 - A small SplitMix64 in the plant module, seeded from `plantId` and `branchId`.
 - `kotlin.random.Random(seed)` is not used: Kotlin does not promise the algorithm
   stays fixed across releases.
+
+### Visual verification
+
+- Compose `@Preview` for every screen state, at 320 and 360 dp, light and dark,
+  font scale 1.0 and 2.0.
+- Paparazzi goldens for `Home` and `Herbarium`; record and verify in CI.
+- One device screenshot pass before a release. Paparazzi is LayoutLib, not the
+  phone.
+- The plant is the visual risk, so the Home screen is rendered before the record
+  model grows beyond a fake `PlantView`.
 
 ## Alternatives rejected
 
