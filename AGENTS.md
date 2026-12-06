@@ -33,8 +33,8 @@ Detail: [`docs/state.md`](docs/state.md); model:
   trimmed to one `app` module. Retain the MIT notice. Decision: ADR 0004.
 - One runtime dependency: `kotlinx-serialization-json`. Do not add another
   without asking.
-- JDK 17, Android SDK platform 36:
-  `./gradlew testDebugUnitTest assembleDebug`.
+- Gradle runs on JDK 21 (Paparazzi requires it); Kotlin/JVM target 17.
+  Android SDK platform 36: `./gradlew testDebugUnitTest assembleDebug`.
 - Full local gate: `./gradlew check assembleDebug verifyPaparazziDebug`.
 - Visual checks: `./gradlew recordPaparazziDebug` to write goldens,
   `verifyPaparazziDebug` in CI. Paparazzi covers **Home only**, five goldens. It

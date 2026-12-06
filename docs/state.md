@@ -40,9 +40,9 @@ habit rename and the release path are not built.
 
 ## What exists
 
-- Gradle 8.14.7, AGP 8.13.2, Kotlin 2.5.0, Compose BOM 2025.12.01, JDK 17
-  target. One `app` module; the template's catalog, detekt/ktlint, JVM tests and
-  CI are kept. The MIT notice is in `THIRD_PARTY_NOTICES.md`. Lora and Raleway
+- Gradle 8.14.7, AGP 8.13.2, Kotlin 2.5.0, Compose BOM 2025.12.01. Gradle runs
+  on JDK 21 because Paparazzi requires it; the Kotlin/JVM target is 17. One
+  `app` module; the template's catalog, detekt/ktlint, JVM tests and CI are kept. The MIT notice is in `THIRD_PARTY_NOTICES.md`. Lora and Raleway
   are bundled (SIL OFL 1.1, `res/font` and `assets/licenses`).
 - One runtime third-party dependency: `kotlinx-serialization-json` 1.13.0.
   Paparazzi 2.0.0-alpha05.1 is test-only.
