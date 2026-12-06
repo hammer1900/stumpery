@@ -1,5 +1,7 @@
 # Android / Gradle
-build/
+/build/
+/app/build/
+/buildSrc/build/
 .gradle/
 local.properties
 output-metadata.json
