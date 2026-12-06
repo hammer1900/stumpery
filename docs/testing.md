@@ -130,10 +130,11 @@ also checks both backup rule files and the root/file domains. The wiring runs on
 - Previews: Home light/dark, 2/3/10 tanks, Setup, Record, Fall, Chronicle, the
   seal at prisoner/knight/champion. Lora/Raleway are bundled; the previews use
   the same fonts as the phone.
-- One interim device pass: the TECNO 360×820 dark, API 33, and a 320dp/200% pass;
-  Home, Setup with the 4+ line, the switcher, the Chronicle, the fall and undo,
-  2 and 10 tanks. The ADR 0004 release pass and an API 35/36 edge-to-edge check
-  are still owed. No phone is currently available, so the device pass is blocked.
+- 2026-12-06 comparison pass: the Senior build and Haiku's build on the TECNO
+  360×820 dark, API 33, with the same seeded demo record; Setup and Home were
+  checked. The refined build, the 320dp/200% pass, the fall and undo, 2 and 10
+  tanks, TalkBack, the ADR 0004 release pass and an API 35/36 edge-to-edge check
+  are still owed.
 - Paparazzi cannot see window insets, system bars or dialogs; a green golden is
   not a phone screenshot.
 

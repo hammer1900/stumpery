@@ -68,10 +68,11 @@ not built.
 - Interim device check 2026-12-05 on the TECNO KJ6 (Android 13, 360×820, dark,
   gesture nav) covered the previous visual build: the v1 demo log migrated to
   the habit name `Vessel`; Home, Setup with the 4+ line, the Record dialog and
-  the Chronicle were checked. The paper/glass/seal build and the 2026-12-06
-  refinement have not been on a phone; the fall and undo, 2/10 tanks and the
-  320dp/200% pass are still to do. No phone is currently available, so the
-  device pass is blocked.
+  the Chronicle were checked. The 2026-12-06 comparison pass installed the
+  Senior build (`25c198c`) and Haiku's build on the TECNO (360×820, dark, API 33)
+  with the same seeded demo record (50/35/20, knight), and checked Setup and
+  Home. The final refined build, the fall and undo, 2/10 tanks, TalkBack and the
+  320dp/200% pass are still owed. A phone is available again.
 
 ## The rule
 
