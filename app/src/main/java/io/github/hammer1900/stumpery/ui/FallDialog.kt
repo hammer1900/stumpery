@@ -106,21 +106,19 @@ private fun FallContent(state: ReplayResult, slip: SlipRecord) {
                 withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) {
                     append(slip.daysLost.toString())
                 }
-                append(if (slip.daysLost == 1) " day on $date." else " days on $date.")
+                append(" days on $date.")
             },
             style = MaterialTheme.typography.bodyLarge,
             color = palette.text,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Now ${slip.rankAfter.title} · ${formatDays(slip.meanAfter)} " +
-                "${dayWord(slip.meanAfter)} average.",
+            text = "Now ${slip.rankAfter.title} · ${formatDays(slip.meanAfter)} days average.",
             style = MaterialTheme.typography.bodyMedium,
             color = palette.muted,
         )
         Text(
-            text = "Before ${formatDays(slip.meanBefore)} ${dayWord(slip.meanBefore)} · " +
-                "${slip.rankBefore.title}.",
+            text = "Before ${formatDays(slip.meanBefore)} days · ${slip.rankBefore.title}.",
             style = MaterialTheme.typography.bodyMedium,
             color = palette.muted,
         )
@@ -157,8 +155,6 @@ private fun FallContent(state: ReplayResult, slip: SlipRecord) {
         }
     }
 }
-
-private fun dayWord(value: Double): String = if (value == 1.0) "day" else "days"
 
 private fun fallTitle(slip: SlipRecord): String =
     if (slip.rankBefore == slip.rankAfter) {

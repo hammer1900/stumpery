@@ -109,7 +109,7 @@ edge-to-edge check.
 8. The accessible summary is one node: habit name, every tank name and day count,
    the rank and the average, for 1, 2, 3 and 10 tanks.
 9. Together and split layouts both render the glass and the rank. The seal lights
-   its seven rim notches to the current rank; gold only at banneret and champion.
+   its seven rungs to the current rank; gold only at banneret and champion.
 
 ## Manifest gate
 
@@ -123,18 +123,19 @@ also checks both backup rule files and the root/file domains. The wiring runs on
 
 - Five Home goldens: 360×800 light knight, 320×640 dark 200% banneret, split
   one-empty squire, all-empty prisoner, champion. Real phone heights, not a
-  1000dp canvas. They show the paper page, the recessed niche, the 60-day glass
-  with its name/day label, the wax seal and the quiet outlined action.
+  1000dp canvas. They show the paper page, the full-width shelf, the day counts
+  above the 60-day glass, the component names below, the 56dp seal and the
+  filled action.
 - Record with `./gradlew recordPaparazziDebug`; verify with
   `verifyPaparazziDebug`; Paparazzi is test-only.
 - Previews: Home light/dark, 2/3/10 tanks, Setup, Record, Fall, Chronicle, the
   seal at prisoner/knight/champion. Lora/Raleway are bundled; the previews use
   the same fonts as the phone.
-- 2026-12-06 comparison pass: the Senior build and Haiku's build on the TECNO
-  360×820 dark, API 33, with the same seeded demo record; Setup and Home were
-  checked. The refined build, the 320dp/200% pass, the fall and undo, 2 and 10
-  tanks, TalkBack, the ADR 0004 release pass and an API 35/36 edge-to-edge check
-  are still owed.
+- 2026-12-06 comparison pass: Senior, Haiku and Palette builds on the TECNO
+  360×820 dark, API 33, with the same generated eight-vessel record. The Haiku
+  shelf was chosen and is now the main `Stumpery` build. The 320dp/200% pass, the
+  fall and undo, 2 and 10 tanks, TalkBack, the ADR 0004 release pass and an API
+  35/36 edge-to-edge check are still owed.
 - Paparazzi cannot see window insets, system bars or dialogs; a green golden is
   not a phone screenshot.
 

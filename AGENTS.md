@@ -18,12 +18,14 @@ in `../AGENTS.md`. They are not repeated here.
 
 ## Status
 
-v2 implemented 2026-12-05; visual pass 2026-12-06: multiple vessels, schema v2
-with v1 migration, 2–10 tanks, the paper/glass Home with specimen labels, the
-wax-seal crest, Setup, the slip/fall dialog, the Chronicle and five goldens.
-About/export/delete UI, per-vessel delete, habit rename, the release device pass
-and the release path are not built. Detail: [`docs/state.md`](docs/state.md);
-model: [`docs/brief-v2.md`](docs/brief-v2.md).
+v2 implemented 2026-12-05; Haiku shelf chosen 2026-12-06: multiple vessels,
+schema v2 with v1 migration, 2–10 tanks, the paper/glass Home with the full-width
+shelf, day counts above, a filled action, the 56dp seal crest, Setup, the
+slip/fall dialog, the Chronicle and five goldens. The paper-page refinement and
+the ink/lamplight palette were rejected. About/export/delete UI, per-vessel
+delete, habit rename, the release device pass and the release path are not built.
+Detail: [`docs/state.md`](docs/state.md); model:
+[`docs/brief-v2.md`](docs/brief-v2.md).
 
 ## Build and verify
 
@@ -89,8 +91,8 @@ is immutable.
 - `ui/` — theme and bundled type, seal crest, 60-day glass, Home, Setup,
   Record/Fall, Chronicle, notices, previews, the app shell.
 - `buildSrc/` — the merged-manifest checker and gate task.
-- `docs/adr/0006-multiple-vessels-v2.md` and `0007-native-chrome-crest.md` —
-  the current model and visual decisions.
+- `docs/adr/0006-multiple-vessels-v2.md`, `0007-native-chrome-crest.md` and
+  `0009-haiku-shelf.md` — the current model and visual decisions.
 - `app/src/test/snapshots/images/` — the five Home goldens.
 
 ## Known traps
@@ -133,20 +135,20 @@ is immutable.
 - Export is a file, not a backup: there is no import yet. The copy says so.
 - A future-schema log is read-only: recording disabled, export and delete still
   work; delete must work from a read-only file.
-- The vessel is Compose geometry, not an asset. The crest is the wax seal drawn
-  in Compose (seven rim notches, interior light), with no icon dependency
-  (`material-icons-core` is not on the classpath). No plant, branch rig, Rive or
-  Lottie.
+- The vessel is Compose geometry, not an asset. The crest is the seal drawn in
+  Compose (dark plate, plain rank-coloured ring, seven rungs, interior light),
+  with no icon dependency (`material-icons-core` is not on the classpath). No
+  plant, branch rig, Rive or Lottie.
 - The glass is measured against the 60-day top of the ladder, not the fullest
   tank. There is no average line or tag; the mean appears once in the rank line.
-  The seal's interior is mean/60; its seven rim notches light to the current rank.
+  The seal's interior is mean/60; its seven rungs light to the current rank.
   Gold only at banneret and above; rust only for an irreversible action.
 - Lora/Raleway are bundled (res/font + assets/licenses, SIL OFL 1.1). Do not add
   a runtime font download or a Google Fonts request. No tracked-capital labels
   below 12sp except the 320dp/200% component caption (7sp base = 14sp physical).
-- Home is a paper page with one recessed dark niche and a quiet outlined 48dp
-  action; no gradient masthead, wordmark, average line, fill meter or full-width
-  mint CTA.
+- Home is a paper page with one full-width dark shelf, day counts above the
+  glass and a filled 48dp action on the shelf; no gradient masthead, wordmark,
+  average line, fill meter or full-width mint CTA.
 - `allowBackup` defaults to true. Set it false and ship both
   `backup_rules.xml` and `data_extraction_rules.xml`; one flag is not enough on
   Android 12+.

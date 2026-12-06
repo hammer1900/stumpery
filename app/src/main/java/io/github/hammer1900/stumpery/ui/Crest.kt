@@ -28,9 +28,8 @@ fun rankColor(palette: StumperyPalette, rank: Rank): Color = when {
 }
 
 /**
- * The seal is a wax medallion holding the vessel seen from above: the rank colour, seven notches
- * cut into the rim and lit to the current rank, and a dark glass eye whose light is `mean / 60`.
- * The rank word stays beside it, so colour is never the only signal.
+ * The seal is the vessel seen from above: a dark plate, seven rungs on a 270° arc that light to
+ * the current rank, and a round glass whose light is `mean / 60`. The rank word stays beside it.
  */
 @Composable
 fun Crest(light: Double, rank: Rank, modifier: Modifier = Modifier) {
@@ -38,97 +37,74 @@ fun Crest(light: Double, rank: Rank, modifier: Modifier = Modifier) {
     Canvas(modifier) { drawSeal(light, rank, palette) }
 }
 
-@Suppress("LongMethod") // One linear canvas drawing: rim, notches, glass eye, light, crack.
 private fun DrawScope.drawSeal(light: Double, rank: Rank, palette: StumperyPalette) {
     val radius = size.minDimension / 2f
     val center = Offset(size.width / 2f, size.height / 2f)
-    val disc = radius * 0.94f
+    val ring = radius * 0.96f
+    val inner = ring * 0.56f
     val accent = rankColor(palette, rank)
     val lit = light.coerceIn(0.0, 1.0).toFloat()
 
+    drawCircle(color = palette.shelf, radius = ring, center = center)
     drawCircle(
-        color = Color.Black.copy(alpha = 0.10f),
-        radius = disc,
-        center = Offset(center.x, center.y + 1.5.dp.toPx()),
-    )
-    drawCircle(color = accent, radius = disc, center = center)
-    drawCircle(
-        color = palette.onShelf.copy(alpha = 0.14f),
-        radius = disc * 0.92f,
+        color = accent.copy(alpha = 0.85f),
+        radius = ring,
         center = center,
-        style = Stroke(1.dp.toPx()),
+        style = Stroke(1.5.dp.toPx()),
     )
 
     for (rung in Rank.entries.drop(1)) {
         val angle = Math.toRadians(135.0 + 270.0 * rung.threshold / VESSEL_SCALE_DAYS.toDouble())
-        val outer = disc * 0.99f
-        val inner = disc * 0.88f
+        val outer = ring * 0.86f
+        val tipInner = ring * 0.66f
         drawLine(
-            color = if (rung.threshold <= rank.threshold) {
-                palette.shelf.copy(alpha = 0.52f)
-            } else {
-                palette.shelf.copy(alpha = 0.16f)
-            },
+            color = if (rung.threshold <= rank.threshold) accent else palette.onShelf.copy(alpha = 0.18f),
             start = Offset(center.x + outer * cos(angle).toFloat(), center.y + outer * sin(angle).toFloat()),
-            end = Offset(center.x + inner * cos(angle).toFloat(), center.y + inner * sin(angle).toFloat()),
-            strokeWidth = 1.2.dp.toPx(),
+            end = Offset(center.x + tipInner * cos(angle).toFloat(), center.y + tipInner * sin(angle).toFloat()),
+            strokeWidth = 1.5.dp.toPx(),
         )
     }
 
-    val eye = disc * 0.54f
     val glass = Path().apply {
-        addOval(Rect(center.x - eye, center.y - eye, center.x + eye, center.y + eye))
+        addOval(Rect(center.x - inner, center.y - inner, center.x + inner, center.y + inner))
     }
     clipPath(glass) {
         drawRect(
-            color = palette.shelf,
-            topLeft = Offset(center.x - eye, center.y - eye),
-            size = Size(eye * 2f, eye * 2f),
+            color = palette.glass,
+            topLeft = Offset(center.x - inner, center.y - inner),
+            size = Size(inner * 2f, inner * 2f),
         )
         if (lit > 0f) {
-            val bottom = center.y + eye
-            val top = bottom - 2f * eye * lit
+            val bottom = center.y + inner
+            val top = bottom - 2f * inner * lit
             drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(palette.glow, palette.sage, palette.moss),
-                    startY = top,
-                    endY = bottom,
-                ),
-                topLeft = Offset(center.x - eye, top),
-                size = Size(eye * 2f, bottom - top),
+                brush = Brush.verticalGradient(listOf(palette.glow, palette.sage), startY = top, endY = bottom),
+                topLeft = Offset(center.x - inner, top),
+                size = Size(inner * 2f, bottom - top),
             )
             drawLine(
-                color = palette.onShelf.copy(alpha = 0.82f),
-                start = Offset(center.x - eye, top),
-                end = Offset(center.x + eye, top),
-                strokeWidth = 1.2.dp.toPx(),
+                color = palette.onShelf.copy(alpha = 0.7f),
+                start = Offset(center.x - inner, top),
+                end = Offset(center.x + inner, top),
+                strokeWidth = 1.dp.toPx(),
             )
         }
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Color.Black.copy(alpha = 0.38f), Color.Transparent),
-                startY = center.y - eye,
-                endY = center.y - eye + eye * 0.7f,
-            ),
-            topLeft = Offset(center.x - eye, center.y - eye),
-            size = Size(eye * 2f, eye * 0.7f),
-        )
     }
     drawCircle(
-        color = palette.onShelf.copy(alpha = 0.18f),
-        radius = eye,
+        color = palette.onShelf.copy(alpha = 0.14f),
+        radius = inner,
         center = center,
         style = Stroke(1.dp.toPx()),
     )
 
-    if (rank == Rank.PRISONER) drawCrack(center, eye, palette)
+    if (rank == Rank.PRISONER) drawCrack(center, inner, palette)
 }
 
-private fun DrawScope.drawCrack(center: Offset, radius: Float, palette: StumperyPalette) {
+private fun DrawScope.drawCrack(center: Offset, inner: Float, palette: StumperyPalette) {
     val crack = Path().apply {
-        moveTo(center.x - radius * 0.18f, center.y - radius * 0.55f)
-        lineTo(center.x + radius * 0.05f, center.y - radius * 0.05f)
-        lineTo(center.x - radius * 0.22f, center.y + radius * 0.35f)
+        moveTo(center.x - inner * 0.18f, center.y - inner * 0.55f)
+        lineTo(center.x + inner * 0.05f, center.y - inner * 0.05f)
+        lineTo(center.x - inner * 0.22f, center.y + inner * 0.35f)
     }
-    drawPath(path = crack, color = palette.onShelf.copy(alpha = 0.50f), style = Stroke(1.dp.toPx()))
+    drawPath(path = crack, color = palette.onShelf.copy(alpha = 0.35f), style = Stroke(1.dp.toPx()))
 }

@@ -1,7 +1,6 @@
 package io.github.hammer1900.stumpery.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
@@ -14,7 +13,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -22,8 +20,8 @@ import androidx.compose.ui.unit.sp
 import io.github.hammer1900.stumpery.ui.theme.LocalStumperyPalette
 
 /**
- * The one primary action: a flat ink pill, no shadow, no gradient. A disabled pill becomes a
- * hairline ghost so the bottom bar never reads as a second surface.
+ * The one primary action: a flat pill, no shadow, no gradient. On paper it is ink with paper
+ * text; on the shelf it inverts. A disabled pill keeps its shape and drops to the line colour.
  */
 @Composable
 fun PrimaryPill(
@@ -31,17 +29,23 @@ fun PrimaryPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    onShelf: Boolean = false,
 ) {
     val palette = LocalStumperyPalette.current
-    val shape = RoundedCornerShape(50)
-    val container = if (enabled) palette.text else Color.Transparent
-    val content = if (enabled) palette.background else palette.muted
-    val edge = if (enabled) Modifier else Modifier.border(1.dp, palette.line, shape)
+    val container = when {
+        !enabled -> palette.line
+        onShelf -> palette.background
+        else -> palette.text
+    }
+    val content = when {
+        !enabled -> palette.muted
+        onShelf -> palette.text
+        else -> palette.background
+    }
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
-            .then(edge)
-            .background(container, shape)
+            .background(container, RoundedCornerShape(50))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
@@ -51,39 +55,6 @@ fun PrimaryPill(
             style = MaterialTheme.typography.labelLarge.copy(
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 15.sp,
-            ),
-            color = content,
-        )
-    }
-}
-
-/**
- * The quiet action: no fill, a hairline edge. On the shelf it turns to the shelf's own ink; on
- * paper it is the page's. It is used where a filled pill would shout, such as recording a slip.
- */
-@Composable
-fun QuietPill(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    onShelf: Boolean = false,
-) {
-    val palette = LocalStumperyPalette.current
-    val content = if (onShelf) palette.onShelf else palette.text
-    val edge = if (onShelf) palette.onShelf.copy(alpha = 0.24f) else palette.line
-    Box(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .border(1.dp, edge, RoundedCornerShape(50))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge.copy(
-                fontWeight = FontWeight.Medium,
-                fontSize = 14.sp,
             ),
             color = content,
         )

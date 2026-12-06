@@ -31,8 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -66,21 +64,21 @@ fun HomeScreen(
             .background(palette.background)
             .statusBarsPadding(),
     ) {
-        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp)) {
+        Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp)) {
             HabitNameSwitcher(
                 name = displayHabitName(vessels, state),
                 vessels = vessels,
                 selected = state,
                 actions = actions,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Crest(
                     light = view.mean / 60.0,
                     rank = view.rank,
-                    modifier = Modifier.size(44.dp),
+                    modifier = Modifier.size(56.dp),
                 )
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(14.dp))
                 Column {
                     Text(
                         text = view.rank.title,
@@ -96,75 +94,33 @@ fun HomeScreen(
             }
         }
 
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(24.dp))
 
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                .background(palette.shelf),
+                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                .background(palette.shelf)
+                .navigationBarsPadding()
+                .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 16.dp),
         ) {
-            ShelfBackdrop(Modifier.matchParentSize())
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .navigationBarsPadding()
-                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 14.dp),
+            Vessel(
+                view = view,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            )
+            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
             ) {
-                Vessel(
-                    view = view,
-                    modifier = Modifier.fillMaxWidth().weight(1f),
+                PrimaryPill(
+                    label = "Record a slip",
+                    onClick = actions.recordSlip,
+                    onShelf = true,
                 )
-                Spacer(Modifier.height(14.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    QuietPill(
-                        label = "Record a slip",
-                        onClick = actions.recordSlip,
-                        onShelf = true,
-                    )
-                }
             }
         }
-    }
-}
-
-/** The niche is a recess, not a card: a faint back light, a top shadow and a floor shadow. */
-@Composable
-private fun ShelfBackdrop(modifier: Modifier = Modifier) {
-    val palette = LocalStumperyPalette.current
-    Canvas(modifier) {
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(palette.moss.copy(alpha = 0.10f), Color.Transparent),
-                startY = 0f,
-                endY = size.height * 0.62f,
-            ),
-        )
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(palette.glow.copy(alpha = 0.045f), Color.Transparent),
-                center = Offset(size.width * 0.5f, size.height * 0.54f),
-                radius = size.width * 0.85f,
-            ),
-        )
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Color.Black.copy(alpha = 0.30f), Color.Transparent),
-                startY = 0f,
-                endY = 28.dp.toPx(),
-            ),
-        )
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.12f)),
-                startY = size.height - 120.dp.toPx(),
-                endY = size.height,
-            ),
-        )
     }
 }
 
@@ -191,9 +147,7 @@ private fun HabitNameSwitcher(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .semantics(mergeDescendants = true) {
-                    contentDescription = "Switch vessel. $name"
-                }
+                .semantics { contentDescription = "Switch vessel" }
                 .clickable(role = Role.Button, onClickLabel = "Switch vessel") { open = true },
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -296,9 +250,8 @@ private fun MenuRow(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 private fun rankSubtitle(view: VesselView): String {
-    val dayUnit = if (view.mean == 1.0) "day" else "days"
-    val tankUnit = if (view.tanks.size == 1) "tank" else "tanks"
-    return "${formatDays(view.mean)} $dayUnit · ${view.tanks.size} $tankUnit"
+    val unit = if (view.tanks.size == 1) "tank" else "tanks"
+    return "${formatDays(view.mean)} days · ${view.tanks.size} $unit"
 }
 
 private fun displayHabitName(vessels: List<ReplayResult>, vessel: ReplayResult): String {

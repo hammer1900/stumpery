@@ -112,7 +112,7 @@ internal fun HomeTwoTanksPreview() {
 internal fun HomeTenTanksPreview() {
     val state = previewState(
         days = List(10) { 30 },
-        names = listOf("Work", "Home", "Phone", "News", "Food", "Sleep", "People", "Money", "Walk", "Read"),
+        names = List(10) { "Component ${it + 1}" },
     )
     StumperyTheme(darkTheme = false) {
         HomeScreen(state, listOf(state), previewActions())
@@ -171,9 +171,9 @@ internal fun ChroniclePreview() {
 @Preview(name = "Crest: prisoner, knight, champion", widthDp = 320, heightDp = 200)
 @Composable
 internal fun CrestPreview() {
-    StumperyTheme(darkTheme = false) {
+    StumperyTheme(darkTheme = true) {
         val palette = LocalStumperyPalette.current
-        Row(Modifier.background(palette.background).padding(16.dp)) {
+        Row(Modifier.background(palette.shelf).padding(16.dp)) {
             Crest(light = 0.0, rank = Rank.PRISONER, modifier = Modifier.size(64.dp))
             Crest(light = 0.58, rank = Rank.KNIGHT, modifier = Modifier.size(64.dp))
             Crest(light = 1.0, rank = Rank.CHAMPION, modifier = Modifier.size(64.dp))

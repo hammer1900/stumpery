@@ -19,11 +19,12 @@ chrome is ADR 0007; the paper page, the 60-day glass and the seal are ADR 0008.
 
 **v2 implemented.** The scaffold, event log, codec, replay, rank, vessel
 geometry, Home, Setup, the slip/fall flow and the Chronicle exist. The v1 log
-migrates. Five Home goldens and the previews are in place. A second visual pass
-(2026-12-06) moved the day counts under each glass, made the seal a wax
-medallion, quieted the action to an outline and gave the niche depth.
-About/export/delete, per-vessel delete, habit rename and the release path are
-not built.
+migrates. Five Home goldens and the previews are in place. On 2026-12-06 the
+**Haiku shelf** was chosen after a phone comparison: the full-width dark shelf,
+day counts above the glass, names below, the 56dp seal, the filled on-shelf
+action and the green paper/glass palette. The paper-page refinement and the
+ink/lamplight palette were rejected. About/export/delete, per-vessel delete,
+habit rename and the release path are not built.
 
 | | |
 |---|---|
@@ -51,28 +52,29 @@ not built.
   `UndoWindow`.
 - `vessel/`: pure `VesselGeometry`, display names with duplicate ordinals and the
   accessible summary.
-- `ui/`: paper page, bundled Lora/Raleway, 60-day glass vessel with specimen
-  labels, the wax-seal crest, Home (name/rank on paper, one dark recessed niche,
-  quiet outlined action), names-only switcher, Setup (line fields, mode group,
-  2–10, neutral 4+ line, together confirmation), Record/Fall/AlreadyDark
-  dialogs, the Chronicle date rail, notices, previews. The seal's interior is the
-  mean against 60 days; its seven rim notches light to the current rank. The rank
-  fill remains derived; there is no separate fill meter.
-- Edge-to-edge: `enableEdgeToEdge`, paper/night status bar, the niche below it,
+- `ui/`: paper page, bundled Lora/Raleway, 60-day glass vessel with day counts
+  above and component names below, the seal crest, Home (name/rank on paper, one
+  full-width dark shelf, filled action), names-only switcher, Setup (line fields,
+  mode group, 2–10, neutral 4+ line, together confirmation),
+  Record/Fall/AlreadyDark dialogs, the Chronicle date rail, notices, previews.
+  The seal is a dark plate with a plain rank-coloured ring, seven rungs and an
+  interior light at the mean against 60 days. The rank fill remains derived;
+  there is no separate fill meter.
+- Edge-to-edge: `enableEdgeToEdge`, paper/night status bar, the shelf below it,
   navigation-bar and IME padding. The merged-manifest gate still runs on
   `check` and `assemble`.
 - Five goldens at `app/src/test/snapshots/images`: 360×800 light knight,
   320×640 dark 200% banneret, split one-empty squire, all-empty prisoner,
-  champion. They show the paper page, the recessed niche, the 60-day glass with
-  its name/day label, the wax seal and the quiet outlined action.
+  champion. They show the paper page, the full-width shelf, the day counts above
+  the 60-day glass, the names below, the 56dp seal and the filled action.
 - Interim device check 2026-12-05 on the TECNO KJ6 (Android 13, 360×820, dark,
   gesture nav) covered the previous visual build: the v1 demo log migrated to
   the habit name `Vessel`; Home, Setup with the 4+ line, the Record dialog and
-  the Chronicle were checked. The 2026-12-06 comparison pass installed the
-  Senior build (`25c198c`) and Haiku's build on the TECNO (360×820, dark, API 33)
-  with the same seeded demo record (50/35/20, knight), and checked Setup and
-  Home. The final refined build, the fall and undo, 2/10 tanks, TalkBack and the
-  320dp/200% pass are still owed. A phone is available again.
+  the Chronicle were checked. The 2026-12-06 comparison installed the Senior,
+  Haiku and Palette builds on the TECNO (360×820, dark, API 33) with the same
+  generated eight-vessel record; the Haiku shelf was chosen and is now the main
+  `Stumpery` app. The fall and undo, 2/10 tanks, TalkBack and the 320dp/200%
+  pass are still owed for the chosen build. A phone is available again.
 
 ## The rule
 
@@ -110,9 +112,10 @@ means.
 - **The glass is measured against 60 days**, not the fullest tank. A 30-day tank
   is half a glass; the old max-normalised chart is gone. There is no average
   line or tag; the mean appears once in the rank line.
-- **The crest is the seal seen from above.** The interior light is mean / 60;
-  seven rim notches light to the current rank; gold at banneret and above;
-  the rank word stays for accessibility. No assets, no icon dependency.
+- **The crest is the seal seen from above.** A dark plate with a plain
+  rank-coloured ring; the interior light is mean / 60; seven rungs light to the
+  current rank; gold at banneret and above; the rank word stays for
+  accessibility. No assets, no icon dependency.
 - **The merged manifest carries AndroidX's signature-level
   `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.** Not a runtime permission, not a
   network path. The gate forbids `INTERNET`.

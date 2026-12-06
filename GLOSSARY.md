@@ -39,14 +39,15 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007).
   `(mean - threshold(rank)) / (threshold(next) - threshold(rank))`, clamped to
   0..1. Champion has no next rung; its fill is 1. It stays derived and tested;
   it is no longer drawn as a separate meter (ADR 0008).
-- **Glow** — the light in the glass and the seal's eye. It follows the absolute
-  day level (mean / 60), not the within-rank fill; the seal's rim notches carry
-  the rank. The old fill-driven glow is retired with the fill meter (ADR 0008).
+- **Glow** — the light in the glass and the seal's interior. It follows the
+  absolute day level (mean / 60), not the within-rank fill; the seal's rungs
+  carry the rank. The old fill-driven glow is retired with the fill meter
+  (ADR 0008).
 - **Rot** — the matte, unlit look of an empty tank or the prisoner seal. It is a
   drawing, not a separate state.
 - **Crest / seal** — the rank mark beside the rank word: the vessel seen from
-  above. A wax medallion in the rank colour, with seven rim notches at
-  3/7/12/20/30/45/60 lit to the current rank, and a dark glass eye holding light
+  above. A dark seal with a plain ring in the rank colour, seven rungs at
+  3/7/12/20/30/45/60 lit to the current rank, and an interior glass holding light
   at mean / 60. Gold at banneret and champion; rot at prisoner with a crack. It
   is drawn in Compose, not an asset; a state indicator, not an achievement badge.
 - **Vessel switcher** — the names-only menu that moves between vessels and offers

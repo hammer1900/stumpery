@@ -3,17 +3,16 @@ package io.github.hammer1900.stumpery.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -70,7 +69,7 @@ fun ChronicleScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .heightIn(min = 48.dp)
                         .clickable(role = Role.Button, onClick = onBack),
                     contentAlignment = Alignment.CenterStart,
                 ) {
@@ -96,13 +95,7 @@ fun ChronicleScreen(
         },
     ) { padding ->
         if (slips.isEmpty()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(horizontal = 24.dp),
-                verticalArrangement = Arrangement.Center,
-            ) {
+            Column(Modifier.fillMaxSize().padding(padding).padding(24.dp)) {
                 Text(
                     text = "No slips recorded.",
                     style = MaterialTheme.typography.headlineMedium,
