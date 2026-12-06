@@ -2,7 +2,7 @@
 
 Terms are fixed here and used with these meanings in code, tests, ADRs and UI
 copy. The plant vocabulary is historical (ADR 0001/0002); the vessel and rank
-vocabulary below is current (ADR 0005, amended by ADR 0006/0007).
+vocabulary below is current (ADR 0005, amended by ADR 0006/0007/0008/0009).
 
 - **Vessel** — one habit: a required habit name, one tank in together mode or
   2–10 in split, and the light they hold. It is a drawing of the record, never a

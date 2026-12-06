@@ -32,9 +32,9 @@ the ink/lamplight palette were rejected.
 
 - One glass per tank, measured against the 60-day top of the ladder. One to
   three tanks draw in one row; four to ten in two rows of at most five.
-- The glass keeps 20dp shoulders, a 4dp base, a 14dp rim shadow, the glow/sage/
-  moss fill, a 1.6dp meniscus, a left specular and seven etched ticks on the
-  right edge. A 4dp shelf lip sits under the row.
+- The glass keeps 22dp shoulders, a 3dp base, the glow/sage/moss fill, a 1.5dp
+  meniscus, a left specular, seven etched ticks on the inner left edge and a 1dp
+  rim stroke. A 4dp shelf lip sits under the row.
 - The day counts are 18sp above the glass; the component names are 12sp below,
   dropping to a 7sp base at 200%. The full name stays in the accessible summary.
 - The crest is **56dp**: a dark plate, a plain ring in the rank colour, seven

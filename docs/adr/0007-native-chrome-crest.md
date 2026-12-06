@@ -2,8 +2,9 @@
 
 Status: accepted 2026-12-05. Amends the Home visual, golden and preview clauses
 of ADR 0004 and the Home/crest clauses of ADR 0005. **Amended by ADR 0008** for
-the paper page, the 60-day glass, the seal, the bundled type and the quiet
-action; the edge-to-edge and native-dialog decisions still apply.
+the paper page, the 60-day glass, the seal and the bundled type; **amended again
+by ADR 0009** for the chosen Haiku shelf. The edge-to-edge and native-dialog
+decisions still apply.
 
 ## Context
 

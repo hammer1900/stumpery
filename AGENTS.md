@@ -64,9 +64,14 @@ Detail: [`docs/state.md`](docs/state.md); model:
    git push origin vX.Y.Z
    ```
 
-3. Create the release with the APK attached:
+3. Build the signed release, verify it, then create the release with the APK
+   attached. Never attach `app-release-unsigned.apk` or a debug APK:
 
    ```sh
+   ./gradlew assembleRelease
+   apksigner verify app/build/outputs/apk/release/app-release.apk
+   cp app/build/outputs/apk/release/app-release.apk \
+     app/build/outputs/apk/release/stumpery-vX.Y.Z-release.apk
    gh release create vX.Y.Z app/build/outputs/apk/release/stumpery-vX.Y.Z-release.apk \
      --repo hammer1900/stumpery --title "Stumpery X.Y.Z" --notes-file <notes>
    ```
@@ -132,9 +137,12 @@ is immutable.
 - No built-in habit preset. The user types the habit and component names; the
   private case is never shipped in the public source. Fixtures and screenshots
   use neutral names.
-- Export is a file, not a backup: there is no import yet. The copy says so.
-- A future-schema log is read-only: recording disabled, export and delete still
-  work; delete must work from a read-only file.
+- Export is a file, not a backup: there is no import yet. The repository has
+  export/delete methods; the About/export/delete UI is not built yet. When built,
+  the copy must say an export is not a restore path.
+- A future-schema log is read-only: recording disabled. The repository has
+  export/delete methods; the UI is not built yet. When built, export and delete
+  must work from a read-only file.
 - The vessel is Compose geometry, not an asset. The crest is the seal drawn in
   Compose (dark plate, plain rank-coloured ring, seven rungs, interior light),
   with no icon dependency (`material-icons-core` is not on the classpath). No

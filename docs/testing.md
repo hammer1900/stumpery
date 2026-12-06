@@ -32,7 +32,8 @@ edge-to-edge check.
 8. Peasant floor: 2/1/0 all clamp to prisoner. No debt, scar, cooldown or hidden
    counter appears in replay.
 9. A slip on an already-dark tank changes no rank and no fill; it is logged,
-   shows “already dark”, and opens no fall screen.
+   shows “already dark”, and opens no fall screen. Reloading inside the undo
+   window does not reopen a fall for it; `ReopenableSlipTest` covers the rule.
 10. Together: one tank, one slip → prisoner. Split: one empty leaves the other
     tanks' days intact; 2 and 10 tank cases work.
 11. Day convention: anchor day 0; the next day 1; a slip on the anchor day 0.

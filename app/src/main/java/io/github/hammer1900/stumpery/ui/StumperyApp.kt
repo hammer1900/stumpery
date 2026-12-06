@@ -149,10 +149,7 @@ fun StumperyApp(repository: RecordRepository, refreshSignal: Int) {
         if (chosen != null && chosen.vesselId != selectedId) selectedId = chosen.vesselId
 
         if (overlay == Overlay.None) {
-            val active = ready.vessels
-                .flatMap { vessel -> vessel.slips.map { vessel to it } }
-                .filter { UndoWindow.isOpen(it.second.ts, System.currentTimeMillis()) }
-                .maxByOrNull { it.second.ts }
+            val active = latestReopenableSlip(ready.vessels, System.currentTimeMillis())
             if (active != null) {
                 selectedId = active.first.vesselId
                 overlay = Overlay.Fall(active.first, active.second)
@@ -262,6 +259,18 @@ private fun selectedVessel(load: RecordLoad?, selectedId: String?): ReplayResult
     return vessels.firstOrNull { it.vesselId == selectedId }
         ?: vessels.maxByOrNull { it.lastEventSeq }
 }
+
+/**
+ * The fall that may reopen after process death. An already-dark slip is logged and must not
+ * reopen a fall; only a real fall inside the undo window is restored.
+ */
+internal fun latestReopenableSlip(
+    vessels: List<ReplayResult>,
+    now: Long,
+): Pair<ReplayResult, SlipRecord>? = vessels
+    .flatMap { vessel -> vessel.slips.map { vessel to it } }
+    .filter { !it.second.alreadyDark && UndoWindow.isOpen(it.second.ts, now) }
+    .maxByOrNull { it.second.ts }
 
 @Composable
 private fun ErrorDialog(message: String, onDismiss: () -> Unit) {

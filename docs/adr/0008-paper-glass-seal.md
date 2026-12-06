@@ -27,6 +27,11 @@ a top shadow.
 
 ## Decision
 
+> The 2026-12-06 refinement below (day counts under the glass, wax medallion,
+> outlined action) was rejected after the phone comparison; ADR 0009 selects the
+> Haiku shelf. The paper/glass material, the 60-day glass and the rank model
+> remain.
+
 ### The material
 
 - A paper page with one dark niche. The habit name and the rank sit on the page

@@ -1,8 +1,10 @@
 # Stumpery — v2 brief
 
-Status: implemented 2026-12-05. Supersedes the one-vessel/three-tank parts of the
-v1 brief. ADR 0006 (model and schema v2) and ADR 0007 (native chrome and the
-crest) are the decisions; ADR 0003 still governs storage.
+Status: implemented 2026-12-05; visual choice 2026-12-06. Supersedes the
+one-vessel/three-tank parts of the v1 brief. ADR 0006 (model and schema v2),
+ADR 0007 (native chrome, edge-to-edge and the crest) and ADR 0009 (the chosen
+Haiku shelf) are the decisions; ADR 0008 holds the paper/glass material; ADR
+0003 still governs storage.
 
 ## One line
 
@@ -64,8 +66,9 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
 1. **Setup** — create a vessel. Split/Together rows, a required habit name, a
    tank count 2–10, optional component names, the 4+ line, the together
    confirmation. Cancel returns to Home when a vessel exists.
-2. **Home** — habit name, rank crest and word, fill meter, the vessel, the
-   vessel switcher (names only), History, and a pinned “Record a slip”.
+2. **Home** — habit name, rank crest and word, the vessel in a full-width dark
+   shelf, the vessel switcher (names only), History, and a filled “Record a slip”
+   on the shelf.
 3. **Record a slip** — tank, date (today by default, no future, retroactive
    allowed), confirm, then the fall or the already-dark confirmation. The fall
    names the habit, the tank, the lost days crossed out, the date, before/after
@@ -79,8 +82,9 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
 
 ## Visual and platform
 
-- A paper page with the habit name and rank on paper at a 24dp gutter, one dark
-  niche for the vessel, and a quiet bottom-right action. Edge-to-edge with the
+- A paper page with the habit name and rank on paper at a 24dp gutter, one
+  full-width dark shelf for the vessel, day counts above the glass and component
+  names below, and a filled action on the shelf. Edge-to-edge with the
   paper/night status bar; 48dp touch targets; font scale 2 at 320dp.
 - One to three tanks draw in one row; four to ten draw in two rows of at most
   five, with adaptive widths. Component names are the captions (one line,
@@ -89,7 +93,8 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
 - Bundled Lora/Raleway (SIL OFL 1.1); six type styles; no tracked capitals.
 - Five Home goldens at real phone heights: 360×800 light knight, 320×640 dark
   200% banneret, split one-empty squire, all-empty prisoner, champion. They show
-  the paper page, the niche, the 60-day glass and the seal.
+  the paper page, the full-width shelf, the day counts above the 60-day glass,
+  the component names below and the 56dp seal.
 - Previews cover Home light/dark and 2/3/10 tanks, Setup, Record, Fall,
   Chronicle, and the crest at prisoner/knight/champion.
 - One interim device pass on the TECNO at 360×820, dark, API 33, plus a 320dp /

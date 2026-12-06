@@ -13,7 +13,8 @@ No daily check-in, no network, no account.
 
 The plant model is historical (ADR 0001/0002). The one-vessel/three-tank model is
 ADR 0005; multiple vessels, 2–10 tanks and schema v2 are ADR 0006. The native
-chrome is ADR 0007; the paper page, the 60-day glass and the seal are ADR 0008.
+chrome is ADR 0007; the paper page, the 60-day glass and the seal are ADR 0008;
+the chosen Haiku shelf is ADR 0009.
 
 ## Status
 
@@ -35,7 +36,7 @@ habit rename and the release path are not built.
 | Version | `0.1.0`, versionCode 1, unreleased; first tag planned `v0.1.0` |
 | Schema | v2; v1 migrates on read; future v3 is read-only |
 | Base | `cortinico/kotlin-android-template` @ `8270dd1…` |
-| Tests | 95 app tests (90 JVM + 5 Home goldens); 7 buildSrc gate tests |
+| Tests | 96 app tests (91 JVM + 5 Home goldens); 7 buildSrc gate tests |
 
 ## What exists
 
