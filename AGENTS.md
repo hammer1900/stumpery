@@ -11,8 +11,8 @@ in `../AGENTS.md`. They are not repeated here.
   takes the rank with it. Several vessels share one local log.
 - Package id: `io.github.hammer1900.stumpery`. **Provisional.** The display name
   is also provisional; both are fixed before the first release.
-- Repo: <https://github.com/hammer1900/stumpery> (not created yet) ·
-  GPL-3.0-or-later · minSdk 26, compile/target SDK 36.
+- Repo: <https://github.com/hammer1900/stumpery> · GPL-3.0-or-later ·
+  minSdk 26, compile/target SDK 36.
 - Version `0.1.0` (versionCode 1) in the build, unreleased. First tag will be
   `v0.1.0`.
 

@@ -134,7 +134,8 @@ means.
   pass.** The TECNO is API 33; an API 35/36 edge-to-edge check is still owed.
 - **Release signing.** `~/.android/stumpery.jks` does not exist. Do not create
   without asking.
-- **Git remote, Orion, F-Droid metadata and screenshots.**
+- **GitHub source repo is public; Orion/F-Droid metadata and store screenshots
+  are not started.**
 - **Import, encryption, app lock.**
 
 ## Next
