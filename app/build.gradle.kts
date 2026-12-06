@@ -77,6 +77,8 @@ android {
         abortOnError = true
         disable.add("GradleDependency")
         disable.add("AndroidGradlePluginVersion")
+        // Target 36 is the documented compile/target; CI lint may know a preview.
+        disable.add("OldTargetApi")
     }
 }
 
