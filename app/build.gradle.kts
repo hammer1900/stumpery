@@ -9,7 +9,6 @@ plugins {
     id("org.jetbrains.kotlin.android")
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.paparazzi)
 }
 
 apply<ManifestGatePlugin>()
@@ -100,5 +99,4 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
-    testImplementation(libs.paparazzi)
 }

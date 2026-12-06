@@ -1,8 +1,9 @@
 # Base and dependencies
 
 Status: accepted 2026-12-05. **Amended by ADR 0006** (multiple vessels, variable
-tanks, schema v2) and **ADR 0007** (native chrome, five Home goldens, previews,
-interim device pass). The base/dependency decisions still apply.
+tanks, schema v2), **ADR 0007** (native chrome, previews, interim device pass)
+and **ADR 0010** (Paparazzi and stored goldens retired; phone-only visual
+proof). The base/dependency decisions still apply.
 
 ## Context
 
@@ -36,8 +37,8 @@ The survey is in [`docs/repos.md`](../repos.md).
   the JSONL log needs.
 - **Test: JUnit 4.13.2 (AGP default) or JUnit 5.** `kotest-property` is optional
   and test-only. The test licences do not ship in the APK.
-- **Test: Paparazzi (Apache-2.0, test-only)** for visual snapshots of the real
-  Compose screens. It is not a runtime dependency and never ships.
+- **Paparazzi was the test-only visual tool; retired by ADR 0010.** It never
+  shipped, and its LayoutLib output did not match the phone closely enough.
 - No Room, Okio, `kotlinx-datetime`, Hilt, Ktor, Firebase, analytics or ads. Each
   was considered and is either unnecessary at minSdk 26 or contradicts the brief.
 
@@ -69,16 +70,14 @@ The survey is in [`docs/repos.md`](../repos.md).
 
 ### Visual verification
 
-- Compose `@Preview` for every screen state, at 320 and 360 dp, light and dark,
-  font scale 1.0 and 2.0.
-- Paparazzi goldens for **Home only in v1**: 360/light/font 1; 320/dark/font 2;
-  split one-empty; all-empty. Chronicle goldens are deferred.
-- One device screenshot pass before a release. Paparazzi is LayoutLib, not the
-  phone.
-- The vessel is the visual risk, so the Home screen is rendered before the rank
+- Retired by ADR 0010: Paparazzi and the stored goldens are no longer part of the
+  build.
+- Compose `@Preview` remains for every screen state, at 320 and 360 dp, light and
+  dark, font scale 1.0 and 2.0.
+- One device screenshot pass before a release is the visual proof. The five Home
+  states are the manual phone matrix.
+- The vessel is the visual risk, so Home is checked on the phone before the rank
   model grows beyond a fake `VesselView`.
-- Check Paparazzi's AGP/Compose compatibility at fork time. If it lags, use
-  Roborazzi or one device screenshot; do not downgrade the app.
 
 ## Alternatives rejected
 

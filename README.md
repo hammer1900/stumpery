@@ -72,15 +72,12 @@ JDK 17 (or a newer JDK targeting 17) and Android SDK platform 36.
 ```sh
 ./gradlew testDebugUnitTest     # the JVM tests
 ./gradlew assembleDebug         # APK, with the merged-manifest gate
-./gradlew recordPaparazziDebug  # rewrite the five Home goldens
-./gradlew verifyPaparazziDebug  # verify them
 ./gradlew check                 # tests, detekt, lint, the gate
 ```
 
-The five goldens are in `app/src/test/snapshots/images`. Paparazzi is test-only
-and never ships. The record, rank and storage decisions are in
-[`docs/adr/`](docs/adr/); the current model is in
-[`docs/brief-v2.md`](docs/brief-v2.md); the state is in
+There is no screenshot framework; the five Home states are checked on a phone.
+The record, rank and storage decisions are in [`docs/adr/`](docs/adr/); the
+current model is in [`docs/brief-v2.md`](docs/brief-v2.md); the state is in
 [`docs/state.md`](docs/state.md).
 There is no signing key yet: without `~/.android/stumpery-signing.properties`
 the release variant is unsigned, which is what F-Droid wants.

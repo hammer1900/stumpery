@@ -1,8 +1,9 @@
 # The Haiku shelf chosen
 
-Status: accepted 2026-12-06. Supersedes the Home layout, seal size, action and
-palette clauses of ADR 0008. The paper/glass material, the 60-day glass, the
-rank/fill formulas and every model, storage and privacy rule remain.
+Status: accepted 2026-12-06; **amended by ADR 0010** for phone-only visual
+proof. Supersedes the Home layout, seal size, action and palette clauses of
+ADR 0008. The paper/glass material, the 60-day glass, the rank/fill formulas and
+every model, storage and privacy rule remain.
 
 ## Context
 
@@ -53,9 +54,10 @@ the ink/lamplight palette were rejected.
 
 ### Verification
 
-- The five Home goldens are the Haiku set: 360×800 light knight, 320×640 dark
-  200% banneret, split one-empty squire, all-empty prisoner, champion. The names,
-  sizes and states do not change.
+- The five Home states are the phone-review matrix: 360×800 light knight,
+  320×640 dark 200% banneret, split one-empty squire, all-empty prisoner,
+  champion. The states do not change. There is no screenshot framework and no
+  stored screenshots (ADR 0010).
 - The 48dp touch targets, the merged-manifest gate and the buildSrc fix remain.
 
 ## Consequences

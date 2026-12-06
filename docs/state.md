@@ -14,13 +14,13 @@ No daily check-in, no network, no account.
 The plant model is historical (ADR 0001/0002). The one-vessel/three-tank model is
 ADR 0005; multiple vessels, 2–10 tanks and schema v2 are ADR 0006. The native
 chrome is ADR 0007; the paper page, the 60-day glass and the seal are ADR 0008;
-the chosen Haiku shelf is ADR 0009.
+the chosen Haiku shelf is ADR 0009; visual proof is the phone (ADR 0010).
 
 ## Status
 
 **v2 implemented.** The scaffold, event log, codec, replay, rank, vessel
 geometry, Home, Setup, the slip/fall flow and the Chronicle exist. The v1 log
-migrates. Five Home goldens and the previews are in place. On 2026-12-06 the
+migrates. The previews remain; visual proof is the phone. On 2026-12-06 the
 **Haiku shelf** was chosen after a phone comparison: the full-width dark shelf,
 day counts above the glass, names below, the 56dp seal, the filled on-shelf
 action and the green paper/glass palette. The paper-page refinement and the
@@ -36,16 +36,16 @@ habit rename and the release path are not built.
 | Version | `0.1.0`, versionCode 1, unreleased; first tag planned `v0.1.0` |
 | Schema | v2; v1 migrates on read; future v3 is read-only |
 | Base | `cortinico/kotlin-android-template` @ `8270dd1…` |
-| Tests | 96 app tests (91 JVM + 5 Home goldens); 7 buildSrc gate tests |
+| Tests | 91 JVM tests; 7 buildSrc gate tests |
 
 ## What exists
 
-- Gradle 8.14.7, AGP 8.13.2, Kotlin 2.5.0, Compose BOM 2025.12.01. Gradle runs
-  on JDK 21 because Paparazzi requires it; the Kotlin/JVM target is 17. One
-  `app` module; the template's catalog, detekt/ktlint, JVM tests and CI are kept. The MIT notice is in `THIRD_PARTY_NOTICES.md`. Lora and Raleway
-  are bundled (SIL OFL 1.1, `res/font` and `assets/licenses`).
-- One runtime third-party dependency: `kotlinx-serialization-json` 1.13.0.
-  Paparazzi 2.0.0-alpha05.1 is test-only.
+- Gradle 8.14.7, AGP 8.13.2, Kotlin 2.5.0, Compose BOM 2025.12.01. JDK 17;
+  Kotlin/JVM target 17. One `app` module; the template's catalog, detekt/ktlint,
+  JVM tests and CI are kept. The MIT notice is in `THIRD_PARTY_NOTICES.md`.
+  Lora and Raleway are bundled (SIL OFL 1.1, `res/font` and `assets/licenses`).
+- One runtime third-party dependency: `kotlinx-serialization-json` 1.13.0. The
+  test-only JUnit dependency remains.
 - `record/`: `Event`/`EventData` (v2 setup with a habit name), the `Rank` ladder,
   `EventCodec` (v1 migration, mixed versions, unknown kinds verbatim), the
   atomic `EventLogFile`, `Replay.deriveAll` (grouped by vessel), the
@@ -64,10 +64,11 @@ habit rename and the release path are not built.
 - Edge-to-edge: `enableEdgeToEdge`, paper/night status bar, the shelf below it,
   navigation-bar and IME padding. The merged-manifest gate still runs on
   `check` and `assemble`.
-- Five goldens at `app/src/test/snapshots/images`: 360×800 light knight,
-  320×640 dark 200% banneret, split one-empty squire, all-empty prisoner,
-  champion. They show the paper page, the full-width shelf, the day counts above
-  the 60-day glass, the names below, the 56dp seal and the filled action.
+- Five Home states are the manual phone matrix: 360×800 light knight, 320×640
+  dark 200% banneret, split one-empty squire, all-empty prisoner and champion.
+  They are checked on the phone; there is no screenshot framework and no stored
+  screenshots. The states show the paper page, the full-width shelf, the day counts
+  above the 60-day glass, the names below, the 56dp seal and the filled action.
 - Interim device check 2026-12-05 on the TECNO KJ6 (Android 13, 360×820, dark,
   gesture nav) covered the previous visual build: the v1 demo log migrated to
   the habit name `Vessel`; Home, Setup with the 4+ line, the Record dialog and
@@ -120,8 +121,8 @@ means.
 - **The merged manifest carries AndroidX's signature-level
   `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.** Not a runtime permission, not a
   network path. The gate forbids `INTERNET`.
-- **The public repository is generic.** Fixtures, goldens and device screenshots
-  use neutral names; the motivating case stays private.
+- **The public repository is generic.** Fixtures, screenshots and commits use
+  neutral names; the motivating case stays private.
 
 ## Not started
 

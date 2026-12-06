@@ -91,10 +91,11 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
   ellipsis; 7sp base at 200% to keep the name); the full names, days, rank and
   average are one accessible summary.
 - Bundled Lora/Raleway (SIL OFL 1.1); six type styles; no tracked capitals.
-- Five Home goldens at real phone heights: 360×800 light knight, 320×640 dark
+- Five Home states are checked on the phone: 360×800 light knight, 320×640 dark
   200% banneret, split one-empty squire, all-empty prisoner, champion. They show
   the paper page, the full-width shelf, the day counts above the 60-day glass,
-  the component names below and the 56dp seal.
+  the component names below and the 56dp seal. There is no screenshot framework
+  and no stored screenshots.
 - Previews cover Home light/dark and 2/3/10 tanks, Setup, Record, Fall,
   Chronicle, and the crest at prisoner/knight/champion.
 - One interim device pass on the TECNO at 360×820, dark, API 33, plus a 320dp /
@@ -119,10 +120,11 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
 - A v1 fixture migrates to v2, preserves an unknown line at v1, and re-derives
   its vessel.
 - A future v3 line is read-only, exportable and deletable.
-- The five goldens match; the device pass is interim; the release pass is owed.
+- The five Home states are checked on the phone; the device pass is interim; the
+  release pass is owed.
 - The Chronicle is per vessel, newest first, and recomputes after a late slip or
   undo.
-- No private-case wording in docs, fixtures, goldens, screenshots or commits.
+- No private-case wording in docs, fixtures, screenshots or commits.
 
 ## Open
 

@@ -21,10 +21,10 @@ in `../AGENTS.md`. They are not repeated here.
 v2 implemented 2026-12-05; Haiku shelf chosen 2026-12-06: multiple vessels,
 schema v2 with v1 migration, 2–10 tanks, the paper/glass Home with the full-width
 shelf, day counts above, a filled action, the 56dp seal crest, Setup, the
-slip/fall dialog, the Chronicle and five goldens. The paper-page refinement and
-the ink/lamplight palette were rejected. About/export/delete UI, per-vessel
-delete, habit rename, the release device pass and the release path are not built.
-Detail: [`docs/state.md`](docs/state.md); model:
+slip/fall dialog, the Chronicle and five Home states checked on the phone. The
+paper-page refinement and ink/lamplight palette were rejected. About/export/delete
+UI, per-vessel delete, habit rename, the release device pass and the release path
+are not built. Detail: [`docs/state.md`](docs/state.md); model:
 [`docs/brief-v2.md`](docs/brief-v2.md).
 
 ## Build and verify
@@ -33,15 +33,15 @@ Detail: [`docs/state.md`](docs/state.md); model:
   trimmed to one `app` module. Retain the MIT notice. Decision: ADR 0004.
 - One runtime dependency: `kotlinx-serialization-json`. Do not add another
   without asking.
-- Gradle runs on JDK 21 (Paparazzi requires it); Kotlin/JVM target 17.
-  Android SDK platform 36: `./gradlew testDebugUnitTest assembleDebug`.
-- Full local gate: `./gradlew check assembleDebug verifyPaparazziDebug`.
-- Visual checks: `./gradlew recordPaparazziDebug` to write goldens,
-  `verifyPaparazziDebug` in CI. Paparazzi covers **Home only**, five goldens. It
-  is test-only and never ships. `ui/Previews.kt` holds the IDE preview matrix.
-- Green means the JVM tests in [`docs/testing.md`](docs/testing.md) pass and the
-  Home goldens match. The rank model and vessel geometry are JVM-testable;
-  nothing needs a device for them.
+- JDK 17 (or a newer JDK targeting 17); Kotlin/JVM target 17. Android SDK
+  platform 36: `./gradlew testDebugUnitTest assembleDebug`.
+- Full local gate: `./gradlew check assembleDebug`.
+- Visual proof is the phone. There is no screenshot framework and no stored
+  screenshots; the five Home states are a manual phone matrix. `ui/Previews.kt`
+  holds the IDE preview matrix.
+- Green means the JVM tests in [`docs/testing.md`](docs/testing.md) and the
+  merged-manifest gate pass. The rank model and vessel geometry are
+  JVM-testable; nothing needs a device for them.
 - The merged-manifest gate runs on `check` and `assemble`.
 
 ## Signing
@@ -96,9 +96,9 @@ is immutable.
 - `ui/` — theme and bundled type, seal crest, 60-day glass, Home, Setup,
   Record/Fall, Chronicle, notices, previews, the app shell.
 - `buildSrc/` — the merged-manifest checker and gate task.
-- `docs/adr/0006-multiple-vessels-v2.md`, `0007-native-chrome-crest.md` and
-  `0009-haiku-shelf.md` — the current model and visual decisions.
-- `app/src/test/snapshots/images/` — the five Home goldens.
+- `docs/adr/0006-multiple-vessels-v2.md`, `0007-native-chrome-crest.md`,
+  `0009-haiku-shelf.md` and `0010-phone-visual-proof.md` — the current model,
+  visual and verification decisions.
 
 ## Known traps
 
@@ -165,13 +165,10 @@ is immutable.
 - Do not copy chatsweep's Gradle `9.0-milestone-1`. Pin stable Gradle/AGP/Kotlin.
 - Copy code only from MIT, Apache-2.0, BSD or GPL-3.0-or-later, and keep the
   notice. GPL-3.0-only code and NC assets are reading material.
-- Paparazzi renders through LayoutLib, not the device. Keep one device screenshot
-  pass; a green golden is not proof of what the phone shows. The interim TECNO
+- There is no screenshot framework. The phone is the visual proof; the five Home
+  states are a manual matrix. Keep one device screenshot pass. The interim TECNO
   API 33 pass does not cover Android 15/16 edge-to-edge enforcement or API 26–28
   system bars.
-- Paparazzi is test-only. If it lags the AGP/Compose versions, switch to
-  Roborazzi; do not downgrade the app to satisfy the test tool. It is pinned at
-  `2.0.0-alpha05.1` to match AGP 8.13.2; upgrade them together.
 - The merged manifest carries AndroidX's signature-level
   `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It is not a runtime permission and
   not a network path. The gate forbids `INTERNET`; it does not claim zero

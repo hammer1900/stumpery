@@ -1,9 +1,9 @@
 # Paper, glass and the seal
 
-Status: accepted 2026-12-05; refined 2026-12-06; **amended by ADR 0009**. The
-refinement below (day counts under the glass, wax medallion, outlined action)
-was rejected after the phone comparison; ADR 0009 selects the Haiku shelf
-instead. The paper/glass material, the 60-day glass and the rank/fill model
+Status: accepted 2026-12-05; refined 2026-12-06; **amended by ADR 0009** and
+**ADR 0010**. The refinement below (day counts under the glass, wax medallion,
+outlined action) was rejected after the phone comparison; ADR 0009 selects the
+Haiku shelf instead, and ADR 0010 retires Paparazzi and the stored goldens. The paper/glass material, the 60-day glass and the rank/fill model
 remain. This ADR supersedes the Home visual clauses of ADR 0007 (the gradient
 hero, the pip signet, the fill meter, the full-width mint action) and the
 fill/glow drawing in ADR 0005.

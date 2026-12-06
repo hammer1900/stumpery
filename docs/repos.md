@@ -45,7 +45,7 @@ tests).
 No asset or illustration repo. The vessel is Compose geometry: one tank in
 together mode or 2–10 in split, a 60-day glass, a seal crest, light and glow.
 It is deterministic and derived from the log, so there is nothing to commission,
-license or scale. Paparazzi snapshots it (see Visual tooling).
+license or scale. The phone is the visual proof.
 
 The old plant survey (`gart`, `SobrieTree`) is historical and no longer part of
 the plan.
@@ -83,7 +83,7 @@ and has no direct prior art.
 
 | Tool | Licence | ★ | Use |
 |---|---|---|---|
-| [cashapp/paparazzi](https://github.com/cashapp/paparazzi) | Apache-2.0 | 2,647 | JVM snapshots of real Compose screens; chosen for v1 |
+| [cashapp/paparazzi](https://github.com/cashapp/paparazzi) | Apache-2.0 | 2,647 | Retired 2026-12-06; LayoutLib did not match the phone (ADR 0010) |
 | [takahirom/roborazzi](https://github.com/takahirom/roborazzi) | Apache-2.0 | 1,097 | JVM snapshots through Robolectric, with interaction; fallback |
 | [excalidraw/excalidraw](https://github.com/excalidraw/excalidraw) | MIT | 136,923 | Flow sketches, only if needed |
 | [penpot/penpot](https://github.com/penpot/penpot) | MPL-2.0 | 63,167 | Open-source hi-fi design, SVG |
@@ -92,7 +92,7 @@ and has no direct prior art.
 
 No tool here fixes a weak asset. The vessel is Compose geometry, not an asset:
 tanks, the average line, fill and glow. A wireframe tells you where things sit;
-Paparazzi tells you what Compose actually renders.
+The phone tells you what Compose actually renders.
 
 ## Rejected as a base
 

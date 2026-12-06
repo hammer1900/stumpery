@@ -33,11 +33,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 Runtime dependency, Apache License 2.0.
 <https://github.com/Kotlin/kotlinx.serialization>
 
-## Paparazzi
-
-Test-only, Apache License 2.0.
-<https://github.com/cashapp/paparazzi>
-
 ## JUnit 4
 
 Test-only, Eclipse Public License 1.0.
