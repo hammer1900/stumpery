@@ -1,0 +1,9 @@
+A quiet record of the habits you are stepping away from.
+
+Each habit is one vessel. Split gives it 2–10 tanks, one for each part; Together gives it one tank for the whole habit. A slip empties one tank. In split the other tanks keep their days; in together the only tank empties and the rank is prisoner.
+
+The rank is the average of the tank days, read against the ladder: prisoner 0, peasant 3, freeman 7, soldier 12, squire 20, knight 30, banneret 45, champion 90. The glass fills to 90 days; the day count continues above 90. The seal's arms show the rank; its light shows where the average sits inside the rank.
+
+Start from the date you began; past slips can be recorded with their dates. The Chronicle keeps every slip, the days lost and the rank before and after. Delete a vessel from the switcher; deleting the last one needs the habit name typed.
+
+Everything stays on the device: no account, no network, no analytics. The app is a record; it does not treat, cure or prescribe.

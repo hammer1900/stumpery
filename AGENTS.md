@@ -13,8 +13,7 @@ in `../AGENTS.md`. They are not repeated here.
   `unhook`. All three are fixed for the release.
 - Repo: <https://github.com/hammer1900/unhook> · GPL-3.0-or-later ·
   minSdk 26, compile/target SDK 36.
-- Version `0.1.0` (versionCode 1) in the build, unreleased. First tag will be
-  `v0.1.0`.
+- Version `0.1.0` (versionCode 1), tagged `v0.1.0`; GitHub release live.
 
 ## Status
 
@@ -23,8 +22,9 @@ dark-only graphite/daylight record with the full-width shelf, day counts above,
 a filled action, the 56dp clock-arm seal and the drawn-down three-tank launcher.
 The Haiku shelf layout remains; the green palette, the paper-page refinement and
 the ink/lamplight palette were rejected. Per-vessel delete and the
-existing-progress start date are built. About/export UI, time-of-day, habit
-rename, the release device pass and the release path are not built. Detail: [`docs/state.md`](docs/state.md);
+existing-progress start date are built. About/export UI, time-of-day and habit
+rename are not built; the release path is built (`0.1.0`). The release device
+pass is owed. Detail: [`docs/state.md`](docs/state.md);
 model: [`docs/brief-v2.md`](docs/brief-v2.md).
 
 ## Local workspace
@@ -88,11 +88,13 @@ is immutable.
 
 ## Store channels
 
-- **GitHub releases:** planned.
-- **Orion:** planned; `releaseKeyword` is `"apk"`. Process and JSON template:
-  `../store-submission.md`.
-- **F-Droid:** metadata from day one, application after the repository has a
-  public history. Do not promise a date.
+- **GitHub releases:** live, 0.1.0.
+- **Orion:** the JSON and the 512 icon are prepared in
+  `docs/orion-submission.json` and `fastlane/`; the five screenshots are
+  pending. Do not submit until they exist. `releaseKeyword` is `"apk"`.
+- **F-Droid:** the fastlane title, descriptions, icon and changelog are prepared;
+  the phone screenshots are pending. Application after the repository has a
+  public history; do not promise a date.
 - **Google Play:** not planned.
 
 ## Code map

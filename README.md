@@ -2,7 +2,7 @@
 
 > Display name: **unhook**. Package id: `io.github.hammer1900.unhook`;
 > repository: `unhook`. v2 is implemented: several vessels, a habit name, 2–10 tanks, the slip/fall flow,
-> the migration and the Chronicle. There is no release yet.
+> the migration and the Chronicle. The first release is `0.1.0` on GitHub.
 
 A quiet Android record of the habits you are stepping away from, where each
 habit is a vessel of light and a title you can lose.

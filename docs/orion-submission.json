@@ -1,0 +1,29 @@
+[
+  {
+    "id": "unhook",
+    "name": "unhook",
+    "description": "A quiet record of the habits you are stepping away from. One vessel per habit, 2–10 tanks in split or one in together; a slip empties one tank and the rank is the average. The glass fills to 90 days. No account, no network, no analytics.",
+    "icon": "https://raw.githubusercontent.com/hammer1900/unhook/main/fastlane/metadata/android/en-US/images/icon.png",
+    "version": "Latest",
+    "latestVersion": "Latest",
+    "downloadUrl": "#",
+    "repoUrl": "https://github.com/hammer1900/unhook",
+    "githubRepo": "hammer1900/unhook",
+    "gitlabRepo": "",
+    "gitlabDomain": "",
+    "releaseKeyword": "apk",
+    "packageName": "io.github.hammer1900.unhook",
+    "category": "Utility",
+    "platform": "Android",
+    "size": "8.2 MB",
+    "author": "hammer1900",
+    "officialSite": "",
+    "screenshots": [
+      "https://raw.githubusercontent.com/hammer1900/unhook/main/docs/images/01-home-knight.png",
+      "https://raw.githubusercontent.com/hammer1900/unhook/main/docs/images/02-home-90-champion.png",
+      "https://raw.githubusercontent.com/hammer1900/unhook/main/docs/images/03-fall.png",
+      "https://raw.githubusercontent.com/hammer1900/unhook/main/docs/images/04-chronicle.png",
+      "https://raw.githubusercontent.com/hammer1900/unhook/main/docs/images/05-setup.png"
+    ]
+  }
+]

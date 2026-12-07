@@ -40,7 +40,7 @@ time-of-day and habit rename are not built.
 | Repository | `hammer1900/unhook` |
 | Licence | GPL-3.0-or-later |
 | minSdk / target / compile | 26 / 36 / 36 |
-| Version | `0.1.0`, versionCode 1, unreleased; first tag planned `v0.1.0` |
+| Version | `0.1.0`, versionCode 1, tagged `v0.1.0`; GitHub release live |
 | Schema | v2; v1 migrates on read; future v3 is read-only |
 | Base | `cortinico/kotlin-android-template` @ `8270dd1…` |
 | Tests | 111 JVM tests; 7 buildSrc gate tests |
@@ -173,16 +173,18 @@ means.
 - **Release signing.** `~/.android/unhook.jks` and
   `~/.android/unhook-signing.properties` exist (chmod 600). Back them up; never
   commit or export them. The release package id is `io.github.hammer1900.unhook`.
-- **GitHub source repo is public (the repo is renamed to `unhook`); Orion/F-Droid
-  metadata and store screenshots are not started.**
+- **GitHub source repo is public.** The Orion JSON (`docs/orion-submission.json`),
+  the 512 icon and the F-Droid metadata (title, descriptions, icon, changelog)
+  are prepared; the store screenshots are pending and the Orion issue is not
+  filed.**
 - **Import, encryption, app lock.**
 
 ## Next
 
 1. Plan the time-of-day schema v3 and the continuous tank fill/motion.
 2. Build About: export, delete-everything, crisis link, privacy, licence, version.
-3. Finish the phone pass when a phone is available; then release `0.1.0`,
-   Orion and F-Droid. The name, package id and signing key now exist.
+3. The `0.1.0` release is live. Finish the phone pass, capture the store
+   screenshots, file Orion and apply to F-Droid.
 
 ## Open decisions
 
