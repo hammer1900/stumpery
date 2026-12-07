@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="night">#131315</color>
+    <color name="steel">#9DB4CC</color>
 </resources>
