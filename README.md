@@ -33,7 +33,7 @@ Each vessel keeps its own chronicle, newest first: the date, the tank, the days 
 ## The start
 
 <p align="center">
-  <img src="docs/images/05-start.png" width="320" alt="Set up the vessel: split selected for 2 to 10 tanks, together available as one tank, the habit name field and the start date.">
+  <img src="docs/images/05-setup-begin.png" width="320" alt="Setup: the habit name, the start date, three tanks and their component names, with the Begin action.">
 </p>
 
 Setup runs once per vessel. Name the habit, name the parts, choose split or together, and set the date you began. A past date is allowed, so you can start from the day you actually stopped and record the slips that came before. How it works explains the model from the same screen.
