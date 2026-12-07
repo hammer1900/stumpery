@@ -6,7 +6,6 @@ One vessel for each thing you are stepping away from. Each tank is one app, drin
 
 <p align="center">
   <img src="docs/images/01-vessel.png" width="230" alt="A Social media detox vessel at knight, with four tanks: Instagram 32 days, TikTok 30, X 28 and YouTube 30.">
-  <img src="docs/images/02-slip.png" width="230" alt="The fall screen after a slip on Chocolate: knight to soldier, 40 days lost, 16.7 days average, undo open for 58 seconds.">
   <img src="docs/images/03-ninety-days.png" width="230" alt="A Sobriety vessel at champion: five tanks at 90 days, the crest ringed in gold.">
 </p>
 
@@ -17,6 +16,10 @@ One vessel holds one thing you are staying away from, and that thing has parts. 
 Each tank keeps its own count above the glass. The rank under the name is the average of those counts, not the best tank. Several vessels share one log; the switcher at the top moves between them, and a vessel can be deleted from it. Deleting the last vessel asks for its habit name.
 
 ## The slip
+
+<p align="center">
+  <img src="docs/images/02-slip.png" width="320" alt="The fall screen after a slip on Chocolate: knight to soldier, 40 days lost, 16.7 days average, undo open for 58 seconds.">
+</p>
 
 A slip empties one tank. The other tanks keep their days, so one bad evening does not erase the whole record. The rank falls to what the new average says.
 
