@@ -1,4 +1,4 @@
-# Stumpery — state
+# unhook — state
 
 Last verified 2026-12-06. This is the public resumption point; private details
 stay out of this repository.
@@ -29,8 +29,8 @@ habit rename and the release path are not built.
 
 | | |
 |---|---|
-| Working name | Stumpery (not final) |
-| Package id | `io.github.hammer1900.stumpery` (provisional) |
+| Display name | unhook |
+| Package id | `io.github.hammer1900.stumpery` (kept) |
 | Licence | GPL-3.0-or-later |
 | minSdk / target / compile | 26 / 36 / 36 |
 | Version | `0.1.0`, versionCode 1, unreleased; first tag planned `v0.1.0` |
@@ -75,7 +75,7 @@ habit rename and the release path are not built.
   the Chronicle were checked. The 2026-12-06 comparison installed the Senior,
   Haiku and Palette builds on the TECNO (360×820, dark, API 33) with the same
   generated eight-vessel record; the Haiku shelf was chosen and is now the main
-  `Stumpery` app. The fall and undo, 2/10 tanks, TalkBack and the 320dp/200%
+  `unhook` app. The fall and undo, 2/10 tanks, TalkBack and the 320dp/200%
   pass are still owed for the chosen build. A phone is available again.
 
 ## The rule
@@ -133,8 +133,9 @@ means.
   delete and rename come later.
 - **Setup/Chronicle device shots, the 320dp/200% pass, and the ADR 0004 release
   pass.** The TECNO is API 33; an API 35/36 edge-to-edge check is still owed.
-- **Release signing.** `~/.android/stumpery.jks` does not exist. Do not create
-  without asking.
+- **Release signing.** `~/.android/unhook.jks` and
+  `~/.android/unhook-signing.properties` exist (chmod 600). Back them up; never
+  commit or export them.
 - **GitHub source repo is public; Orion/F-Droid metadata and store screenshots
   are not started.**
 - **Import, encryption, app lock.**
@@ -146,8 +147,8 @@ means.
 2. Build About: export, delete-everything, per-vessel delete, crisis link,
    privacy, licence, version.
 3. Decide on habit rename; add it as a cosmetic event if wanted.
-4. Freeze the name and package id, create the signing key, release `0.1.0`,
-   Orion and F-Droid.
+4. Freeze the display name and package id, release `0.1.0`, Orion and F-Droid.
+   The signing key now exists.
 
 ## Open decisions
 

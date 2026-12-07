@@ -1,7 +1,7 @@
-# Stumpery
+# unhook
 
-> Working name. The release name and package id are not final. v2 is
-> implemented: several vessels, a habit name, 2–10 tanks, the slip/fall flow,
+> Display name: **unhook**. Package id: `io.github.hammer1900.stumpery`;
+> repository: `stumpery`. v2 is implemented: several vessels, a habit name, 2–10 tanks, the slip/fall flow,
 > the migration and the Chronicle. There is no release yet.
 
 A quiet Android record of the habits you are stepping away from, where each
@@ -58,12 +58,11 @@ the app sandbox are the boundary.
 
 ## Names
 
-- Working name: **Stumpery**.
-- Provisional package id: `io.github.hammer1900.stumpery`.
+- Display name: **unhook**.
+- Package id: `io.github.hammer1900.stumpery` (kept for the installed data).
+- Repository: `stumpery`.
 
-Both are decided before the first release and recorded in
-[`docs/state.md`](docs/state.md). The package id becomes permanent with the
-first install.
+The display name is fixed; the package id is permanent with the first install.
 
 ## Building
 
@@ -79,7 +78,7 @@ There is no screenshot framework; the five Home states are checked on a phone.
 The record, rank and storage decisions are in [`docs/adr/`](docs/adr/); the
 current model is in [`docs/brief-v2.md`](docs/brief-v2.md); the state is in
 [`docs/state.md`](docs/state.md).
-There is no signing key yet: without `~/.android/stumpery-signing.properties`
+The release key is at `~/.android/unhook.jks`; without `~/.android/unhook-signing.properties`
 the release variant is unsigned, which is what F-Droid wants.
 
 ## Licence

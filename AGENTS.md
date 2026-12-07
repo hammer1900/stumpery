@@ -1,4 +1,4 @@
-# Stumpery — agent instructions
+# unhook — agent instructions
 
 Cross-app rules (push consent, secrets, public-repo privacy, store process) are
 in `../AGENTS.md`. They are not repeated here.
@@ -9,8 +9,9 @@ in `../AGENTS.md`. They are not repeated here.
   one vessel with a required habit name, 2–10 tanks in split or one in together,
   a rank that is the average of the tanks, and a fall that empties one tank and
   takes the rank with it. Several vessels share one local log.
-- Package id: `io.github.hammer1900.stumpery`. **Provisional.** The display name
-  is also provisional; both are fixed before the first release.
+- Display name: `unhook` (fixed). Package id: `io.github.hammer1900.stumpery`,
+  kept for the installed data and permanent from the first release. The
+  repository name remains `stumpery`.
 - Repo: <https://github.com/hammer1900/stumpery> · GPL-3.0-or-later ·
   minSdk 26, compile/target SDK 36.
 - Version `0.1.0` (versionCode 1) in the build, unreleased. First tag will be
@@ -46,13 +47,12 @@ are not built. Detail: [`docs/state.md`](docs/state.md); model:
 
 ## Signing
 
-- Planned keystore: `~/.android/stumpery.jks`. Secrets:
-  `~/.android/stumpery-signing.properties` (chmod 600, keys `storeFile`,
-  `storePassword`, `keyAlias`, `keyPassword`).
+- Keystore: `~/.android/unhook.jks`; secrets:
+  `~/.android/unhook-signing.properties` (chmod 600, keys `storeFile`,
+  `storePassword`, `keyAlias`, `keyPassword`). Created 2026-12-07; back it up.
 - The build reads the properties file only if it exists; without it the release
   variant is unsigned. That is what F-Droid wants.
-- Not created yet. Never generate, replace or export a release key without
-  asking.
+- Never generate, replace or export a release key without asking.
 
 ## Release
 
@@ -60,7 +60,7 @@ are not built. Detail: [`docs/state.md`](docs/state.md); model:
 2. Tag one tag by name; never `git push --tags`:
 
    ```sh
-   git tag -a vX.Y.Z -m "Stumpery X.Y.Z"
+   git tag -a vX.Y.Z -m "unhook X.Y.Z"
    git push origin vX.Y.Z
    ```
 
@@ -71,9 +71,9 @@ are not built. Detail: [`docs/state.md`](docs/state.md); model:
    ./gradlew assembleRelease
    apksigner verify app/build/outputs/apk/release/app-release.apk
    cp app/build/outputs/apk/release/app-release.apk \
-     app/build/outputs/apk/release/stumpery-vX.Y.Z-release.apk
-   gh release create vX.Y.Z app/build/outputs/apk/release/stumpery-vX.Y.Z-release.apk \
-     --repo hammer1900/stumpery --title "Stumpery X.Y.Z" --notes-file <notes>
+     app/build/outputs/apk/release/unhook-vX.Y.Z-release.apk
+   gh release create vX.Y.Z app/build/outputs/apk/release/unhook-vX.Y.Z-release.apk \
+     --repo hammer1900/stumpery --title "unhook X.Y.Z" --notes-file <notes>
    ```
 
 This is a greenfield app, so tags carry no app prefix. A pushed tag or release
@@ -183,7 +183,8 @@ is immutable.
   lines stay v1 byte-for-byte; mixed files are accepted; a v3 line is read-only.
 - The public repository is generic. Do not put the private motivating case in
   docs, fixtures, tests or commit messages. Keep it out of the repository.
-- The name and package id are provisional until the first release.
+- The display name is `unhook`; the package id is fixed for release. The
+  repository name is still `stumpery`.
 
 ## Do not
 

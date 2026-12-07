@@ -17,7 +17,7 @@ apply<ManifestGatePlugin>()
  * The release key is read only if the properties file exists. Without it the release variant is
  * unsigned, which is what F-Droid wants. Never create the key from the build.
  */
-val signingPropertiesFile = File(System.getProperty("user.home"), ".android/stumpery-signing.properties")
+val signingPropertiesFile = File(System.getProperty("user.home"), ".android/unhook-signing.properties")
 val signingProperties = if (signingPropertiesFile.isFile) {
     Properties().apply { signingPropertiesFile.inputStream().use { load(it) } }
 } else {
