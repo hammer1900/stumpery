@@ -186,7 +186,8 @@ means.
 3. In-app user feedback channel (chatsweep has one; port the pattern).
 4. Record-a-slip dialog container polish; vessel emptiness with 3 or fewer tanks.
 5. Chronicle placement: out of the menu, onto the habit/Home screen with the tanks. The menu entry confuses.
-6. The `0.1.0` release is live. Finish the phone pass, file Orion and apply to
+6. Average relapse interval, derived from the chronicle per vessel. Needs a definition first: what counts, over what window, and where it shows.
+7. The `0.1.0` release is live. Finish the phone pass, file Orion and apply to
    F-Droid.
 
 ## Open decisions
