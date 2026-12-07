@@ -175,7 +175,7 @@ means.
   commit or export them. The release package id is `io.github.hammer1900.unhook`.
 - **GitHub source repo is public.** The Orion JSON (`docs/orion-submission.json`),
   the 512 icon and the F-Droid metadata (title, descriptions, icon, changelog)
-  are prepared; five store screenshots are captured with the status bar
+  are prepared; six store screenshots are captured with the status bar
   cropped, and the Orion issue is not filed.**
 - **Import, encryption, app lock.**
 

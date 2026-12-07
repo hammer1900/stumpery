@@ -89,7 +89,7 @@ is immutable.
 ## Store channels
 
 - **GitHub releases:** live, 0.1.0.
-- **Orion:** the JSON, the 512 icon and the five screenshots are prepared in
+- **Orion:** the JSON, the 512 icon and the six screenshots are prepared in
   `docs/orion-submission.json`, `docs/images/` and `fastlane/`. The status bar
   is cropped; the phone pass on Android 15/16 is still owed. Do not submit
   without asking. `releaseKeyword` is `"apk"`.

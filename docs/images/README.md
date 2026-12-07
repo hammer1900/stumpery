@@ -1,6 +1,6 @@
 # Store screenshots
 
-Five captures from the demo log on the phone, 2026-12-07, each 1080 wide.
+Six captures from the demo log on the phone, 2026-12-07, each 1080 wide.
 The status bar is cropped. The content is the neutral demo set: Social media
 detox, Sobriety and Sugar.
 
