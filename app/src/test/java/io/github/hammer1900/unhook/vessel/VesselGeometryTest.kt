@@ -52,6 +52,13 @@ class VesselGeometryTest {
     }
 
     @Test
+    fun `a 300 day tank is full above the 60 day scale`() {
+        val geometry = computeVesselGeometry(view(listOf(300, 300, 300), mean = 300.0, fill = 1.0))
+        assertEquals(listOf(1f, 1f, 1f), geometry.tanks.map { it.fill })
+        assertEquals(1f, geometry.average, 0.001f)
+    }
+
+    @Test
     fun `all empty produces no NaN and a dark vessel`() {
         val geometry = computeVesselGeometry(view(listOf(0, 0, 0), mean = 0.0, fill = 0.0))
         assertTrue(geometry.tanks.all { it.isEmpty })

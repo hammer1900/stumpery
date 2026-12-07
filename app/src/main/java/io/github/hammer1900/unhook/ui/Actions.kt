@@ -69,6 +69,7 @@ fun DialogAction(
     onClick: () -> Unit,
     enabled: Boolean = true,
     emphasised: Boolean = false,
+    destructive: Boolean = false,
 ) {
     val palette = LocalUnhookPalette.current
     TextButton(
@@ -81,7 +82,12 @@ fun DialogAction(
             style = MaterialTheme.typography.labelLarge.copy(
                 fontWeight = if (emphasised) FontWeight.SemiBold else FontWeight.Medium,
             ),
-            color = if (emphasised) palette.accent else palette.muted,
+            color = when {
+                !enabled -> palette.muted
+                destructive -> palette.rust
+                emphasised -> palette.accent
+                else -> palette.muted
+            },
         )
     }
 }

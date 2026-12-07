@@ -72,14 +72,14 @@ fun UnhookApp(repository: RecordRepository, refreshSignal: Int) {
         }
     }
 
-    fun begin(mode: Mode, name: String, tankNames: List<String?>) {
+    fun begin(mode: Mode, name: String, tankNames: List<String?>, startDate: LocalDate) {
         write {
             val event = withContext(Dispatchers.IO) {
                 repository.setup(
                     mode = mode,
                     habitName = name,
                     tankNames = tankNames,
-                    date = today,
+                    date = startDate,
                     today = today,
                     ts = System.currentTimeMillis(),
                 )
@@ -140,6 +140,16 @@ fun UnhookApp(repository: RecordRepository, refreshSignal: Int) {
         }
     }
 
+    fun deleteVessel(vesselId: String) {
+        overlay = Overlay.None
+        write {
+            withContext(Dispatchers.IO) { repository.deleteVessel(vesselId) }
+            selectedId = null
+            screen = SCREEN_HOME
+            reload()
+        }
+    }
+
     LaunchedEffect(refreshSignal) {
         error = null
         reload()
@@ -165,6 +175,9 @@ fun UnhookApp(repository: RecordRepository, refreshSignal: Int) {
         newVessel = { screen = SCREEN_SETUP },
         recordSlip = { overlay = Overlay.Choose },
         openChronicle = { screen = SCREEN_CHRONICLE },
+        confirmDelete = { vesselId, label ->
+            overlay = Overlay.ConfirmDelete(vesselId, label, vessels.size == 1)
+        },
     )
 
     BackHandler(
@@ -187,6 +200,7 @@ fun UnhookApp(repository: RecordRepository, refreshSignal: Int) {
                 RecordLoad.Empty -> SetupScreen(
                     hasVessels = false,
                     busy = busy,
+                    today = today,
                     onBegin = ::begin,
                     onCancel = {},
                     modifier = Modifier.fillMaxSize(),
@@ -195,6 +209,7 @@ fun UnhookApp(repository: RecordRepository, refreshSignal: Int) {
                     screen == SCREEN_SETUP -> SetupScreen(
                         hasVessels = current.vessels.isNotEmpty(),
                         busy = busy,
+                        today = today,
                         onBegin = ::begin,
                         onCancel = { screen = SCREEN_HOME },
                         modifier = Modifier.fillMaxSize(),
@@ -245,6 +260,12 @@ fun UnhookApp(repository: RecordRepository, refreshSignal: Int) {
                 state = current.state,
                 slip = current.slip,
                 onDismiss = { overlay = Overlay.None },
+            )
+            is Overlay.ConfirmDelete -> DeleteVesselDialog(
+                label = current.label,
+                isLast = current.isLast,
+                onDismiss = { overlay = Overlay.None },
+                onConfirm = { deleteVessel(current.vesselId) },
             )
         }
 
@@ -307,4 +328,10 @@ private sealed interface Overlay {
     data class Fall(val state: ReplayResult, val slip: SlipRecord) : Overlay
 
     data class AlreadyDark(val state: ReplayResult, val slip: SlipRecord) : Overlay
+
+    data class ConfirmDelete(
+        val vesselId: String,
+        val label: String,
+        val isLast: Boolean,
+    ) : Overlay
 }

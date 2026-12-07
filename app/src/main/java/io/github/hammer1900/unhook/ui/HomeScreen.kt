@@ -129,6 +129,7 @@ class HomeActions(
     val newVessel: () -> Unit,
     val recordSlip: () -> Unit,
     val openChronicle: () -> Unit,
+    val confirmDelete: (vesselId: String, label: String) -> Unit,
 )
 
 @Suppress("LongMethod")
@@ -220,6 +221,21 @@ private fun HabitNameSwitcher(
                 onClick = {
                     open = false
                     actions.newVessel()
+                },
+            )
+            HorizontalDivider(
+                color = palette.line,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            )
+            MenuRow(
+                label = "Delete “${displayHabitName(vessels, selected)}”",
+                selected = false,
+                onClick = {
+                    open = false
+                    actions.confirmDelete(
+                        selected.vesselId,
+                        displayHabitName(vessels, selected),
+                    )
                 },
             )
         }

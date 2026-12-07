@@ -15,6 +15,29 @@ import kotlin.random.Random
 
 class ReplayTest {
     @Test
+    fun `a backdated start carries 300 days and reaches champion`() {
+        val result = replay(listOf(setup(date = day(-300))), day(0))
+        assertEquals(day(-300), result.setupDate)
+        assertEquals(listOf(300, 300, 300), result.tanks.map { it.days })
+        assertEquals(300.0, result.mean, 0.0)
+        assertEquals(Rank.CHAMPION, result.rank)
+        assertTrue(result.slips.isEmpty())
+    }
+
+    @Test
+    fun `a slip after a backdated start takes days from that start and can hold the rank`() {
+        val result = replay(
+            listOf(setup(date = day(-300)), slip("s", day(-10), 0, 1)),
+            day(0),
+        )
+        assertEquals(listOf(10, 300, 300), result.tanks.map { it.days })
+        assertEquals(203.333, result.mean, 0.01)
+        assertEquals(Rank.CHAMPION, result.rank)
+        assertEquals(Rank.CHAMPION, result.slips.single().rankBefore)
+        assertEquals(Rank.CHAMPION, result.slips.single().rankAfter)
+    }
+
+    @Test
     fun `insertion order, reverse and shuffle produce the same vessel`() {
         val events = listOf(
             setup(),

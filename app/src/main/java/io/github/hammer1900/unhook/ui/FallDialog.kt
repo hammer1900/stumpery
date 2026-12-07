@@ -122,6 +122,13 @@ private fun FallContent(state: ReplayResult, slip: SlipRecord) {
             style = MaterialTheme.typography.bodyMedium,
             color = palette.muted,
         )
+        if (slip.rankBefore == slip.rankAfter) {
+            Text(
+                text = "The rank held.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.muted,
+            )
+        }
         if (state.tanks.size == 1) {
             Spacer(Modifier.height(8.dp))
             Text(

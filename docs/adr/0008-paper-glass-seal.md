@@ -57,8 +57,8 @@ a top shadow.
   a 7sp base and the count to a 9sp base; the full name stays in the accessible
   summary. The day counts are no longer a row floating above the glass.
 - The empty tank is the same glass with nothing in it. Rust is not used for
-  empty tanks or data; it is reserved for an irreversible action (the together
-  confirmation).
+  empty tanks or data; it is reserved for an irreversible destructive action
+  (the together confirmation and the delete confirmation).
 - No average line, no average tag. The mean appears once, in the rank line:
   `35 days · 3 tanks`.
 
@@ -93,7 +93,8 @@ a top shadow.
   vessels, History and New vessel.
 - **Setup:** line fields instead of boxes, a two-row mode group with a selected
   tint, a compact `− 3 +` stepper, inline component fields, and the 4+ line in
-  ink-2 (it is arithmetic, not an error). The together confirmation keeps rust.
+  ink-2 (it is arithmetic, not an error). The together and delete confirmations
+  keep rust.
   The Begin is the one filled pill.
 - **Chronicle:** a date rail with a hairline and dots; the date, the tank (20),
   the lost days with only the number struck, and a one-line rank pill. Back sits

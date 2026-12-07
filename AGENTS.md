@@ -22,9 +22,9 @@ v2 implemented 2026-12-05; identity fixed 2026-12-07: the app is **unhook**, a
 dark-only graphite/daylight record with the full-width shelf, day counts above,
 a filled action, the 56dp clock-arm seal and the drawn-down three-tank launcher.
 The Haiku shelf layout remains; the green palette, the paper-page refinement and
-the ink/lamplight palette were rejected. About/export/delete UI, per-vessel
-delete, existing-progress entry, time-of-day, habit rename, the release device
-pass and the release path are not built. Detail: [`docs/state.md`](docs/state.md);
+the ink/lamplight palette were rejected. Per-vessel delete and the
+existing-progress start date are built. About/export UI, time-of-day, habit
+rename, the release device pass and the release path are not built. Detail: [`docs/state.md`](docs/state.md);
 model: [`docs/brief-v2.md`](docs/brief-v2.md).
 
 ## Build and verify
@@ -138,11 +138,13 @@ is immutable.
   private case is never shipped in the public source. Fixtures and screenshots
   use neutral names.
 - Export is a file, not a backup: there is no import yet. The repository has
-  export/delete methods; the About/export/delete UI is not built yet. When built,
-  the copy must say an export is not a restore path.
+  export/delete methods; per-vessel delete is built in the switcher (ADR 0012);
+  the About/export UI is not built yet. When built, the copy must say an export is
+  not a restore path.
 - A future-schema log is read-only: recording disabled. The repository has
-  export/delete methods; the UI is not built yet. When built, export and delete
-  must work from a read-only file.
+  export/delete methods; the About UI is not built yet. When built, export and
+  delete-everything must work from a read-only file. A future file cannot lose
+  one vessel.
 - The vessel is Compose geometry, not an asset. The in-app crest is the seal
   with seven **radial clock arms**; keep the geometry, only recolour the plate,
   ring and arms. The launcher is the separate three-tank mark. No icon
@@ -151,7 +153,8 @@ is immutable.
 - The glass is measured against the 60-day top of the ladder, not the fullest
   tank. There is no average line or tag; the mean appears once in the rank line.
   The seal's interior is mean/60; its seven clock arms light to the current rank.
-  Gold only at banneret and above; rust only for an irreversible action.
+  Gold only at banneret and above; rust only for an irreversible destructive
+  action (the together and delete confirmations).
 - The app is **dark-only**. Use `DarkPalette`; never read the system light theme
   or add a light palette. The palette is graphite/daylight: neutral paper is
   gone, the fill is colourless daylight, and chroma appears only for rank/rust.
@@ -171,9 +174,10 @@ is immutable.
 - Copy code only from MIT, Apache-2.0, BSD or GPL-3.0-or-later, and keep the
   notice. GPL-3.0-only code and NC assets are reading material.
 - There is no screenshot framework. The phone is the visual proof; the five Home
-  states are a manual matrix. Keep one device screenshot pass. The interim TECNO
-  API 33 pass does not cover Android 15/16 edge-to-edge enforcement or API 26–28
-  system bars.
+  states plus the 300-day champion and both delete dialogs are a manual matrix.
+  Keep one device screenshot pass. The 320dp/10-tank six-digit day count and the
+  interim TECNO API 33 pass do not cover Android 15/16 edge-to-edge enforcement or
+  API 26–28 system bars.
 - The merged manifest carries AndroidX's signature-level
   `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It is not a runtime permission and
   not a network path. The gate forbids `INTERNET`; it does not claim zero
@@ -184,6 +188,17 @@ is immutable.
   fails the build rather than producing an unsigned release by accident.
 - The 4+ tank line is arithmetic (“each one is a smaller part of the rank”), not
   advice; 10 is the hard maximum. Setup appends vessels.
+- Per-vessel delete is a whole-file filter through `readForWrite` and the atomic
+  save: require the setup, drop the vessel's events, keep survivor unknown lines
+  byte-for-byte. A read-only or corrupt file refuses before bytes move. The last
+  vessel is delete-everything: empty the file after a typed habit-name
+  confirmation. Do not tombstone; do not leave orphan lines.
+- `seq` after a delete is `max(survivor seq)+1`; it is not globally monotonic and
+  replay does not need it to be.
+- Setup's `Started on` date defaults to today, allows any past date and rejects
+  the future. The start is immutable; the glass and seal still cap at 60 and the
+  rank line carries the real mean. A backdated start above 60 can lose a tank
+  without losing the rank, and the fall says so.
 - v1 migrates in memory: known v1 events become v2 on the next save; unknown v1
   lines stay v1 byte-for-byte; mixed files are accepted; a v3 line is read-only.
 - The public repository is generic. Do not put the private motivating case in

@@ -13,7 +13,10 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007/0008/0009).
   tank. It is permanent in v2; a new habit is a new vessel.
 - **Tank** — one column in the vessel. It holds the clean days since its anchor.
   A vessel has 2–10 tanks in split mode and one in together mode.
-- **Anchor** — the setup date for a fresh tank, or that tank's last slip. Days
+- **Start date** — the `setup` envelope date: the anchor for each fresh tank and
+  the head of the Chronicle. Any past date, never the future; immutable once
+  saved. Days held are counted from it, excluding that day.
+- **Anchor** — the start date for a fresh tank, or that tank's last slip. Days
   held are counted from the anchor, excluding the anchor day.
 - **Component** — the behaviour a tank stands for. In split the user names it if
   they want; the fallback is `Tank n`. In together the single tank uses the habit
@@ -52,7 +55,8 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007/0008/0009).
   crack. It
   is drawn in Compose, not an asset; a state indicator, not an achievement badge.
 - **Vessel switcher** — the names-only menu that moves between vessels and offers
-  “New vessel” and “History”. It is navigation, not a dashboard of ranks.
+  “New vessel”, “History” and “Delete this vessel”. It is navigation, not a
+  dashboard of ranks.
 - **Slip** — one recorded event that empties one tank. It never empties the
   others by itself.
 - **Fall** — the rank change after a slip. In split mode it is a slide; in
@@ -74,7 +78,8 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007/0008/0009).
   already-dark tank shows no fall screen.
 - **Derived** — computed from the event log on read. The rank, mean, fill and
   glow are derived and never stored as mutable fields.
-- **Event log** — the append-only JSONL file that is the source of truth. One
+- **Event log** — the JSONL file that is the source of truth. It is append-only
+  except for delete-everything and per-vessel delete, which rewrite it. One
   file holds every vessel; events carry `vesselId`. See ADR 0003/0006.
 - **Undo** — the sixty-second window after a slip. The undo appends a
   `slipUndone` event; the original line stays, but replay ignores the slip. The
@@ -84,4 +89,5 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007/0008/0009).
   is 1.
 - **Fresh start** — deleting everything and beginning again. It is explicit and
   destructive, never automatic, and it works even when the log is read-only.
-  Adding a vessel is not a fresh start.
+  Deleting the last vessel is this path and needs the habit name typed. Adding a
+  vessel and deleting one of several are not fresh starts.

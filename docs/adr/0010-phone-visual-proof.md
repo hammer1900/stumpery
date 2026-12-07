@@ -24,7 +24,7 @@ runtime while the app and CI target JDK 17. The user dropped it.
 
 ## Consequences
 
-- The suite is 91 JVM tests plus the 7 `buildSrc` gate tests.
+- The suite is 106 JVM tests plus the 7 `buildSrc` gate tests.
 - CI no longer needs JDK 21 or a Paparazzi task.
 - The phone pass must cover window insets, system bars, dialogs, 320dp/200%,
   TalkBack and the API 35/36 edge-to-edge check.

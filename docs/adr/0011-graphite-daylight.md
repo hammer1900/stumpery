@@ -38,7 +38,8 @@ as **unhook**. The light theme was rejected; the app stays dark.
 - Fill: `#FFFFFF` meniscus, `#D3DCE6` body, `#8695A8` base.
 - State colours on the dark material: steel `#9DB4CC` through the middle ranks,
   gold `#D9B45C` at banneret/champion, oxidised iron `#8F7673` at prisoner,
-  rust `#E58A70` only for the irreversible together confirmation.
+  rust `#E58A70` only for an irreversible destructive action (the together and
+  delete confirmations).
 - No brand green. Chroma is not decoration; it names rank or an irreversible
   act.
 
@@ -70,7 +71,7 @@ as **unhook**. The light theme was rejected; the app stays dark.
 - The three-tank mark is the launcher; the clock-arm seal is the in-app crest.
   The old glass/bird/jar concepts are retired.
 - The package id and repository are fixed; moving them later is a new install.
-- The suite remains 91 JVM tests plus the 7 buildSrc gate tests. There is no
+- The suite remains 106 JVM tests plus the 7 buildSrc gate tests. There is no
   screenshot framework; the phone is the visual proof.
-- Existing progress, per-vessel delete and time-of-day are not part of this
-  identity change; they are the next product work.
+- Existing progress and per-vessel delete are separate product work (ADR 0012);
+  time-of-day is still next.

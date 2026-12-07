@@ -15,7 +15,9 @@ The plant model is historical (ADR 0001/0002). The one-vessel/three-tank model i
 ADR 0005; multiple vessels, 2–10 tanks and schema v2 are ADR 0006. The native
 chrome is ADR 0007; the 60-day glass and the seal material are ADR 0008; the
 chosen shelf layout is ADR 0009; visual proof is the phone (ADR 0010); the
-graphite/daylight, dark-only identity and the drawn-down mark are ADR 0011.
+graphite/daylight, dark-only identity and the drawn-down mark are ADR 0011;
+per-vessel delete, the last-vessel delete-everything and the existing-progress
+start date are ADR 0012.
 
 ## Status
 
@@ -25,8 +27,9 @@ migrates. The previews remain; visual proof is the phone. The identity is fixed
 as **unhook**: dark-only, graphite/daylight, the full-width shelf layout, the
 56dp clock-arm seal and the drawn-down three-tank launcher. The green palette,
 the paper-page refinement and the ink/lamplight palette were rejected.
-About/export/delete, per-vessel delete, existing-progress entry, time-of-day and
-habit rename are not built.
+Per-vessel delete and the existing-progress start date are built: the
+last-vessel delete empties the record after a typed confirmation. About/export,
+time-of-day and habit rename are not built.
 
 | | |
 |---|---|
@@ -38,7 +41,7 @@ habit rename are not built.
 | Version | `0.1.0`, versionCode 1, unreleased; first tag planned `v0.1.0` |
 | Schema | v2; v1 migrates on read; future v3 is read-only |
 | Base | `cortinico/kotlin-android-template` @ `8270dd1…` |
-| Tests | 91 JVM tests; 7 buildSrc gate tests |
+| Tests | 106 JVM tests; 7 buildSrc gate tests |
 
 ## What exists
 
@@ -67,12 +70,15 @@ habit rename are not built.
 - Edge-to-edge: `enableEdgeToEdge`, dark status/navigation bars, the shelf below
   them, navigation-bar and IME padding. The merged-manifest gate still runs on
   `check` and `assemble`.
-- Five Home states are the manual phone matrix, all in the dark identity:
-  360×800 knight, 320×640 200% banneret, split one-empty squire, all-empty
-  prisoner and champion. They are checked on the phone; there is no screenshot
-  framework and no stored screenshots. The states show the near-black page, the
-  full-width graphite shelf, the day counts above the 60-day glass, the names
-  below, the 56dp clock-arm seal and the filled action.
+- Five Home states plus the backdated and delete surfaces are the manual phone
+  matrix, all in the dark identity: 360×800 knight, 320×640 200% banneret, split
+  one-empty squire, all-empty prisoner, champion, the 300-day champion, the
+  per-vessel delete dialog and the last-vessel typed confirmation. They are
+  checked on the phone; there is no screenshot framework and no stored
+  screenshots. The three-digit count and the 320dp/10-tank six-digit count are
+  unverified until that pass. The states show the near-black page, the full-width
+  graphite shelf, the day counts above the 60-day glass, the names below, the
+  56dp clock-arm seal and the filled action.
 - Interim device check 2026-12-05 on the TECNO KJ6 (Android 13, 360×820, dark,
   gesture nav) covered the previous visual build: the v1 demo log migrated to
   the habit name `Vessel`; Home, Setup with the 4+ line, the Record dialog and
@@ -133,13 +139,17 @@ means.
 - **The public repository is generic.** Fixtures, screenshots and commits use
   neutral names; the motivating case stays private.
 
-## Not started
+## Built
 
-- **Per-vessel delete.** The habit and all its tanks/rank/Chronicle must be
-  deletable as one object, not one tank. This is a fundamental next feature.
-- **Existing progress.** A user already holding the habit must be able to set a
-  past start date; the tanks and rank derive from it. A day count entered today
-  would be a lie.
+- **Per-vessel delete.** The habit and all its tanks/rank/Chronicle are deleted
+  as one object from the switcher, with a confirmation that names the habit. The
+  last vessel is delete-everything and needs the habit name typed. A read-only
+  file cannot lose one vessel (ADR 0012).
+- **Existing progress.** Setup takes a past `Started on` date through the native
+  date picker; the tanks and rank derive from it. The start is immutable; the
+  Chronicle shows it. Prior slips are recorded with their own dates.
+
+## Not started
 - **Time of day.** Slips and starts need an hour and a rough minute, not seconds.
   The rank stays daily; the future tank motion uses elapsed time. This needs a
   schema v3.
@@ -159,10 +169,9 @@ means.
 
 ## Next
 
-1. Implement per-vessel delete and the existing-progress start date.
-2. Plan the time-of-day schema v3 and the continuous tank fill/motion.
-3. Build About: export, delete-everything, crisis link, privacy, licence, version.
-4. Finish the phone pass when a phone is available; then release `0.1.0`,
+1. Plan the time-of-day schema v3 and the continuous tank fill/motion.
+2. Build About: export, delete-everything, crisis link, privacy, licence, version.
+3. Finish the phone pass when a phone is available; then release `0.1.0`,
    Orion and F-Droid. The name, package id and signing key now exist.
 
 ## Open decisions

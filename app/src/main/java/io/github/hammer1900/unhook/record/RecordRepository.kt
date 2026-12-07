@@ -170,6 +170,20 @@ class RecordRepository(
         }
     }
 
+    /**
+     * Removes one vessel and everything it recorded. The last vessel is the whole record: the
+     * file is emptied instead of leaving orphan lines. Refuses a read-only or corrupt file and an
+     * id with no setup before any bytes move.
+     */
+    fun deleteVessel(vesselId: String) {
+        val events = readForWrite()
+        if (events.none { it.vesselId == vesselId && it.kind == EventKinds.SETUP }) {
+            invalidRecord("There is no vessel $vesselId.")
+        }
+        val remaining = events.filterNot { it.vesselId == vesselId }
+        log.save(if (remaining.any { it.kind == EventKinds.SETUP }) remaining else emptyList())
+    }
+
     fun deleteAll() {
         log.deleteAll()
     }

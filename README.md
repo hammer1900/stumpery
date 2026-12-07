@@ -52,8 +52,9 @@ habit is a vessel of light and a title you can lose.
 
 The record is one local event log in the app's private storage. The app itself
 has no `INTERNET` permission and asks for no runtime permissions, so it cannot
-send anything anywhere. The repository has export and delete methods, but the
-About, export, delete and crisis UI is not built yet. There is no import, so an
+send anything anywhere. You can delete a vessel from its switcher, and Setup
+takes the date you started. The repository has export methods, but the About,
+export and crisis UI is not built yet. There is no import, so an
 export will not be a restore path. The log is not encrypted; the device lock and
 the app sandbox are the boundary.
 

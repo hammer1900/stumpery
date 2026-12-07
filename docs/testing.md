@@ -7,9 +7,9 @@ Every test below runs on the JVM; v2 has no device-only behaviour. Use JUnit
 
 Implemented: the record/rank/storage/vessel tests below, the v1→v2 migration,
 the five manifest fixtures and the preview set. Deferred: the Storage Access
-Framework export sheet, delete-everything and per-vessel delete UI, the
-320dp/200% device pass, the ADR 0004 release pass and an API 35/36 edge-to-edge
-check. Visual proof is the phone; there is no screenshot framework. The app is dark-only.
+Framework export sheet, the About delete-everything UI, the 320dp/200% device
+pass, the ADR 0004 release pass and an API 35/36 edge-to-edge check. Per-vessel
+delete and the backdated start are JVM-tested; their UI is in the phone matrix. Visual proof is the phone; there is no screenshot framework. The app is dark-only.
 
 ## Rank and record
 
@@ -57,8 +57,8 @@ check. Visual proof is the phone; there is no screenshot framework. The app is d
 20. Champion: 60 with one empty is 40 knight; 45 with one empty is 30 knight;
     champion fill is 1; promotion resets the new rung to 0.
 21. Read-only: a v3 line loads the whole file read-only; no vessel is shown in
-    part; recording fails; export and delete-everything work; the next launch is
-    Setup.
+    part; recording fails; export and delete-everything work; a per-vessel delete
+    is refused before bytes move; the next launch is Setup.
 22. Rename: tank ids immutable, names cosmetic and current-only, duplicates get
     an ordinal; a tank rename never changes the rank. The habit name is fixed at
     setup in v2.
@@ -122,11 +122,13 @@ also checks both backup rule files and the root/file domains. The wiring runs on
 
 ## Visual proof (phone only)
 
-- Five Home states are the manual phone matrix, all in the dark identity:
-  360×800 knight, 320×640 200% banneret, split one-empty squire, all-empty
-  prisoner, champion. They show the near-black page, the full-width graphite
-  shelf, the day counts above the 60-day glass, the component names below, the
-  56dp clock-arm seal and the filled action. There is no screenshot framework,
+- Five Home states plus the 300-day champion and both delete dialogs are the
+  manual phone matrix, all in the dark identity: 360×800 knight, 320×640 200%
+  banneret, split one-empty squire, all-empty prisoner, champion. They show the
+  near-black page, the full-width graphite shelf, the day counts above the 60-day
+  glass, the component names below, the 56dp clock-arm seal and the filled
+  action. A three-digit day count is new; the 320dp/10-tank six-digit count is
+  unverified. There is no screenshot framework,
   no stored screenshot and no light theme.
 - Previews: Home 360/320, 2/3/10 tanks, Setup, Record, Fall, Chronicle, the
   seal at prisoner/knight/champion. All previews use the dark palette.

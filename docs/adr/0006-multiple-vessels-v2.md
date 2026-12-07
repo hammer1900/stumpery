@@ -73,8 +73,10 @@ identity, not a dashboard of one habit.
   with the highest `lastEventSeq`. The selection is `rememberSaveable`; it
   survives recreation and resets only to the most recent when the selected id
   has disappeared.
-- Delete-everything is global and still works on a read-only future file.
-  Per-vessel delete is deferred to About.
+- Delete-everything is global and still works on a read-only future file. A
+  future file cannot lose one vessel.
+- Per-vessel delete is built in the switcher, below New vessel; deleting the last
+  vessel is delete-everything with a typed confirmation (ADR 0012).
 
 ### Chronicle
 
@@ -108,7 +110,7 @@ identity, not a dashboard of one habit.
 
 ## Open
 
-- Per-vessel delete and habit rename (later).
+- Habit rename (later).
 - The export screen and its copy for multiple vessels.
 - The exact 4+ warning copy.
 - The 10-tank vessel layout is in ADR 0008.

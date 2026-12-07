@@ -52,7 +52,8 @@ the ink/lamplight palette were rejected.
   moss `#4F6F52` / `#6F8F6A`; gold `#9C7A22` / `#D6B76A`; rot `#4A514B` /
   `#596159`.
 - The light in the glass is the only saturated thing on the page. Rust remains
-  reserved for the together confirmation, not for data or empty tanks.
+  reserved for irreversible destructive actions (the together and delete
+  confirmations), not for data or empty tanks.
 
 ### Verification
 

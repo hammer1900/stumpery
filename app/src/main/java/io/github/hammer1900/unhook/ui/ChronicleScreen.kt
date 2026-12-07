@@ -53,6 +53,7 @@ fun ChronicleScreen(
 ) {
     val palette = LocalUnhookPalette.current
     val slips = state.slips.asReversed()
+    val start = state.setupDate.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
 
     Scaffold(
         modifier = modifier
@@ -90,6 +91,11 @@ fun ChronicleScreen(
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.muted,
                 )
+                Text(
+                    text = "Started $start",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.muted,
+                )
             }
             HorizontalDivider(color = palette.line)
         },
@@ -103,7 +109,7 @@ fun ChronicleScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "The record starts with the first slip.",
+                    text = "Started $start.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.muted,
                 )
@@ -189,7 +195,11 @@ private fun ChronicleEntry(slip: SlipRecord, isLast: Boolean) {
                 )
                 Spacer(Modifier.height(4.dp))
                 RankPill(
-                    text = "${slip.rankBefore.title} → ${slip.rankAfter.title}",
+                    text = if (slip.rankBefore == slip.rankAfter) {
+                        "Rank held at ${slip.rankAfter.title}"
+                    } else {
+                        "${slip.rankBefore.title} → ${slip.rankAfter.title}"
+                    },
                     color = accent,
                 )
             }

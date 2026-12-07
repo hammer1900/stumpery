@@ -68,6 +68,7 @@ private fun previewActions() = HomeActions(
     newVessel = {},
     recordSlip = {},
     openChronicle = {},
+    confirmDelete = { _, _ -> },
 )
 
 @Preview(name = "Home 360", widthDp = 360, heightDp = 800, showBackground = true)
@@ -119,11 +120,42 @@ internal fun HomeTenTanksPreview() {
     }
 }
 
+@Preview(name = "Home 300 days", widthDp = 360, heightDp = 800, showBackground = true)
+@Composable
+internal fun HomeBackdatedPreview() {
+    val state = previewState(listOf(300, 300, 300))
+    UnhookTheme {
+        HomeScreen(state, listOf(state), previewActions())
+    }
+}
+
+@Preview(name = "Delete vessel", widthDp = 360, heightDp = 800, showBackground = true)
+@Composable
+internal fun DeleteVesselPreview() {
+    UnhookTheme {
+        DeleteVesselDialog(label = "Mornings", isLast = false, onDismiss = {}, onConfirm = {})
+    }
+}
+
+@Preview(name = "Delete everything", widthDp = 360, heightDp = 800, showBackground = true)
+@Composable
+internal fun DeleteEverythingPreview() {
+    UnhookTheme {
+        DeleteVesselDialog(label = "Mornings", isLast = true, onDismiss = {}, onConfirm = {})
+    }
+}
+
 @Preview(name = "Setup split", widthDp = 360, heightDp = 800, showBackground = true)
 @Composable
 internal fun SetupSplitPreview() {
     UnhookTheme {
-        SetupScreen(hasVessels = true, busy = false, onBegin = { _, _, _ -> }, onCancel = {})
+        SetupScreen(
+            hasVessels = true,
+            busy = false,
+            today = previewToday,
+            onBegin = { _, _, _, _ -> },
+            onCancel = {},
+        )
     }
 }
 
@@ -137,7 +169,13 @@ internal fun SetupSplitPreview() {
 @Composable
 internal fun Setup320Preview() {
     UnhookTheme {
-        SetupScreen(hasVessels = false, busy = false, onBegin = { _, _, _ -> }, onCancel = {})
+        SetupScreen(
+            hasVessels = false,
+            busy = false,
+            today = previewToday,
+            onBegin = { _, _, _, _ -> },
+            onCancel = {},
+        )
     }
 }
 

@@ -112,9 +112,11 @@ The envelope is ADR 0003's: `{v, id, kind, vesselId, localDate, seq, ts, data}`.
 - No rank, title, streak, fill or glow field is ever encoded.
 - A second `setup`, a mode change, an unknown tank, zero/two/four tanks,
   duplicate tank ids or a slip before setup fail closed.
-- `delete everything` rewrites the file empty. It is not an event. It must work
-  even when the log is read-only from a future `v`; the next launch is Setup with
-  a new `vesselId`.
+- `delete everything` rewrites the file empty. Per-vessel delete removes one
+  vessel's events, and the last vessel delete is delete-everything with a typed
+  confirmation (ADR 0012). Neither is an event. Delete-everything must work even
+  when the log is read-only from a future `v`; the next launch is Setup with a
+  new `vesselId`.
 
 ## Fill and glow
 

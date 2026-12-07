@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -82,6 +83,17 @@ class RecordRepositoryTest {
         assertThrows(InvalidRecordException::class.java) {
             repo.setup(Mode.TOGETHER, "Habit", listOf("A", "B", "C"), day(0), day(0), 0)
         }
+    }
+
+    @Test
+    fun `setup accepts a past start date and anchors the days there`() {
+        val repo = repository()
+        repo.setup(Mode.SPLIT, "Habit", listOf("A", "B", "C"), day(-30), day(0), 0)
+
+        val vessel = repo.one(day(0))
+
+        assertEquals(day(-30), vessel.setupDate)
+        assertEquals(listOf(30, 30, 30), vessel.tanks.map { it.days })
     }
 
     @Test
@@ -237,4 +249,163 @@ class RecordRepositoryTest {
         assertTrue(load is RecordLoad.Corrupt)
         assertEquals(2, (load as RecordLoad.Corrupt).lineNumber)
     }
+
+    @Test
+    fun `deleteVessel removes one vessel and leaves the other untouched`() {
+        val repo = repository()
+        val first = repo.setup(Mode.SPLIT, "Mornings", listOf("A", "B", "C"), day(0), day(0), 0)
+        val second = repo.setup(Mode.SPLIT, "Evenings", listOf("A", "B", "C"), day(0), day(0), 0)
+        repo.slip(first.vesselId, 0, day(1), day(1), 0)
+
+        repo.deleteVessel(first.vesselId)
+
+        val vessels = repo.ready(day(2))
+        assertEquals(listOf(second.vesselId), vessels.map { it.vesselId })
+        assertEquals(1, file.readLines().size)
+        assertFalse(file.readText().contains("Mornings"))
+        assertTrue(file.readText().contains("Evenings"))
+    }
+
+    @Test
+    fun `deleting the last vessel empties the file and returns to setup`() {
+        val repo = repository()
+        val vessel = repo.setup(Mode.SPLIT, "Only", listOf("A", "B", "C"), day(0), day(0), 0)
+        repo.slip(vessel.vesselId, 0, day(1), day(1), 1234)
+
+        repo.deleteVessel(vessel.vesselId)
+
+        assertEquals(0L, file.length())
+        assertEquals(RecordLoad.Empty, repo.load(day(2)))
+        assertFalse(file.readText().contains("slipUndone"))
+    }
+
+    @Test
+    fun `deleteVessel refuses a read-only future log without moving bytes`() {
+        val repo = repository()
+        val future = "{\"v\":3,\"id\":\"x\",\"kind\":\"slip\",\"vesselId\":\"v\"," +
+            "\"localDate\":\"2026-01-01\",\"seq\":0,\"ts\":0,\"data\":{\"tankId\":0}}\n"
+        file.writeText(future)
+        val before = file.readBytes()
+
+        assertThrows(ReadOnlyLogException::class.java) { repo.deleteVessel("v") }
+        assertArrayEquals(before, file.readBytes())
+    }
+
+    @Test
+    fun `deleteVessel refuses a corrupt log without moving bytes`() {
+        val repo = repository()
+        val vessel = repo.setup(Mode.SPLIT, "Habit", listOf("A", "B", "C"), day(0), day(0), 0)
+        repo.slip(vessel.vesselId, 0, day(1), day(1), 0)
+        val lines = file.readLines()
+        file.writeText(lines.first() + "\n{not json}\n" + lines.drop(1).joinToString("\n") + "\n")
+        val before = file.readBytes()
+
+        assertThrows(CorruptLogException::class.java) { repo.deleteVessel(vessel.vesselId) }
+        assertArrayEquals(before, file.readBytes())
+    }
+
+    @Test
+    fun `deleteVessel refuses an id with no setup without moving bytes`() {
+        val repo = repository()
+        repo.setup(Mode.SPLIT, "Habit", listOf("A", "B", "C"), day(0), day(0), 0)
+        val before = file.readBytes()
+
+        assertThrows(InvalidRecordException::class.java) { repo.deleteVessel("does-not-exist") }
+        assertArrayEquals(before, file.readBytes())
+    }
+
+    @Test
+    fun `deleteVessel keeps unknown survivor lines byte for byte`() {
+        val repo = repository()
+        val first = repo.setup(Mode.SPLIT, "Mornings", listOf("A", "B", "C"), day(0), day(0), 0)
+        val second = repo.setup(Mode.SPLIT, "Evenings", listOf("A", "B", "C"), day(0), day(0), 0)
+        val raw = "{\"v\":2,\"id\":\"keep\",\"kind\":\"note\",\"vesselId\":\"${second.vesselId}\"," +
+            "\"localDate\":\"2026-01-01\",\"seq\":99,\"ts\":0,\"data\":{\"text\":\"kept\"}}"
+        file.appendText(raw + "\n")
+
+        repo.deleteVessel(first.vesselId)
+
+        assertTrue(file.readText().contains(raw))
+        assertTrue(repo.load(day(1)) is RecordLoad.Ready)
+    }
+
+    @Test
+    fun `deleteVessel drops a truncated tail while keeping the complete prefix`() {
+        val repo = repository()
+        val first = repo.setup(Mode.SPLIT, "Mornings", listOf("A", "B", "C"), day(0), day(0), 0)
+        val second = repo.setup(Mode.SPLIT, "Evenings", listOf("A", "B", "C"), day(0), day(0), 0)
+        file.appendText("{\"v\":2,\"id\":\"partial\"")
+
+        repo.deleteVessel(first.vesselId)
+
+        assertFalse(file.readText().contains("{\"v\":2,\"id\":\"partial\""))
+        assertEquals(listOf(second.vesselId), repo.ready(day(1)).map { it.vesselId })
+    }
+
+    @Test
+    fun `a new setup after deleting the newest vessel gets a unique seq`() {
+        val repo = repository()
+        val first = repo.setup(Mode.SPLIT, "Mornings", listOf("A", "B", "C"), day(0), day(0), 0)
+        val second = repo.setup(Mode.SPLIT, "Evenings", listOf("A", "B", "C"), day(0), day(0), 0)
+        repo.deleteVessel(second.vesselId)
+
+        val third = repo.setup(Mode.SPLIT, "Nights", listOf("A", "B", "C"), day(0), day(0), 0)
+
+        assertEquals(1L, third.seq)
+        assertEquals(listOf(first.vesselId, third.vesselId), repo.ready(day(1)).map { it.vesselId })
+    }
+
+    @Test
+    fun `deleting one vessel keeps a backdated survivor's days`() {
+        val repo = repository()
+        val old = repo.setup(Mode.SPLIT, "Old", listOf("A", "B", "C"), day(-100), day(0), 0)
+        val recent = repo.setup(Mode.SPLIT, "Recent", listOf("A", "B", "C"), day(0), day(0), 0)
+
+        repo.deleteVessel(recent.vesselId)
+
+        val survivor = repo.ready(day(0)).single()
+        assertEquals(old.vesselId, survivor.vesselId)
+        assertEquals(listOf(100, 100, 100), survivor.tanks.map { it.days })
+        assertEquals(Rank.CHAMPION, survivor.rank)
+    }
+
+    @Test
+    fun `deleting a vessel upgrades known v1 survivor lines and keeps an unknown one`() {
+        val repo = repository()
+        val modern = repo.setup(Mode.SPLIT, "Modern", listOf("A", "B", "C"), day(0), day(0), 0)
+        val v1Setup = "{\"v\":1,\"id\":\"old-setup\",\"kind\":\"setup\"," +
+            "\"vesselId\":\"legacy\",\"localDate\":\"2026-01-01\",\"seq\":1,\"ts\":0," +
+            "\"data\":{\"mode\":\"SPLIT\",\"tanks\":[{\"id\":0,\"name\":\"A\"}," +
+            "{\"id\":1},{\"id\":2}]}}"
+        val v1Slip = "{\"v\":1,\"id\":\"old-slip\",\"kind\":\"slip\"," +
+            "\"vesselId\":\"legacy\",\"localDate\":\"2026-01-11\",\"seq\":2,\"ts\":0," +
+            "\"data\":{\"tankId\":0}}"
+        val v1Note = "{\"v\":1,\"id\":\"old-note\",\"kind\":\"note\"," +
+            "\"vesselId\":\"legacy\",\"localDate\":\"2026-01-12\",\"seq\":3,\"ts\":0," +
+            "\"data\":{\"text\":\"kept\"}}"
+        file.appendText(v1Setup + "\n" + v1Slip + "\n" + v1Note + "\n")
+
+        repo.deleteVessel(modern.vesselId)
+
+        val text = file.readText()
+        assertTrue(text.contains("\"id\":\"old-setup\",\"kind\":\"setup\",\"vesselId\":\"legacy\","))
+        assertTrue(text.contains("\"v\":2"))
+        assertTrue(text.contains(v1Note))
+        assertEquals(listOf("legacy"), repo.ready(day(20)).map { it.vesselId })
+    }
+
+    @Test
+    fun `deleting the last vessel with an orphan unknown line empties the file`() {
+        val repo = repository()
+        val only = repo.setup(Mode.SPLIT, "Only", listOf("A", "B", "C"), day(0), day(0), 0)
+        val raw = "{\"v\":2,\"id\":\"orphan\",\"kind\":\"note\",\"vesselId\":\"other\"," +
+            "\"localDate\":\"2026-01-01\",\"seq\":99,\"ts\":0,\"data\":{\"text\":\"kept\"}}"
+        file.appendText(raw + "\n")
+
+        repo.deleteVessel(only.vesselId)
+
+        assertEquals(0L, file.length())
+        assertEquals(RecordLoad.Empty, repo.load(day(1)))
+    }
+
 }

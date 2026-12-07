@@ -59,7 +59,8 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
   `vesselId`. Event ids are global.
 - A line with `v > 2` makes the whole file read-only: no vessel is shown in
   part; every append is refused; export and delete-everything still work.
-- Delete-everything is global. Per-vessel delete is deferred to About.
+- Delete-everything is global. Per-vessel delete is built in the switcher; the
+  last-vessel delete is delete-everything with a typed confirmation (ADR 0012).
 
 ## Screens
 
@@ -78,7 +79,8 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
    rank before and after; an already-dark entry says the rank held. Derived;
    a late slip recomputes it; an undone slip disappears.
 5. **About / settings** — deferred: export (a file, not a restore path; no
-   import in v2), delete everything, per-vessel delete, crisis resources.
+   import in v2), delete everything, crisis resources. Per-vessel delete is in
+   the switcher, below New vessel.
 
 ## Visual and platform
 
@@ -92,20 +94,22 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
   ellipsis; 7sp base at 200% to keep the name); the full names, days, rank and
   average are one accessible summary.
 - Bundled Lora/Raleway (SIL OFL 1.1); six type styles; no tracked capitals.
-- Five Home states are checked on the phone, all in the dark identity: 360×800
-  knight, 320×640 200% banneret, split one-empty squire, all-empty prisoner,
-  champion. They show the near-black page, the full-width graphite shelf, the day
-  counts above the 60-day glass, the component names below and the 56dp
+- Five Home states plus the 300-day champion and both delete dialogs are checked
+  on the phone, all in the dark identity: 360×800 knight, 320×640 200% banneret,
+  split one-empty squire, all-empty prisoner, champion. They show the near-black
+  page, the full-width graphite shelf, the day counts above the 60-day glass, the
+  component names below and the 56dp
   clock-arm seal. There is no screenshot framework and no stored screenshots.
-- Previews cover Home 360/320 and 2/3/10 tanks, Setup, Record, Fall,
-  Chronicle, and the crest at prisoner/knight/champion. The app is dark-only.
+- Previews cover Home 360/320 and 2/3/10 tanks, the 300-day champion, Setup,
+  Record, Fall, both delete dialogs, Chronicle, and the crest at
+  prisoner/knight/champion. The app is dark-only.
 - One interim device pass on the TECNO at 360×820, dark, API 33, plus a 320dp /
   200% pass. The ADR 0004 release pass and an Android 15 edge-to-edge check are
   still owed.
 
 ## Non-goals for v2
 
-- No habit rename, per-vessel delete or import yet.
+- No habit rename or import yet. Per-vessel delete and a past start date exist.
 - No achievement badges, streak heroes, advice, daily check-ins or notifications.
 - No accounts, sync, analytics, ads, network or cloud backup.
 - No built-in habit preset; the public repo stays generic.
@@ -131,5 +135,5 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
 
 - Final rank names, the top rungs, the tone review.
 - The exact fall/floor and 4+ copy.
-- Habit rename, per-vessel delete, export, import.
+- Habit rename, export, import.
 - Whether the top rungs are retuned.

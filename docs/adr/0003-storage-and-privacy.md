@@ -97,9 +97,12 @@ no sync. The storage choice decides how much of that is enforceable.
 ### Deletion
 
 - "Delete everything" rewrites the file empty after a deliberate confirmation.
-  It is the single operation that does not append an event. It must work even
-  when the file is read-only from a future `v`, or the app is bricked. Per-vessel
-  deletion is deferred.
+- Per-vessel delete rewrites the file without that vessel. Deleting the last
+  vessel is delete-everything with a typed confirmation. ADR 0012 covers both.
+- These two are the only operations that do not append an event; the log is
+  otherwise append-only.
+- Delete-everything must work even when the file is read-only from a future `v`,
+  or the app is bricked. A future file cannot lose one vessel.
 
 ## Alternatives rejected
 
