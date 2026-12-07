@@ -1,14 +1,17 @@
 # Store screenshots
 
-The Orion JSON points at these files on `main`:
+Five captures from the demo log on the phone, 2026-12-07, each 1080 wide.
+The status bar is cropped. The content is the neutral demo set: Social media
+detox, Sobriety and Sugar.
 
-- `01-home-knight.png`
-- `02-home-90-champion.png`
-- `03-fall.png`
-- `04-chronicle.png`
-- `05-setup.png`
+- `01-vessel.png` — a split vessel at knight
+- `02-slip.png` — the fall after a slip
+- `03-ninety-days.png` — a vessel at champion
+- `04-chronicle.png` — the chronicle
+- `05-start.png` — setup
 
-Capture them from the demo log on a real phone, dark, 1080×2340 or the same
-aspect, with no personal data. The phone pass is owed; the Orion issue is not
-filed until they exist. The same images go to
-`fastlane/metadata/android/en-US/images/phoneScreenshots/` for F-Droid.
+These are the files `docs/orion-submission.json` and
+`fastlane/metadata/android/en-US/images/phoneScreenshots/` point at.
+
+The Android 15/16 phone pass is still owed; recapture then and replace these
+in place.

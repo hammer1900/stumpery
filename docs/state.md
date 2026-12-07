@@ -175,16 +175,16 @@ means.
   commit or export them. The release package id is `io.github.hammer1900.unhook`.
 - **GitHub source repo is public.** The Orion JSON (`docs/orion-submission.json`),
   the 512 icon and the F-Droid metadata (title, descriptions, icon, changelog)
-  are prepared; the store screenshots are pending and the Orion issue is not
-  filed.**
+  are prepared; five store screenshots are captured with the status bar
+  cropped, and the Orion issue is not filed.**
 - **Import, encryption, app lock.**
 
 ## Next
 
 1. Plan the time-of-day schema v3 and the continuous tank fill/motion.
 2. Build About: export, delete-everything, crisis link, privacy, licence, version.
-3. The `0.1.0` release is live. Finish the phone pass, capture the store
-   screenshots, file Orion and apply to F-Droid.
+3. The `0.1.0` release is live. Finish the phone pass, file Orion and apply to
+   F-Droid.
 
 ## Open decisions
 

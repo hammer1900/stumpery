@@ -43,17 +43,18 @@ fun HowItWorksDialog(onDismiss: () -> Unit) {
                     .verticalScroll(rememberScrollState()),
             ) {
                 Question(
-                    "One habit, one vessel.",
-                    "A vessel is one habit. Split gives it 2–10 tanks, one for each part of the " +
-                        "habit. Together gives it one tank for the whole habit.",
+                    "One thing you stay away from, one vessel.",
+                    "A vessel is one thing you stay away from. Split gives it 2–10 tanks, one " +
+                        "for each app, drink or source. Together gives it one tank for the whole " +
+                        "thing.",
                 )
                 Question(
                     "Why several tanks?",
-                    "Some habits have parts that can slip separately. Say the habit is Mornings, " +
-                        "with three tanks: wake-up, breakfast, walk. If breakfast slips, wake-up " +
-                        "and walk keep their days; the rank is the average of the three, so the " +
-                        "slip still pulls the average down. Together would empty the whole habit " +
-                        "on one slip.",
+                    "Some abstentions have parts that slip separately. Say the vessel is Social " +
+                        "media detox, with three tanks: Instagram, TikTok, X. If TikTok slips, " +
+                        "Instagram and X keep their days; the rank is the average of the three, " +
+                        "so the slip still pulls the average down. Together would empty the whole " +
+                        "thing on one slip.",
                 )
                 Question(
                     "What is a tank?",

@@ -29,8 +29,8 @@ model: [`docs/brief-v2.md`](docs/brief-v2.md).
 
 ## Local workspace
 
-- The checkout is `/home/bilal/apps/stumpery`. Run sessions and builds here;
-  do not bury the project in a nested folder or a `/tmp` path.
+- The checkout is this repository (`unhook`). Run sessions and builds here; do
+  not bury the project in a nested folder or a `/tmp` path.
 - Working artifacts stay at the repo root: design mocks in `design/mocks/`;
   device tooling, log backups and phone screenshots in `design/local/`. Both
   folders are gitignored; a `/tmp/...` path is not the project.
@@ -89,12 +89,13 @@ is immutable.
 ## Store channels
 
 - **GitHub releases:** live, 0.1.0.
-- **Orion:** the JSON and the 512 icon are prepared in
-  `docs/orion-submission.json` and `fastlane/`; the five screenshots are
-  pending. Do not submit until they exist. `releaseKeyword` is `"apk"`.
-- **F-Droid:** the fastlane title, descriptions, icon and changelog are prepared;
-  the phone screenshots are pending. Application after the repository has a
-  public history; do not promise a date.
+- **Orion:** the JSON, the 512 icon and the five screenshots are prepared in
+  `docs/orion-submission.json`, `docs/images/` and `fastlane/`. The status bar
+  is cropped; the phone pass on Android 15/16 is still owed. Do not submit
+  without asking. `releaseKeyword` is `"apk"`.
+- **F-Droid:** the fastlane title, descriptions, icon, changelog and phone
+  screenshots are prepared. Application after the repository has a public
+  history; do not promise a date.
 - **Google Play:** not planned.
 
 ## Code map
