@@ -28,7 +28,8 @@ I would like to submit the following apps to Orion Store.
       "https://raw.githubusercontent.com/hammer1900/unhook/main/docs/images/02-slip.png",
       "https://raw.githubusercontent.com/hammer1900/unhook/main/docs/images/03-ninety-days.png",
       "https://raw.githubusercontent.com/hammer1900/unhook/main/docs/images/04-chronicle.png",
-      "https://raw.githubusercontent.com/hammer1900/unhook/main/docs/images/05-setup-begin.png"
+      "https://raw.githubusercontent.com/hammer1900/unhook/main/docs/images/05-setup-top.png",
+      "https://raw.githubusercontent.com/hammer1900/unhook/main/docs/images/06-setup-bottom.png"
     ]
   }
 ]

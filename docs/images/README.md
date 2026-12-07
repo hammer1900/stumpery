@@ -8,7 +8,8 @@ detox, Sobriety and Sugar.
 - `02-slip.png` — the fall after a slip
 - `03-ninety-days.png` — a vessel at champion
 - `04-chronicle.png` — the chronicle
-- `05-setup-begin.png` — setup: habit, start date, tanks, components
+- `05-setup-top.png` — setup: mode, habit, start date
+- `06-setup-bottom.png` — setup: tanks, components, Begin
 
 These are the files `docs/orion-submission.json` and
 `fastlane/metadata/android/en-US/images/phoneScreenshots/` point at.
