@@ -1,6 +1,6 @@
 # unhook — state
 
-Last verified 2026-12-06. This is the public resumption point; private details
+Last verified 2026-12-07. This is the public resumption point; private details
 stay out of this repository.
 
 ## What it is
@@ -13,24 +13,26 @@ No daily check-in, no network, no account.
 
 The plant model is historical (ADR 0001/0002). The one-vessel/three-tank model is
 ADR 0005; multiple vessels, 2–10 tanks and schema v2 are ADR 0006. The native
-chrome is ADR 0007; the paper page, the 60-day glass and the seal are ADR 0008;
-the chosen Haiku shelf is ADR 0009; visual proof is the phone (ADR 0010).
+chrome is ADR 0007; the 60-day glass and the seal material are ADR 0008; the
+chosen shelf layout is ADR 0009; visual proof is the phone (ADR 0010); the
+graphite/daylight, dark-only identity and the drawn-down mark are ADR 0011.
 
 ## Status
 
 **v2 implemented.** The scaffold, event log, codec, replay, rank, vessel
 geometry, Home, Setup, the slip/fall flow and the Chronicle exist. The v1 log
-migrates. The previews remain; visual proof is the phone. On 2026-12-06 the
-**Haiku shelf** was chosen after a phone comparison: the full-width dark shelf,
-day counts above the glass, names below, the 56dp seal, the filled on-shelf
-action and the green paper/glass palette. The paper-page refinement and the
-ink/lamplight palette were rejected. About/export/delete, per-vessel delete,
-habit rename and the release path are not built.
+migrates. The previews remain; visual proof is the phone. The identity is fixed
+as **unhook**: dark-only, graphite/daylight, the full-width shelf layout, the
+56dp clock-arm seal and the drawn-down three-tank launcher. The green palette,
+the paper-page refinement and the ink/lamplight palette were rejected.
+About/export/delete, per-vessel delete, existing-progress entry, time-of-day and
+habit rename are not built.
 
 | | |
 |---|---|
 | Display name | unhook |
-| Package id | `io.github.hammer1900.stumpery` (kept) |
+| Package id | `io.github.hammer1900.unhook` |
+| Repository | `hammer1900/unhook` |
 | Licence | GPL-3.0-or-later |
 | minSdk / target / compile | 26 / 36 / 36 |
 | Version | `0.1.0`, versionCode 1, unreleased; first tag planned `v0.1.0` |
@@ -53,30 +55,33 @@ habit rename and the release path are not built.
   `UndoWindow`.
 - `vessel/`: pure `VesselGeometry`, display names with duplicate ordinals and the
   accessible summary.
-- `ui/`: paper page, bundled Lora/Raleway, 60-day glass vessel with day counts
-  above and component names below, the seal crest, Home (name/rank on paper, one
-  full-width dark shelf, filled action), names-only switcher, Setup (line fields,
-  mode group, 2–10, neutral 4+ line, together confirmation),
+- `ui/`: near-black page, bundled Lora/Raleway, 60-day glass vessel with day
+  counts above and component names below, the clock-arm seal, Home (name/rank on
+  the page, one full-width graphite shelf, filled action), names-only switcher,
+  Setup (line fields, mode group, 2–10, neutral 4+ line, together confirmation),
   Record/Fall/AlreadyDark dialogs, the Chronicle date rail, notices, previews.
-  The seal is a dark plate with a plain rank-coloured ring, seven rungs and an
-  interior light at the mean against 60 days. The rank fill remains derived;
-  there is no separate fill meter.
-- Edge-to-edge: `enableEdgeToEdge`, paper/night status bar, the shelf below it,
-  navigation-bar and IME padding. The merged-manifest gate still runs on
+  The seal is a graphite plate with a plain ring, seven radial clock arms and an
+  interior light at the mean against 60 days. The launcher is the separate
+  drawn-down three-tank mark. The rank fill remains derived; there is no separate
+  fill meter. The app is dark-only and does not read the system light theme.
+- Edge-to-edge: `enableEdgeToEdge`, dark status/navigation bars, the shelf below
+  them, navigation-bar and IME padding. The merged-manifest gate still runs on
   `check` and `assemble`.
-- Five Home states are the manual phone matrix: 360×800 light knight, 320×640
-  dark 200% banneret, split one-empty squire, all-empty prisoner and champion.
-  They are checked on the phone; there is no screenshot framework and no stored
-  screenshots. The states show the paper page, the full-width shelf, the day counts
-  above the 60-day glass, the names below, the 56dp seal and the filled action.
+- Five Home states are the manual phone matrix, all in the dark identity:
+  360×800 knight, 320×640 200% banneret, split one-empty squire, all-empty
+  prisoner and champion. They are checked on the phone; there is no screenshot
+  framework and no stored screenshots. The states show the near-black page, the
+  full-width graphite shelf, the day counts above the 60-day glass, the names
+  below, the 56dp clock-arm seal and the filled action.
 - Interim device check 2026-12-05 on the TECNO KJ6 (Android 13, 360×820, dark,
   gesture nav) covered the previous visual build: the v1 demo log migrated to
   the habit name `Vessel`; Home, Setup with the 4+ line, the Record dialog and
   the Chronicle were checked. The 2026-12-06 comparison installed the Senior,
   Haiku and Palette builds on the TECNO (360×820, dark, API 33) with the same
-  generated eight-vessel record; the Haiku shelf was chosen and is now the main
-  `unhook` app. The fall and undo, 2/10 tanks, TalkBack and the 320dp/200%
-  pass are still owed for the chosen build. A phone is available again.
+  generated eight-vessel record. The layout was chosen then; the identity moved
+  to graphite/daylight on 2026-12-07. The fall and undo, 2/10 tanks, TalkBack and
+  the 320dp/200% pass are still owed for the chosen build. The phone is not live
+  at the moment.
 
 ## The rule
 
@@ -114,10 +119,14 @@ means.
 - **The glass is measured against 60 days**, not the fullest tank. A 30-day tank
   is half a glass; the old max-normalised chart is gone. There is no average
   line or tag; the mean appears once in the rank line.
-- **The crest is the seal seen from above.** A dark plate with a plain
-  rank-coloured ring; the interior light is mean / 60; seven rungs light to the
-  current rank; gold at banneret and above; the rank word stays for
-  accessibility. No assets, no icon dependency.
+- **The crest is the seal seen from above.** A graphite plate with a plain
+  rank-coloured ring; the interior light is mean / 60; seven **radial clock
+  arms** light to the current rank; gold at banneret and above; the rank word
+  stays for accessibility. The arms are the user's favourite detail; keep their
+  geometry. No assets, no icon dependency.
+- **The app is dark-only.** The graphite/daylight palette is the only theme; it
+  ignores the system light theme. The launcher is the drawn-down three-tank mark,
+  not the in-app seal.
 - **The merged manifest carries AndroidX's signature-level
   `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.** Not a runtime permission, not a
   network path. The gate forbids `INTERNET`.
@@ -126,37 +135,45 @@ means.
 
 ## Not started
 
+- **Per-vessel delete.** The habit and all its tanks/rank/Chronicle must be
+  deletable as one object, not one tank. This is a fundamental next feature.
+- **Existing progress.** A user already holding the habit must be able to set a
+  past start date; the tanks and rank derive from it. A day count entered today
+  would be a lie.
+- **Time of day.** Slips and starts need an hour and a rough minute, not seconds.
+  The rank stays daily; the future tank motion uses elapsed time. This needs a
+  schema v3.
 - **About / settings:** export (a file, not a backup; no import), delete
-  everything with a typed confirmation and a read-only path, per-vessel delete,
-  crisis resources, privacy, licence, version.
-- **Habit rename.** The v2 habit name is permanent; Setup says so. Per-vessel
-  delete and rename come later.
+  everything with a typed confirmation and a read-only path, crisis resources,
+  privacy, licence, version.
+- **Habit rename.** The v2 habit name is permanent; Setup says so. Rename comes
+  later.
 - **Setup/Chronicle device shots, the 320dp/200% pass, and the ADR 0004 release
   pass.** The TECNO is API 33; an API 35/36 edge-to-edge check is still owed.
 - **Release signing.** `~/.android/unhook.jks` and
   `~/.android/unhook-signing.properties` exist (chmod 600). Back them up; never
-  commit or export them.
-- **GitHub source repo is public; Orion/F-Droid metadata and store screenshots
-  are not started.**
+  commit or export them. The release package id is `io.github.hammer1900.unhook`.
+- **GitHub source repo is public (the repo is renamed to `unhook`); Orion/F-Droid
+  metadata and store screenshots are not started.**
 - **Import, encryption, app lock.**
 
 ## Next
 
-1. Finish the device pass: Setup at 360/320, the 4+ line, the Chronicle, the
-   fall/undo, the switcher, 2 and 10 tanks; then one full-size screenshot set.
-2. Build About: export, delete-everything, per-vessel delete, crisis link,
-   privacy, licence, version.
-3. Decide on habit rename; add it as a cosmetic event if wanted.
-4. Freeze the display name and package id, release `0.1.0`, Orion and F-Droid.
-   The signing key now exists.
+1. Implement per-vessel delete and the existing-progress start date.
+2. Plan the time-of-day schema v3 and the continuous tank fill/motion.
+3. Build About: export, delete-everything, crisis link, privacy, licence, version.
+4. Finish the phone pass when a phone is available; then release `0.1.0`,
+   Orion and F-Droid. The name, package id and signing key now exist.
 
 ## Open decisions
 
 - Final rank names, the tone review and the top of the ladder.
 - The exact fall/floor and 4+ copy.
-- Habit rename and per-vessel delete.
+- Habit rename; the exact carry-over/import copy.
 - Whether the top rungs are retuned.
 - The crisis link and locale.
+- Whether the existing-progress entry should accept a date only or a date and
+  rough time (the time schema is planned).
 
 ## Not planned
 

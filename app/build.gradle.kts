@@ -25,11 +25,11 @@ val signingProperties = if (signingPropertiesFile.isFile) {
 }
 
 android {
-    namespace = "io.github.hammer1900.stumpery"
+    namespace = "io.github.hammer1900.unhook"
     compileSdk = libs.versions.compile.sdk.get().toInt()
 
     defaultConfig {
-        applicationId = "io.github.hammer1900.stumpery"
+        applicationId = "io.github.hammer1900.unhook"
         minSdk = libs.versions.min.sdk.get().toInt()
         targetSdk = libs.versions.target.sdk.get().toInt()
         versionCode = 1

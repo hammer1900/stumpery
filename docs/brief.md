@@ -1,4 +1,4 @@
-# Stumpery — v1 brief
+# unhook — v1 brief
 
 > **Historical.** This is the v1 brief (one vessel, three tanks). The current
 > model is in [`brief-v2.md`](brief-v2.md); ADR 0006 supersedes the one-vessel,
@@ -111,7 +111,7 @@ a vessel of light and a title you can lose.
 ## Tech
 
 Kotlin, Jetpack Compose, JDK 17, compile/target SDK 36, minSdk 26. Package
-`io.github.hammer1900.stumpery` (provisional). GPL-3.0-or-later.
+`io.github.hammer1900.unhook` (provisional). GPL-3.0-or-later.
 
 - Base: `cortinico/kotlin-android-template` (MIT), trimmed to one module; retain
   the notice (ADR 0004).

@@ -1,6 +1,6 @@
 # Third-party notices
 
-Stumpery is licensed under GPL-3.0-or-later. The following third-party code and
+unhook is licensed under GPL-3.0-or-later. The following third-party code and
 libraries keep their own terms.
 
 ## kotlin-android-template

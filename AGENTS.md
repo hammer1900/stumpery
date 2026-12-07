@@ -9,24 +9,23 @@ in `../AGENTS.md`. They are not repeated here.
   one vessel with a required habit name, 2–10 tanks in split or one in together,
   a rank that is the average of the tanks, and a fall that empties one tank and
   takes the rank with it. Several vessels share one local log.
-- Display name: `unhook` (fixed). Package id: `io.github.hammer1900.stumpery`,
-  kept for the installed data and permanent from the first release. The
-  repository name remains `stumpery`.
-- Repo: <https://github.com/hammer1900/stumpery> · GPL-3.0-or-later ·
+- Display name: `unhook`; package id: `io.github.hammer1900.unhook`; repository:
+  `unhook`. All three are fixed for the release.
+- Repo: <https://github.com/hammer1900/unhook> · GPL-3.0-or-later ·
   minSdk 26, compile/target SDK 36.
 - Version `0.1.0` (versionCode 1) in the build, unreleased. First tag will be
   `v0.1.0`.
 
 ## Status
 
-v2 implemented 2026-12-05; Haiku shelf chosen 2026-12-06: multiple vessels,
-schema v2 with v1 migration, 2–10 tanks, the paper/glass Home with the full-width
-shelf, day counts above, a filled action, the 56dp seal crest, Setup, the
-slip/fall dialog, the Chronicle and five Home states checked on the phone. The
-paper-page refinement and ink/lamplight palette were rejected. About/export/delete
-UI, per-vessel delete, habit rename, the release device pass and the release path
-are not built. Detail: [`docs/state.md`](docs/state.md); model:
-[`docs/brief-v2.md`](docs/brief-v2.md).
+v2 implemented 2026-12-05; identity fixed 2026-12-07: the app is **unhook**, a
+dark-only graphite/daylight record with the full-width shelf, day counts above,
+a filled action, the 56dp clock-arm seal and the drawn-down three-tank launcher.
+The Haiku shelf layout remains; the green palette, the paper-page refinement and
+the ink/lamplight palette were rejected. About/export/delete UI, per-vessel
+delete, existing-progress entry, time-of-day, habit rename, the release device
+pass and the release path are not built. Detail: [`docs/state.md`](docs/state.md);
+model: [`docs/brief-v2.md`](docs/brief-v2.md).
 
 ## Build and verify
 
@@ -73,7 +72,7 @@ are not built. Detail: [`docs/state.md`](docs/state.md); model:
    cp app/build/outputs/apk/release/app-release.apk \
      app/build/outputs/apk/release/unhook-vX.Y.Z-release.apk
    gh release create vX.Y.Z app/build/outputs/apk/release/unhook-vX.Y.Z-release.apk \
-     --repo hammer1900/stumpery --title "unhook X.Y.Z" --notes-file <notes>
+     --repo hammer1900/unhook --title "unhook X.Y.Z" --notes-file <notes>
    ```
 
 This is a greenfield app, so tags carry no app prefix. A pushed tag or release
@@ -97,8 +96,9 @@ is immutable.
   Record/Fall, Chronicle, notices, previews, the app shell.
 - `buildSrc/` — the merged-manifest checker and gate task.
 - `docs/adr/0006-multiple-vessels-v2.md`, `0007-native-chrome-crest.md`,
-  `0009-haiku-shelf.md` and `0010-phone-visual-proof.md` — the current model,
-  visual and verification decisions.
+  `0009-haiku-shelf.md`, `0010-phone-visual-proof.md` and
+  `0011-graphite-daylight.md` — the current model, visual and verification
+  decisions.
 
 ## Known traps
 
@@ -143,20 +143,25 @@ is immutable.
 - A future-schema log is read-only: recording disabled. The repository has
   export/delete methods; the UI is not built yet. When built, export and delete
   must work from a read-only file.
-- The vessel is Compose geometry, not an asset. The crest is the seal drawn in
-  Compose (dark plate, plain rank-coloured ring, seven rungs, interior light),
-  with no icon dependency (`material-icons-core` is not on the classpath). No
-  plant, branch rig, Rive or Lottie.
+- The vessel is Compose geometry, not an asset. The in-app crest is the seal
+  with seven **radial clock arms**; keep the geometry, only recolour the plate,
+  ring and arms. The launcher is the separate three-tank mark. No icon
+  dependency (`material-icons-core` is not on the classpath), no plant, branch
+  rig, Rive or Lottie.
 - The glass is measured against the 60-day top of the ladder, not the fullest
   tank. There is no average line or tag; the mean appears once in the rank line.
-  The seal's interior is mean/60; its seven rungs light to the current rank.
+  The seal's interior is mean/60; its seven clock arms light to the current rank.
   Gold only at banneret and above; rust only for an irreversible action.
+- The app is **dark-only**. Use `DarkPalette`; never read the system light theme
+  or add a light palette. The palette is graphite/daylight: neutral paper is
+  gone, the fill is colourless daylight, and chroma appears only for rank/rust.
+  The three-tank launcher is `ic_launcher_foreground`; the crest is not the icon.
 - Lora/Raleway are bundled (res/font + assets/licenses, SIL OFL 1.1). Do not add
   a runtime font download or a Google Fonts request. No tracked-capital labels
   below 12sp except the 320dp/200% component caption (7sp base = 14sp physical).
-- Home is a paper page with one full-width dark shelf, day counts above the
-  glass and a filled 48dp action on the shelf; no gradient masthead, wordmark,
-  average line, fill meter or full-width mint CTA.
+- Home is a near-black page with one full-width graphite shelf, day counts above
+  the glass and a filled 48dp action on the shelf; no gradient masthead,
+  wordmark, average line, fill meter or full-width mint CTA.
 - `allowBackup` defaults to true. Set it false and ship both
   `backup_rules.xml` and `data_extraction_rules.xml`; one flag is not enough on
   Android 12+.
@@ -183,13 +188,12 @@ is immutable.
   lines stay v1 byte-for-byte; mixed files are accepted; a v3 line is read-only.
 - The public repository is generic. Do not put the private motivating case in
   docs, fixtures, tests or commit messages. Keep it out of the repository.
-- The display name is `unhook`; the package id is fixed for release. The
-  repository name is still `stumpery`.
+- The display name, package id and repository are `unhook`.
 
 ## Do not
 
 - No network permission, analytics, ads, notifications, accounts, or new
-  permissions without asking.
+  permissions without asking. No light theme: the app is dark-only by decision.
 - No runtime dependency beyond `kotlinx-serialization-json` without asking.
 - No plant, illustration pack, branch rig, Rive, Lottie or 3D pipeline.
 - No debt, scar, cooldown or hidden rank penalty at the floor.

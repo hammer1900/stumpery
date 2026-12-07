@@ -9,7 +9,7 @@ Implemented: the record/rank/storage/vessel tests below, the v1→v2 migration,
 the five manifest fixtures and the preview set. Deferred: the Storage Access
 Framework export sheet, delete-everything and per-vessel delete UI, the
 320dp/200% device pass, the ADR 0004 release pass and an API 35/36 edge-to-edge
-check. Visual proof is the phone; there is no screenshot framework.
+check. Visual proof is the phone; there is no screenshot framework. The app is dark-only.
 
 ## Rank and record
 
@@ -122,17 +122,19 @@ also checks both backup rule files and the root/file domains. The wiring runs on
 
 ## Visual proof (phone only)
 
-- Five Home states are the manual phone matrix: 360×800 light knight, 320×640
-  dark 200% banneret, split one-empty squire, all-empty prisoner, champion. They
-  show the paper page, the full-width shelf, the day counts above the 60-day
-  glass, the component names below, the 56dp seal and the filled action. There
-  is no screenshot framework and no stored golden.
-- Previews: Home light/dark, 2/3/10 tanks, Setup, Record, Fall, Chronicle, the
-  seal at prisoner/knight/champion. Lora/Raleway are bundled; the previews use
-  the same fonts as the phone. Previews are IDE-only; they are not a gate.
+- Five Home states are the manual phone matrix, all in the dark identity:
+  360×800 knight, 320×640 200% banneret, split one-empty squire, all-empty
+  prisoner, champion. They show the near-black page, the full-width graphite
+  shelf, the day counts above the 60-day glass, the component names below, the
+  56dp clock-arm seal and the filled action. There is no screenshot framework,
+  no stored screenshot and no light theme.
+- Previews: Home 360/320, 2/3/10 tanks, Setup, Record, Fall, Chronicle, the
+  seal at prisoner/knight/champion. All previews use the dark palette.
+  Lora/Raleway are bundled; the previews use the same fonts as the phone.
+  Previews are IDE-only; they are not a gate.
 - 2026-12-06 comparison pass: Senior, Haiku and Palette builds on the TECNO
   360×820 dark, API 33, with the same generated eight-vessel record. The Haiku
-  shelf was chosen and is now the main `Stumpery` build. The 320dp/200% pass, the
+  shelf was chosen and is now the main `unhook` build. The 320dp/200% pass, the
   fall and undo, 2 and 10 tanks, TalkBack, the ADR 0004 release pass and an API
   35/36 edge-to-edge check are still owed.
 - The live phone is the only visual proof; check window insets, system bars and

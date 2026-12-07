@@ -13,6 +13,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "stumpery"
+rootProject.name = "unhook"
 
 include("app")

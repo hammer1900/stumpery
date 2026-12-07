@@ -1,9 +1,11 @@
 # The Haiku shelf chosen
 
 Status: accepted 2026-12-06; **amended by ADR 0010** for phone-only visual
-proof. Supersedes the Home layout, seal size, action and palette clauses of
-ADR 0008. The paper/glass material, the 60-day glass, the rank/fill formulas and
-every model, storage and privacy rule remain.
+proof and **ADR 0011** for the graphite/daylight palette, the drawn-down
+launcher, dark-only and the name. The **layout** remains: full-width shelf, day
+counts above, names below, a filled action, and the seven radial clock arms.
+The 60-day glass, the rank/fill formulas and every model, storage and privacy
+rule remain.
 
 ## Context
 
@@ -68,7 +70,7 @@ the ink/lamplight palette were rejected.
   valid.
 - The comparison builds (`.senior`, `.haiku`, `.palette`) are development
   artifacts, not release artifacts. The app package remains
-  `io.github.hammer1900.stumpery`.
+  `io.github.hammer1900.unhook`.
 - Device checks still owed: window insets and system bars, 320dp/200%, the fall
   and undo, 2/10 tanks, TalkBack and an API 35/36 edge-to-edge check.
 

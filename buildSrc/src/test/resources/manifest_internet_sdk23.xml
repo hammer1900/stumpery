@@ -3,5 +3,5 @@
     <uses-permission-sdk-23 android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="false"
-        android:label="Stumpery" />
+        android:label="unhook" />
 </manifest>

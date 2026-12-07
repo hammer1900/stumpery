@@ -46,9 +46,10 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007/0008/0009).
 - **Rot** — the matte, unlit look of an empty tank or the prisoner seal. It is a
   drawing, not a separate state.
 - **Crest / seal** — the rank mark beside the rank word: the vessel seen from
-  above. A dark seal with a plain ring in the rank colour, seven rungs at
+  above. A dark seal with a plain ring in the rank colour, seven radial clock arms at
   3/7/12/20/30/45/60 lit to the current rank, and an interior glass holding light
-  at mean / 60. Gold at banneret and champion; rot at prisoner with a crack. It
+  at mean / 60. Gold at banneret and champion; oxidised iron at prisoner with a
+  crack. It
   is drawn in Compose, not an asset; a state indicator, not an achievement badge.
 - **Vessel switcher** — the names-only menu that moves between vessels and offers
   “New vessel” and “History”. It is navigation, not a dashboard of ranks.

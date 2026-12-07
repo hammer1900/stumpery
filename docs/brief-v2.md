@@ -1,4 +1,4 @@
-# Stumpery — v2 brief
+# unhook — v2 brief
 
 Status: implemented 2026-12-05; visual choice 2026-12-06. Supersedes the
 one-vessel/three-tank parts of the v1 brief. ADR 0006 (model and schema v2),
@@ -38,7 +38,7 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
 - **The glass is measured against 60 days.** A 30-day tank is half a glass.
   There is no average line or tag; the mean appears once in the rank line.
 - **The crest is the vessel seen from above:** a seal whose interior light is
-  mean / 60 and whose seven rungs light to the current rank. Gold at banneret and
+  mean / 60 and whose seven radial clock arms light to the current rank. Gold at banneret and
   above; the rank word stays, so state is not carried by colour alone. The
   rank/fill formulas remain derived; the within-rank fill is no longer a separate
   meter.
@@ -82,22 +82,23 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
 
 ## Visual and platform
 
-- A paper page with the habit name and rank on paper at a 24dp gutter, one
-  full-width dark shelf for the vessel, day counts above the glass and component
-  names below, and a filled action on the shelf. Edge-to-edge with the
-  paper/night status bar; 48dp touch targets; font scale 2 at 320dp.
+- A near-black page with the habit name and rank in ink at a 24dp gutter, one
+  full-width graphite shelf for the vessel, day counts above the glass and
+  component names below, and a filled action on the shelf. Edge-to-edge with
+  dark status/navigation bars; 48dp touch targets; font scale 2 at 320dp. The
+  fill is colourless daylight; the app is dark-only.
 - One to three tanks draw in one row; four to ten draw in two rows of at most
   five, with adaptive widths. Component names are the captions (one line,
   ellipsis; 7sp base at 200% to keep the name); the full names, days, rank and
   average are one accessible summary.
 - Bundled Lora/Raleway (SIL OFL 1.1); six type styles; no tracked capitals.
-- Five Home states are checked on the phone: 360×800 light knight, 320×640 dark
-  200% banneret, split one-empty squire, all-empty prisoner, champion. They show
-  the paper page, the full-width shelf, the day counts above the 60-day glass,
-  the component names below and the 56dp seal. There is no screenshot framework
-  and no stored screenshots.
-- Previews cover Home light/dark and 2/3/10 tanks, Setup, Record, Fall,
-  Chronicle, and the crest at prisoner/knight/champion.
+- Five Home states are checked on the phone, all in the dark identity: 360×800
+  knight, 320×640 200% banneret, split one-empty squire, all-empty prisoner,
+  champion. They show the near-black page, the full-width graphite shelf, the day
+  counts above the 60-day glass, the component names below and the 56dp
+  clock-arm seal. There is no screenshot framework and no stored screenshots.
+- Previews cover Home 360/320 and 2/3/10 tanks, Setup, Record, Fall,
+  Chronicle, and the crest at prisoner/knight/champion. The app is dark-only.
 - One interim device pass on the TECNO at 360×820, dark, API 33, plus a 320dp /
   200% pass. The ADR 0004 release pass and an Android 15 edge-to-edge check are
   still owed.

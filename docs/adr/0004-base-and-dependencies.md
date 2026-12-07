@@ -7,7 +7,7 @@ proof). The base/dependency decisions still apply.
 
 ## Context
 
-Stumpery needs a Gradle/Compose scaffold, CI, static analysis and a JVM test
+unhook needs a Gradle/Compose scaffold, CI, static analysis and a JVM test
 setup, but it does not need a full application. The surveyed habit apps are
 built around one counter and carry check-ins, scores, notifications, Room and
 often network code. Forking one would mean deleting most of its unique mass.

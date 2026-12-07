@@ -1,7 +1,7 @@
 # unhook
 
-> Display name: **unhook**. Package id: `io.github.hammer1900.stumpery`;
-> repository: `stumpery`. v2 is implemented: several vessels, a habit name, 2–10 tanks, the slip/fall flow,
+> Display name: **unhook**. Package id: `io.github.hammer1900.unhook`;
+> repository: `unhook`. v2 is implemented: several vessels, a habit name, 2–10 tanks, the slip/fall flow,
 > the migration and the Chronicle. There is no release yet.
 
 A quiet Android record of the habits you are stepping away from, where each
@@ -27,10 +27,11 @@ habit is a vessel of light and a title you can lose.
   Nothing is stored as debt or a scar; the days that were lost are written down
   and crossed out.
 - **Light and the seal.** The glass is measured against the 60-day top of the
-  ladder. The crest is the vessel seen from above: seven rungs light to the
-  current rank, and the interior holds the same light. Gold at banneret and
-  above; champion is full; each rung starts dark. The within-rank fill stays
-  derived, not a separate meter.
+  ladder. The crest is the vessel seen from above: seven radial clock arms light
+  to the current rank, and the interior holds the same light. Gold at banneret
+  and above; champion is full; each arm starts dark. The within-rank fill stays
+  derived, not a separate meter. The app is dark-only; the palette is
+  graphite/daylight and the launcher is the drawn-down three-tank mark.
 - **The chronicle** is derived per vessel from the log: every slip and every
   rank lost, with the days and the date. A late slip recomputes it; an undone
   slip disappears. Newest first. It is the record, not a scoreboard.
@@ -59,8 +60,8 @@ the app sandbox are the boundary.
 ## Names
 
 - Display name: **unhook**.
-- Package id: `io.github.hammer1900.stumpery` (kept for the installed data).
-- Repository: `stumpery`.
+- Package id: `io.github.hammer1900.unhook`.
+- Repository: `unhook`.
 
 The display name is fixed; the package id is permanent with the first install.
 
