@@ -89,6 +89,7 @@ fun SetupScreen(
     var confirmed by remember { mutableStateOf(false) }
     var startEpochDay by rememberSaveable { mutableLongStateOf(today.toEpochDay()) }
     val startDate = LocalDate.ofEpochDay(startEpochDay)
+    var faqOpen by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier
@@ -137,6 +138,16 @@ fun SetupScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 color = palette.muted,
             )
+            TextButton(
+                onClick = { faqOpen = true },
+                modifier = Modifier.height(48.dp),
+            ) {
+                Text(
+                    text = "How it works",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = palette.accent,
+                )
+            }
 
             Spacer(Modifier.height(24.dp))
             ModeGroup(
@@ -254,6 +265,10 @@ fun SetupScreen(
             )
             Spacer(Modifier.height(8.dp))
         }
+    }
+
+    if (faqOpen) {
+        HowItWorksDialog(onDismiss = { faqOpen = false })
     }
 }
 

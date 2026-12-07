@@ -1,11 +1,12 @@
 # The Haiku shelf chosen
 
 Status: accepted 2026-12-06; **amended by ADR 0010** for phone-only visual
-proof and **ADR 0011** for the graphite/daylight palette, the drawn-down
-launcher, dark-only and the name. The **layout** remains: full-width shelf, day
+proof, **ADR 0011** for the graphite/daylight palette, the drawn-down launcher,
+dark-only and the name, **ADR 0013** for the seal’s within-rank light and
+**ADR 0014** for the 90-day cell glass. The **layout** remains: full-width shelf, day
 counts above, names below, a filled action, and the seven radial clock arms.
-The 60-day glass, the rank/fill formulas and every model, storage and privacy
-rule remain.
+The glass scale is 90 days (ADR 0014); the rank/fill formulas and every model,
+storage and privacy rule remain.
 
 ## Context
 
@@ -33,7 +34,10 @@ the ink/lamplight palette were rejected.
 
 ### Vessel and seal
 
-- One glass per tank, measured against the 60-day top of the ladder. One to
+> ADR 0014 replaces this outline with the cell and the 90-day scale; the shelf
+> layout below remains.
+
+- One glass per tank, measured against the 90-day scale. One to
   three tanks draw in one row; four to ten in two rows of at most five.
 - The glass keeps 22dp shoulders, a 3dp base, the glow/sage/moss fill, a 1.5dp
   meniscus, a left specular, seven etched ticks on the inner left edge and a 1dp
@@ -41,8 +45,9 @@ the ink/lamplight palette were rejected.
 - The day counts are 18sp above the glass; the component names are 12sp below,
   dropping to a 7sp base at 200%. The full name stays in the accessible summary.
 - The crest is **56dp**: a dark plate, a plain ring in the rank colour, seven
-  rungs on a 270° arc at 3/7/12/20/30/45/60 lit to the current rank, and an
-  interior glass whose light is **mean / 60**. Gold at banneret and champion;
+  rungs on a 270° arc at 3/7/12/20/30/45/90 lit to the current rank, and an
+  interior glass whose light is the **mean's position in that rank** (ADR 0013).
+  Gold at banneret and champion;
   rot at prisoner with a crack; sage through the middle. The rank word stays.
 
 ### Palette

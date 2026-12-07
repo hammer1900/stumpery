@@ -43,7 +43,7 @@ tests).
 ## Vessel
 
 No asset or illustration repo. The vessel is Compose geometry: one tank in
-together mode or 2–10 in split, a 60-day glass, a seal crest, light and glow.
+together mode or 2–10 in split, a 90-day glass, a seal crest, light and glow.
 It is deterministic and derived from the log, so there is nothing to commission,
 license or scale. The phone is the visual proof.
 

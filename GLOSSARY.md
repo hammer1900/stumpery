@@ -6,8 +6,8 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007/0008/0009).
 
 - **Vessel** — one habit: a required habit name, one tank in together mode or
   2–10 in split, and the light they hold. It is a drawing of the record, never a
-  stored value. The habit name is the stable headline. The glass is measured
-  against the 60-day top of the ladder; the tank's light is its days / 60.
+  stored value. The habit name is the stable headline. The glass is a 90-day
+  scale; the tank's light is its days / 90, and the day count continues above 90.
 - **Habit name** — the required name of a vessel, stored once in its `setup`.
   Split: the collective name of the components. Together: the name of the one
   tank. It is permanent in v2; a new habit is a new vessel.
@@ -34,25 +34,26 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007/0008/0009).
 - **Mean** — the arithmetic mean of the tanks: their sum divided by their count.
   One tank: the tank itself. n tanks: the sum divided by n.
 - **Ladder** — the ordered rungs and their day thresholds: prisoner 0, peasant 3,
-  freeman 7, soldier 12, squire 20, knight 30, banneret 45, champion 60.
+  freeman 7, soldier 12, squire 20, knight 30, banneret 45, champion 90.
 - **Gate / threshold** — the day value at which a rung begins. With three equal
   tanks, each rung from peasant to knight is at most two-thirds of the next; that
   spacing is the three-tank guarantee, not a rule for every tank count.
-- **Fill** — the position of the mean inside the current rung:
+- **Fill** — the mean's position inside the current rung:
   `(mean - threshold(rank)) / (threshold(next) - threshold(rank))`, clamped to
-  0..1. Champion has no next rung; its fill is 1. It stays derived and tested;
-  it is no longer drawn as a separate meter (ADR 0008).
-- **Glow** — the light in the glass and the seal's interior. It follows the
-  absolute day level (mean / 60), not the within-rank fill; the seal's rungs
-  carry the rank. The old fill-driven glow is retired with the fill meter
-  (ADR 0008).
+  0..1. Champion has no next rung; its fill is 1. It is the seal's interior
+  light (ADR 0013), not a meter on the tanks.
+- **Glow** — the light in the glass and the seal's interior. The tank's light is
+  its own days / 90; the seal's interior is the within-rank fill; the seal's
+  rungs carry the rank.
+- **Cap** — the tank glass stops at 90 days and the ladder tops at champion 90.
+  The day count continues above 90; there is no overflow reserve yet (parked).
 - **Rot** — the matte, unlit look of an empty tank or the prisoner seal. It is a
   drawing, not a separate state.
 - **Crest / seal** — the rank mark beside the rank word: the vessel seen from
   above. A dark seal with a plain ring in the rank colour, seven radial clock arms at
-  3/7/12/20/30/45/60 lit to the current rank, and an interior glass holding light
-  at mean / 60. Gold at banneret and champion; oxidised iron at prisoner with a
-  crack. It
+  3/7/12/20/30/45/90 lit to the current rank, and an interior glass holding the
+  mean's position in that rank. Gold at banneret and champion; oxidised iron at
+  prisoner with a crack. It
   is drawn in Compose, not an asset; a state indicator, not an achievement badge.
 - **Vessel switcher** — the names-only menu that moves between vessels and offers
   “New vessel”, “History” and “Delete this vessel”. It is navigation, not a

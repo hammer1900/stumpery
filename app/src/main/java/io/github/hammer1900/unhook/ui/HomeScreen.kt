@@ -74,7 +74,7 @@ fun HomeScreen(
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Crest(
-                    light = view.mean / 60.0,
+                    light = view.fill,
                     rank = view.rank,
                     modifier = Modifier.size(56.dp),
                 )

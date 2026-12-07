@@ -27,6 +27,14 @@ existing-progress start date are built. About/export UI, time-of-day, habit
 rename, the release device pass and the release path are not built. Detail: [`docs/state.md`](docs/state.md);
 model: [`docs/brief-v2.md`](docs/brief-v2.md).
 
+## Local workspace
+
+- The checkout is `/home/bilal/apps/stumpery`. Run sessions and builds here;
+  do not bury the project in a nested folder or a `/tmp` path.
+- Working artifacts stay at the repo root: design mocks in `design/mocks/`;
+  device tooling, log backups and phone screenshots in `design/local/`. Both
+  folders are gitignored; a `/tmp/...` path is not the project.
+
 ## Build and verify
 
 - Base: `cortinico/kotlin-android-template` (MIT), pinned at fork time and
@@ -92,13 +100,14 @@ is immutable.
 - `record/` — `Event`/`EventData`, the `Rank` ladder table, `EventCodec`,
   `EventLogFile`, `Replay`, `RecordRepository`, `UndoWindow`.
 - `vessel/` — pure `VesselGeometry`, display names and the accessible summary.
-- `ui/` — theme and bundled type, seal crest, 60-day glass, Home, Setup,
+- `ui/` — theme and bundled type, seal crest, 90-day cell glass, Home, Setup,
   Record/Fall, Chronicle, notices, previews, the app shell.
 - `buildSrc/` — the merged-manifest checker and gate task.
 - `docs/adr/0006-multiple-vessels-v2.md`, `0007-native-chrome-crest.md`,
-  `0009-haiku-shelf.md`, `0010-phone-visual-proof.md` and
-  `0011-graphite-daylight.md` — the current model, visual and verification
-  decisions.
+  `0009-haiku-shelf.md`, `0010-phone-visual-proof.md`,
+  `0011-graphite-daylight.md`, `0012-per-vessel-delete-and-start-date.md`,
+  `0013-seal-within-rank.md` and `0014-tank-cell-90.md` — the current model,
+  visual and verification decisions.
 
 ## Known traps
 
@@ -145,16 +154,20 @@ is immutable.
   export/delete methods; the About UI is not built yet. When built, export and
   delete-everything must work from a read-only file. A future file cannot lose
   one vessel.
-- The vessel is Compose geometry, not an asset. The in-app crest is the seal
-  with seven **radial clock arms**; keep the geometry, only recolour the plate,
-  ring and arms. The launcher is the separate three-tank mark. No icon
+- The vessel is Compose geometry, not an asset. A tank is a **cell**: squared
+  shoulders, a terminal nub outside the glass, no cap, no internal bars; the
+  seven absolute ticks stay. The in-app crest is the seal with seven **radial
+  clock arms**; keep the geometry, only recolour the plate, ring and arms. The
+  launcher is the separate three-tank mark and does not get nubs. No icon
   dependency (`material-icons-core` is not on the classpath), no plant, branch
   rig, Rive or Lottie.
-- The glass is measured against the 60-day top of the ladder, not the fullest
-  tank. There is no average line or tag; the mean appears once in the rank line.
-  The seal's interior is mean/60; its seven clock arms light to the current rank.
-  Gold only at banneret and above; rust only for an irreversible destructive
-  action (the together and delete confirmations).
+- The tank glass is an absolute 90-day scale, not the fullest tank. There is no
+  average line or tag; the mean appears once in the rank line. The day count
+  continues above 90; the glass caps. Only the seal's interior is within-rank
+  (`Ladder.fill`, fractional): a promotion restarts it near the bottom and a fall
+  can raise it. Its seven clock arms use `Ladder.topDays` (90) and light to the
+  current rank. Gold only at banneret and above; rust only for an irreversible
+  destructive action (the together and delete confirmations).
 - The app is **dark-only**. Use `DarkPalette`; never read the system light theme
   or add a light palette. The palette is graphite/daylight: neutral paper is
   gone, the fill is colourless daylight, and chroma appears only for rank/rust.
@@ -174,7 +187,8 @@ is immutable.
 - Copy code only from MIT, Apache-2.0, BSD or GPL-3.0-or-later, and keep the
   notice. GPL-3.0-only code and NC assets are reading material.
 - There is no screenshot framework. The phone is the visual proof; the five Home
-  states plus the 300-day champion and both delete dialogs are a manual matrix.
+  states plus the 90-day champion, the 60-day banneret and both delete dialogs
+  are a manual matrix.
   Keep one device screenshot pass. The 320dp/10-tank six-digit day count and the
   interim TECNO API 33 pass do not cover Android 15/16 edge-to-edge enforcement or
   API 26–28 system bars.
@@ -196,9 +210,13 @@ is immutable.
 - `seq` after a delete is `max(survivor seq)+1`; it is not globally monotonic and
   replay does not need it to be.
 - Setup's `Started on` date defaults to today, allows any past date and rejects
-  the future. The start is immutable; the glass and seal still cap at 60 and the
-  rank line carries the real mean. A backdated start above 60 can lose a tank
-  without losing the rank, and the fall says so.
+  the future. The start is immutable; the glass caps at 90 and the rank line
+  carries the real mean. A backdated start above 90 can lose a tank without
+  losing the rank, and the fall says so.
+- Setup's **How it works** dialog explains the vessel, the tanks, the slip, the
+  ladder, the 90-day glass and the local record. Keep it factual, with a plain
+  example (a habit with parts), no advice, no streak language and no private
+  case.
 - v1 migrates in memory: known v1 events become v2 on the next save; unknown v1
   lines stay v1 byte-for-byte; mixed files are accepted; a v3 line is read-only.
 - The public repository is generic. Do not put the private motivating case in

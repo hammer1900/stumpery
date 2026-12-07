@@ -56,10 +56,10 @@ private val SingleCell = 120.dp
 private val ShelfHeight = 4.dp
 
 /**
- * The vessel: glass columns standing on one shelf. One to three tanks in one row; four to ten in
- * two rows of at most five. Each glass is measured against the 60-day top of the ladder and holds
- * its light to a single meniscus. Day counts above, component names below. The whole drawing is one
- * accessibility node.
+ * The vessel: cell columns standing on one shelf. One to three tanks in one row; four to ten in
+ * two rows of at most five. Each glass is a 90-day scale and the rank ladder tops at 90; the glass and the
+ * ladder share the same top. The light holds to a single meniscus. Day counts above,
+ * component names below. The whole drawing is one accessibility node.
  */
 @Composable
 fun Vessel(
@@ -204,31 +204,56 @@ private fun NameRow(names: List<String>, indices: List<Int>, layout: RowLayout) 
 }
 
 /**
- * One glass. The shoulders are round, the base is square on the shelf. Empty glass is the same
- * glass unlit; a filled one holds its light from the base to the meniscus.
+ * One cell. The body is squared off with a small corner radius and a positive terminal on top;
+ * the terminal is outside the glass and never fills. The light is the tank's own 90-day level,
+ * a slip empties it, and the ticks stay at the absolute ladder thresholds.
  */
-@Suppress("LongMethod") // One linear canvas drawing: shell, light, rungs, specular, rim.
+@Suppress("LongMethod") // One linear canvas drawing: cell, light, ticks, specular, rim.
 @Composable
 private fun Tank(tank: TankGeometry, modifier: Modifier = Modifier) {
     val palette = LocalUnhookPalette.current
     Canvas(modifier) {
-        val shoulder = minOf(size.width / 2f, 22.dp.toPx())
-        val shape = Path().apply {
+        val nubHeight = 3.dp.toPx()
+        val radius = minOf(6.dp.toPx(), size.width * 0.2f)
+        val bodyTop = nubHeight
+        val bodyHeight = size.height - bodyTop
+        val nubWidth = size.width * 0.4f
+        val nubLeft = (size.width - nubWidth) / 2f
+        val nubRight = nubLeft + nubWidth
+        val nubRadius = 1.dp.toPx()
+
+        // One outline: body shoulders, the terminal, and the square base.
+        val cell = Path().apply {
+            moveTo(radius, bodyTop)
+            lineTo(nubLeft, bodyTop)
+            lineTo(nubLeft, nubRadius)
+            quadraticTo(nubLeft, 0f, nubLeft + nubRadius, 0f)
+            lineTo(nubRight - nubRadius, 0f)
+            quadraticTo(nubRight, 0f, nubRight, nubRadius)
+            lineTo(nubRight, bodyTop)
+            lineTo(size.width - radius, bodyTop)
+            quadraticTo(size.width, bodyTop, size.width, bodyTop + radius)
+            lineTo(size.width, size.height - radius)
+            quadraticTo(size.width, size.height, size.width - radius, size.height)
+            lineTo(radius, size.height)
+            quadraticTo(0f, size.height, 0f, size.height - radius)
+            lineTo(0f, bodyTop + radius)
+            quadraticTo(0f, bodyTop, radius, bodyTop)
+            close()
+        }
+        val body = Path().apply {
             addRoundRect(
                 RoundRect(
-                    rect = Rect(Offset.Zero, size),
-                    topLeft = CornerRadius(shoulder),
-                    topRight = CornerRadius(shoulder),
-                    bottomRight = CornerRadius(3.dp.toPx()),
-                    bottomLeft = CornerRadius(3.dp.toPx()),
+                    rect = Rect(0f, bodyTop, size.width, size.height),
+                    cornerRadius = CornerRadius(radius),
                 ),
             )
         }
 
-        clipPath(shape) {
-            drawRect(color = palette.glass)
+        drawPath(cell, color = palette.glass)
+        clipPath(body) {
             if (!tank.isEmpty) {
-                val top = size.height * (1f - tank.fill)
+                val top = bodyTop + bodyHeight * (1f - tank.fill)
                 drawRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(palette.lightTop, palette.lightMid, palette.lightBase),
@@ -247,8 +272,8 @@ private fun Tank(tank: TankGeometry, modifier: Modifier = Modifier) {
             }
 
             for (rung in Rank.entries.drop(1)) {
-                val y = size.height * (1f - rung.threshold / VESSEL_SCALE_DAYS.toFloat())
-                if (y in 0f..size.height) {
+                val y = bodyTop + bodyHeight * (1f - rung.threshold / VESSEL_SCALE_DAYS.toFloat())
+                if (y in bodyTop..size.height) {
                     drawLine(
                         color = palette.onShelf.copy(alpha = 0.28f),
                         start = Offset(4.dp.toPx(), y),
@@ -260,14 +285,14 @@ private fun Tank(tank: TankGeometry, modifier: Modifier = Modifier) {
 
             drawLine(
                 color = Color.White.copy(alpha = 0.10f),
-                start = Offset(6.dp.toPx(), shoulder),
+                start = Offset(6.dp.toPx(), bodyTop + radius),
                 end = Offset(6.dp.toPx(), size.height - 10.dp.toPx()),
                 strokeWidth = 2.dp.toPx(),
             )
         }
 
         drawPath(
-            path = shape,
+            path = cell,
             color = palette.onShelf.copy(alpha = 0.18f),
             style = Stroke(width = 1.dp.toPx()),
         )

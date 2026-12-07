@@ -329,13 +329,20 @@ class ReplayTest {
 
     @Test
     fun `champion fill is one and the top can fall two ranks`() {
-        val champion = replay(listOf(setup()), day(60))
+        val champion = replay(listOf(setup()), day(90))
         assertEquals(Rank.CHAMPION, champion.rank)
         assertEquals(1.0, champion.fill, 0.0)
 
-        val slipAtSixty = replay(listOf(setup(), slip("a", day(60), 0, 1)), day(60))
-        assertEquals(Rank.CHAMPION, slipAtSixty.slips.single().rankBefore)
-        assertEquals(Rank.KNIGHT, slipAtSixty.slips.single().rankAfter)
+        val slipAtNinety = replay(listOf(setup(), slip("a", day(90), 0, 1)), day(90))
+        assertEquals(Rank.CHAMPION, slipAtNinety.slips.single().rankBefore)
+        assertEquals(Rank.BANNERET, slipAtNinety.slips.single().rankAfter)
+
+        val twoSlips = replay(
+            listOf(setup(), slip("a", day(90), 0, 1), slip("b", day(90), 1, 2)),
+            day(90),
+        )
+        assertEquals(Rank.CHAMPION, twoSlips.slips.first().rankBefore)
+        assertEquals(Rank.KNIGHT, twoSlips.slips.last().rankAfter)
 
         val atBanneret = replay(listOf(setup(), slip("a", day(45), 0, 1)), day(45))
         assertEquals(Rank.BANNERET, atBanneret.slips.single().rankBefore)

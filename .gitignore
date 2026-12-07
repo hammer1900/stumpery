@@ -28,3 +28,7 @@ google-services.json
 
 # Misc
 *.bck
+
+# Local design/device artifacts
+design/local/
+design/mocks/

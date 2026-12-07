@@ -13,10 +13,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.dp
+import io.github.hammer1900.unhook.record.Ladder
 import io.github.hammer1900.unhook.record.Rank
 import io.github.hammer1900.unhook.ui.theme.LocalUnhookPalette
 import io.github.hammer1900.unhook.ui.theme.UnhookPalette
-import io.github.hammer1900.unhook.vessel.VESSEL_SCALE_DAYS
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -29,7 +29,9 @@ fun rankColor(palette: UnhookPalette, rank: Rank): Color = when {
 
 /**
  * The seal is the vessel seen from above: a dark plate, seven rungs on a 270° arc that light to
- * the current rank, and a round glass whose light is `mean / 60`. The rank word stays beside it.
+ * the current rank, and a round glass whose light is the mean's position inside that rank
+ * (`Ladder.fill`). The rank word stays beside it. A promotion resets the light to its rung start;
+ * a fall can raise it, because it is a position, not a stored high-water mark.
  */
 @Composable
 fun Crest(light: Double, rank: Rank, modifier: Modifier = Modifier) {
@@ -55,7 +57,7 @@ private fun DrawScope.drawSeal(light: Double, rank: Rank, palette: UnhookPalette
     )
 
     for (rung in Rank.entries.drop(1)) {
-        val angle = Math.toRadians(135.0 + 270.0 * rung.threshold / VESSEL_SCALE_DAYS.toDouble())
+        val angle = Math.toRadians(135.0 + 270.0 * rung.threshold / Ladder.topDays.toDouble())
         val outer = ring * 0.86f
         val tipInner = ring * 0.66f
         drawLine(

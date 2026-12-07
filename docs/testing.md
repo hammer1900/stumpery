@@ -54,7 +54,7 @@ delete and the backdated start are JVM-tested; their UI is in the phone matrix. 
     for the latest active slip on load. An undone slip disappears.
 19. Chronicle per vessel: derived at each slip date; a late slip recomputes it;
     same-day slips order by `(date, seq)`; newest first on screen.
-20. Champion: 60 with one empty is 40 knight; 45 with one empty is 30 knight;
+20. Champion: 90 with one empty is 60 banneret; 45 with one empty is 30 knight;
     champion fill is 1; promotion resets the new rung to 0.
 21. Read-only: a v3 line loads the whole file read-only; no vessel is shown in
     part; recording fails; export and delete-everything work; a per-vessel delete
@@ -96,14 +96,15 @@ delete and the backdated start are JVM-tested; their UI is in the phone matrix. 
 1. Same `VesselView` → identical floats, across runs and replays.
 2. One, two, three and ten tanks produce a complete geometry; the UI draws 1–3
    in one row and 4–10 in two rows of at most five.
-3. The glass is measured against 60 days: 30 is half, 60 is full, 90 is capped;
+3. The glass is a 90-day scale: 30 is a third, 60 is two thirds, 90 is full, 120 is capped;
    the old max-normalised scale is gone.
 4. 320dp at 200%: the vessel, component names and the quiet action do not clip;
    the caption may ellipsize at 200%, with the full name in the accessible
    summary.
 5. Fill and glow: 0, 0.25, 0.5, 0.9 and 1 map monotonically; no NaN, no negative.
 6. Rank fill: 0 at the gate, 1 at the next, clamped outside; champion is 1. The
-   fill is derived; the seal's light is mean / 60, not a second fill meter.
+   fill is derived; the seal's light is the mean's position inside the rank,
+   fractional, not mean / 60 and not a second meter on the tanks.
 7. An empty tank is the same glass with nothing in it; a full tank is lit. State
    is not carried by colour alone: the day counts, component names and rank word
    carry it. Rust is not used on empty tanks.
@@ -122,16 +123,19 @@ also checks both backup rule files and the root/file domains. The wiring runs on
 
 ## Visual proof (phone only)
 
-- Five Home states plus the 300-day champion and both delete dialogs are the
-  manual phone matrix, all in the dark identity: 360×800 knight, 320×640 200%
-  banneret, split one-empty squire, all-empty prisoner, champion. They show the
-  near-black page, the full-width graphite shelf, the day counts above the 60-day
-  glass, the component names below, the 56dp clock-arm seal and the filled
-  action. A three-digit day count is new; the 320dp/10-tank six-digit count is
-  unverified. There is no screenshot framework,
+- Five Home states plus the 90-day champion, the 60-day banneret, the Setup How
+  it works dialog and both delete dialogs are the manual phone matrix, all in the
+  dark identity: 360×800 knight, 320×640 200% banneret, split one-empty squire,
+  all-empty prisoner, champion. They show the
+  near-black page, the full-width graphite shelf, the tank cell with its terminal
+  nub, the day counts above the 90-day glass, the component names below, the
+  56dp clock-arm seal and the filled action. The 90-day champion, the 60-day
+  banneret, the banneret 1/45 seal step, the Setup How it works dialog and the
+  320dp/10-tank count are unverified. There is no screenshot framework,
   no stored screenshot and no light theme.
-- Previews: Home 360/320, 2/3/10 tanks, Setup, Record, Fall, Chronicle, the
-  seal at prisoner/knight/champion. All previews use the dark palette.
+- Previews: Home 360/320, 2/3/10 tanks, Setup, the Setup How it works dialog,
+  Record, Fall, Chronicle, the seal at prisoner/knight/champion. All previews
+  use the dark palette.
   Lora/Raleway are bundled; the previews use the same fonts as the phone.
   Previews are IDE-only; they are not a gate.
 - 2026-12-06 comparison pass: Senior, Haiku and Palette builds on the TECNO

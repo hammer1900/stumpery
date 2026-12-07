@@ -26,12 +26,13 @@ habit is a vessel of light and a title you can lose.
 - **The floor clamps.** At peasant, a second empty tank has nowhere lower to go.
   Nothing is stored as debt or a scar; the days that were lost are written down
   and crossed out.
-- **Light and the seal.** The glass is measured against the 60-day top of the
-  ladder. The crest is the vessel seen from above: seven radial clock arms light
-  to the current rank, and the interior holds the same light. Gold at banneret
-  and above; champion is full; each arm starts dark. The within-rank fill stays
-  derived, not a separate meter. The app is dark-only; the palette is
-  graphite/daylight and the launcher is the drawn-down three-tank mark.
+- **Light and the seal.** The glass is a 90-day scale; the day count continues
+  above it. The crest is the vessel seen from above: seven radial clock arms light
+  to the current rank, and the interior light is the mean's position inside that
+  rank. Gold at banneret and above; champion is full; each arm starts dark. The
+  tanks are the absolute record; the seal is the rank position, not a second
+  meter of the glass. The app is dark-only; the palette is graphite/daylight and
+  the launcher is the drawn-down three-tank mark.
 - **The chronicle** is derived per vessel from the log: every slip and every
   rank lost, with the days and the date. A late slip recomputes it; an undone
   slip disappears. Newest first. It is the record, not a scoreboard.

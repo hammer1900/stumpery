@@ -26,8 +26,6 @@ class VesselGeometryTest {
         val first = computeVesselGeometry(view(listOf(30, 30, 0)))
         val second = computeVesselGeometry(view(listOf(30, 30, 0)))
         assertEquals(first.tanks.map { it.fill }, second.tanks.map { it.fill })
-        assertEquals(first.average, second.average, 0.0f)
-        assertEquals(first.glow, second.glow, 0.0f)
     }
 
     @Test
@@ -38,24 +36,22 @@ class VesselGeometryTest {
     }
 
     @Test
-    fun `the glass is measured against the 60-day top of the ladder`() {
+    fun `the glass is measured against the 90-day top of the ladder`() {
         val geometry = computeVesselGeometry(view(listOf(30, 30, 0), mean = 20.0))
-        assertEquals(listOf(0.5f, 0.5f, 0f), geometry.tanks.map { it.fill })
-        assertEquals(0.333f, geometry.average, 0.001f)
+        assertEquals(listOf(1f / 3f, 1f / 3f, 0f), geometry.tanks.map { it.fill })
         assertEquals(listOf(false, false, true), geometry.tanks.map { it.isEmpty })
     }
 
     @Test
-    fun `sixty days is full and a longer tank is capped`() {
+    fun `ninety days is full and a longer tank is capped`() {
         val geometry = computeVesselGeometry(view(listOf(60, 90), mean = 60.0))
-        assertEquals(listOf(1f, 1f), geometry.tanks.map { it.fill })
+        assertEquals(listOf(2f / 3f, 1f), geometry.tanks.map { it.fill })
     }
 
     @Test
-    fun `a 300 day tank is full above the 60 day scale`() {
+    fun `a 300 day tank is full above the 90 day scale`() {
         val geometry = computeVesselGeometry(view(listOf(300, 300, 300), mean = 300.0, fill = 1.0))
         assertEquals(listOf(1f, 1f, 1f), geometry.tanks.map { it.fill })
-        assertEquals(1f, geometry.average, 0.001f)
     }
 
     @Test
@@ -63,27 +59,23 @@ class VesselGeometryTest {
         val geometry = computeVesselGeometry(view(listOf(0, 0, 0), mean = 0.0, fill = 0.0))
         assertTrue(geometry.tanks.all { it.isEmpty })
         assertTrue(geometry.tanks.none { it.fill.isNaN() })
-        assertEquals(0f, geometry.average, 0.0f)
-        assertEquals(0f, geometry.glow, 0.0f)
+        assertTrue(geometry.tanks.all { it.fill == 0f })
     }
 
     @Test
-    fun `fill and glow are monotonic and clamped`() {
-        var previous = -1f
-        for (value in listOf(0.0, 0.25, 0.5, 0.9, 1.0)) {
-            val geometry = computeVesselGeometry(view(listOf(30), mean = 30.0, fill = value))
-            assertTrue(geometry.glow >= previous)
-            previous = geometry.glow
+    fun `the tank fill is monotonic and clamped`() {
+        val fills = listOf(0, 10, 30, 60, 90, 120).map { days ->
+            computeVesselGeometry(view(listOf(days))).tanks.single().fill
         }
-        assertEquals(0f, computeVesselGeometry(view(listOf(30), fill = -1.0)).glow, 0.0f)
-        assertEquals(1f, computeVesselGeometry(view(listOf(30), fill = 2.0)).glow, 0.0f)
+        assertEquals(fills.sorted(), fills)
+        assertEquals(0f, fills.first(), 0f)
+        assertEquals(1f, fills.last(), 0f)
     }
 
     @Test
     fun `a full day count never divides by zero`() {
         val geometry = computeVesselGeometry(view(listOf(0), mean = 0.0))
         assertFalse(geometry.tanks.single().fill.isNaN())
-        assertFalse(geometry.average.isNaN())
     }
 
     @Test

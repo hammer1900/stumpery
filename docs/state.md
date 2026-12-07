@@ -13,19 +13,21 @@ No daily check-in, no network, no account.
 
 The plant model is historical (ADR 0001/0002). The one-vessel/three-tank model is
 ADR 0005; multiple vessels, 2–10 tanks and schema v2 are ADR 0006. The native
-chrome is ADR 0007; the 60-day glass and the seal material are ADR 0008; the
-chosen shelf layout is ADR 0009; visual proof is the phone (ADR 0010); the
-graphite/daylight, dark-only identity and the drawn-down mark are ADR 0011;
-per-vessel delete, the last-vessel delete-everything and the existing-progress
-start date are ADR 0012.
+chrome is ADR 0007; the glass material is ADR 0008; the chosen shelf layout is
+ADR 0009; visual proof is the phone (ADR 0010); the graphite/daylight, dark-only
+identity and the drawn-down mark are ADR 0011; per-vessel delete, the
+last-vessel delete-everything and the existing-progress start date are ADR 0012;
+the seal's within-rank light is ADR 0013; the 90-day cell glass and ladder are
+ADR 0014.
 
 ## Status
 
 **v2 implemented.** The scaffold, event log, codec, replay, rank, vessel
 geometry, Home, Setup, the slip/fall flow and the Chronicle exist. The v1 log
 migrates. The previews remain; visual proof is the phone. The identity is fixed
-as **unhook**: dark-only, graphite/daylight, the full-width shelf layout, the
-56dp clock-arm seal and the drawn-down three-tank launcher. The green palette,
+as **unhook**: dark-only, graphite/daylight, the 90-day cell glass, the
+full-width shelf layout, the 56dp clock-arm seal and the drawn-down three-tank
+launcher. The green palette,
 the paper-page refinement and the ink/lamplight palette were rejected.
 Per-vessel delete and the existing-progress start date are built: the
 last-vessel delete empties the record after a typed confirmation. About/export,
@@ -41,7 +43,7 @@ time-of-day and habit rename are not built.
 | Version | `0.1.0`, versionCode 1, unreleased; first tag planned `v0.1.0` |
 | Schema | v2; v1 migrates on read; future v3 is read-only |
 | Base | `cortinico/kotlin-android-template` @ `8270dd1…` |
-| Tests | 106 JVM tests; 7 buildSrc gate tests |
+| Tests | 111 JVM tests; 7 buildSrc gate tests |
 
 ## What exists
 
@@ -58,43 +60,45 @@ time-of-day and habit rename are not built.
   `UndoWindow`.
 - `vessel/`: pure `VesselGeometry`, display names with duplicate ordinals and the
   accessible summary.
-- `ui/`: near-black page, bundled Lora/Raleway, 60-day glass vessel with day
-  counts above and component names below, the clock-arm seal, Home (name/rank on
-  the page, one full-width graphite shelf, filled action), names-only switcher,
-  Setup (line fields, mode group, 2–10, neutral 4+ line, together confirmation),
-  Record/Fall/AlreadyDark dialogs, the Chronicle date rail, notices, previews.
-  The seal is a graphite plate with a plain ring, seven radial clock arms and an
-  interior light at the mean against 60 days. The launcher is the separate
-  drawn-down three-tank mark. The rank fill remains derived; there is no separate
-  fill meter. The app is dark-only and does not read the system light theme.
+- `ui/`: near-black page, bundled Lora/Raleway, 90-day cell glass with a terminal
+  nub and day counts above, component names below, the clock-arm seal, Home
+  (name/rank on the page, one full-width graphite shelf, filled action),
+  names-only switcher, Setup (line fields, mode group, 2–10, neutral 4+ line,
+  together confirmation, the How it works dialog), Record/Fall/AlreadyDark
+  dialogs, the
+  Chronicle date rail, notices, previews. The seal is a graphite plate with a
+  plain ring, seven radial clock arms and an interior light at the mean's
+  position inside the rank. The launcher is the separate drawn-down three-tank
+  mark. The tank glass is the absolute record; the seal is the rank position.
+  The app is dark-only and does not read the system light theme.
 - Edge-to-edge: `enableEdgeToEdge`, dark status/navigation bars, the shelf below
   them, navigation-bar and IME padding. The merged-manifest gate still runs on
   `check` and `assemble`.
 - Five Home states plus the backdated and delete surfaces are the manual phone
   matrix, all in the dark identity: 360×800 knight, 320×640 200% banneret, split
-  one-empty squire, all-empty prisoner, champion, the 300-day champion, the
-  per-vessel delete dialog and the last-vessel typed confirmation. They are
-  checked on the phone; there is no screenshot framework and no stored
-  screenshots. The three-digit count and the 320dp/10-tank six-digit count are
+  one-empty squire, all-empty prisoner, 90-day champion, the 60-day banneret, the
+  Setup How it works dialog, the per-vessel delete dialog and the last-vessel
+  typed confirmation. The five older states were checked on the phone; the new
+  states are owed. There is no screenshot framework and no stored screenshots. The three-digit count and the 320dp/10-tank six-digit count are
   unverified until that pass. The states show the near-black page, the full-width
-  graphite shelf, the day counts above the 60-day glass, the names below, the
-  56dp clock-arm seal and the filled action.
+  graphite shelf, the tank cell with its terminal nub, the day counts above the
+  90-day glass, the names below, the 56dp clock-arm seal and the filled action.
 - Interim device check 2026-12-05 on the TECNO KJ6 (Android 13, 360×820, dark,
   gesture nav) covered the previous visual build: the v1 demo log migrated to
   the habit name `Vessel`; Home, Setup with the 4+ line, the Record dialog and
   the Chronicle were checked. The 2026-12-06 comparison installed the Senior,
   Haiku and Palette builds on the TECNO (360×820, dark, API 33) with the same
   generated eight-vessel record. The layout was chosen then; the identity moved
-  to graphite/daylight on 2026-12-07. The fall and undo, 2/10 tanks, TalkBack and
-  the 320dp/200% pass are still owed for the chosen build. The phone is not live
-  at the moment.
+  to graphite/daylight on 2026-12-07. The phone is not live. The 90-day cell,
+  the 10-tank/320dp layout, the seal's 1/45 banneret step, the fall and undo,
+  TalkBack and the 320dp/200% pass are owed.
 
 ## The rule
 
 `rank = highest rung whose threshold is ≤ floor(mean(tanks))`
 
 Ladder: prisoner 0, peasant 3, freeman 7, soldier 12, squire 20, knight 30,
-banneret 45, champion 60. A slip empties one tank. All empty is prisoner. The
+banneret 45, champion 90. A slip empties one tank. All empty is prisoner. The
 floor clamps; lost days are recorded, not stored as a penalty.
 
 The one-empty-at-a-gate one-rank promise is stated for **three equal tanks**.
@@ -122,14 +126,15 @@ means.
   it; an undone slip disappears.
 - **The 4+ line is arithmetic.** “Each one is a smaller part of the rank.” No
   nudge, no block; it is neutral ink, not an error.
-- **The glass is measured against 60 days**, not the fullest tank. A 30-day tank
-  is half a glass; the old max-normalised chart is gone. There is no average
-  line or tag; the mean appears once in the rank line.
+- **The glass is an absolute 90-day scale**, not the fullest tank. A 30-day tank
+  is a third, 60 is two thirds, 90 is full; the day count continues above 90.
+  There is no average line or tag; the mean appears once in the rank line.
 - **The crest is the seal seen from above.** A graphite plate with a plain
-  rank-coloured ring; the interior light is mean / 60; seven **radial clock
-  arms** light to the current rank; gold at banneret and above; the rank word
-  stays for accessibility. The arms are the user's favourite detail; keep their
-  geometry. No assets, no icon dependency.
+  rank-coloured ring; the interior light is the mean's position inside the
+  current rank; seven **radial clock arms** at 3/7/12/20/30/45/90 light to the
+  current rank; gold at banneret and above; the rank word stays for
+  accessibility. The arms are the user's favourite detail; keep their geometry.
+  No assets, no icon dependency.
 - **The app is dark-only.** The graphite/daylight palette is the only theme; it
   ignores the system light theme. The launcher is the drawn-down three-tank mark,
   not the in-app seal.
@@ -148,6 +153,11 @@ means.
 - **Existing progress.** Setup takes a past `Started on` date through the native
   date picker; the tanks and rank derive from it. The start is immutable; the
   Chronicle shows it. Prior slips are recorded with their own dates.
+- **The 90-day cell.** The tank is a squared-shoulder cell with a terminal nub;
+  the glass fills to 90 and the ladder tops at champion 90. The day count
+  continues above 90; Setup's How it works explains the model and the cap. The
+  seven etched ticks stay; the
+  launcher and crest are unchanged (ADR 0014).
 
 ## Not started
 - **Time of day.** Slips and starts need an hour and a rough minute, not seconds.
@@ -179,7 +189,8 @@ means.
 - Final rank names, the tone review and the top of the ladder.
 - The exact fall/floor and 4+ copy.
 - Habit rename; the exact carry-over/import copy.
-- Whether the top rungs are retuned.
+- Whether the top rungs are retuned; the 45–90 banneret rung is long.
+- An overflow reserve above 90: designed, **parked** 2026-12-07, not built.
 - The crisis link and locale.
 - Whether the existing-progress entry should accept a date only or a date and
   rough time (the time schema is planned).

@@ -1,10 +1,12 @@
 # Paper, glass and the seal
 
-Status: accepted 2026-12-05; refined 2026-12-06; **amended by ADR 0009** and
-**ADR 0010**. The refinement below (day counts under the glass, wax medallion,
-outlined action) was rejected after the phone comparison; ADR 0009 selects the
-Haiku shelf instead, and ADR 0010 retires Paparazzi and the stored goldens. The paper/glass material, the 60-day glass and the rank/fill model
-remain. This ADR supersedes the Home visual clauses of ADR 0007 (the gradient
+Status: accepted 2026-12-05; refined 2026-12-06; **amended by ADR 0009**,
+**ADR 0010**, **ADR 0011** (palette), **ADR 0013** (the seal’s interior is
+within-rank) and **ADR 0014** (a 90-day glass; the tank is a cell). The
+refinement below (day counts under the glass, wax medallion, outlined action)
+was rejected after the phone comparison; ADR 0009 selects the Haiku shelf
+instead, and ADR 0010 retires Paparazzi and the stored goldens. The rank/fill
+model remains; the paper material and the 60-day scale do not. This ADR supersedes the Home visual clauses of ADR 0007 (the gradient
 hero, the pip signet, the fill meter, the full-width mint action) and the
 fill/glow drawing in ADR 0005.
 
@@ -29,8 +31,8 @@ a top shadow.
 
 > The 2026-12-06 refinement below (day counts under the glass, wax medallion,
 > outlined action) was rejected after the phone comparison; ADR 0009 selects the
-> Haiku shelf. The paper/glass material, the 60-day glass and the rank model
-> remain.
+> Haiku shelf. The rank model remains; the paper material is replaced by ADR
+> 0011 and the glass is 90 days by ADR 0014.
 
 ### The material
 
@@ -46,12 +48,12 @@ a top shadow.
 
 ### The glass
 
-- The vessel is measured against the **60-day top of the ladder**, not against
-  the fullest tank and not against the rank. A 30-day tank is half a glass.
+- The vessel is measured against the **90-day scale**, not against the fullest
+  tank and not against the rank. A 30-day tank is a third of a glass.
 - One glass per tank, with the same 20dp shoulder / 4dp base: a dark glass
   field, a 14dp inner shadow at the rim, a vertical fill from glow to sage to
   moss, a 1.6dp meniscus, a specular on the inside left, and seven etched ticks
-  at 3/7/12/20/30/45/60 on the inner right edge.
+  at 3/7/12/20/30/45/90 on the inner right edge.
 - Under the shelf lip, each glass keeps a specimen label: the component name in
   Raleway at 12sp over its day count in Lora at 16sp. At 200% the name drops to
   a 7sp base and the count to a 9sp base; the full name stays in the accessible
@@ -66,14 +68,14 @@ a top shadow.
 
 - The crest is the vessel seen from above, not a separate badge. A 44dp wax
   medallion in the rank colour, with seven notches cut into the rim and lit to
-  the current rank, and a dark glass eye whose light is **mean / 60** with the
-  same meniscus. The medallion is stamped: a 1.5dp offset shadow, an inner
+  the current rank, and a dark glass eye whose light is the **mean's position in
+  the rank** (ADR 0013) with the same meniscus. The medallion is stamped: a 1.5dp offset shadow, an inner
   bevel and no outer plate.
 - Gold only at banneret and champion; rot at prisoner with a crack; sage through
   the middle. The rank word stays beside the seal. The pips are retired.
-- The rank/fill formulas remain in `record/` and the fill is still derived; the
-  seal's light is the absolute mean, not the within-rank percentage, because the
-  light is the vessel's, not a second meter.
+- The rank/fill formulas remain in `record/` and the fill is derived. ADR 0013
+  changes the seal's light to the within-rank fill: the tanks are now absolute,
+  so the seal is the only within-rank meter, not a second one.
 
 ### Type
 
@@ -116,9 +118,10 @@ a top shadow.
 ## Consequences
 
 - The vessel is honest about absolute days: a 3-day tank is a sliver beside a
-  60-day tank, which the old max-normalised glass hid.
+  90-day tank, which the old max-normalised glass hid.
 - The crest carries two facts at once: the rank (lit rim notches) and the light
-  (interior mean/60). The rank word remains the accessible signal.
+  (the mean's position in that rank). The rank word remains the accessible
+  signal.
 - The 320dp/200% caption has a documented exception to the 12sp floor; the full
   name remains in the accessible summary and the slip chooser.
 - The old fill meter is gone; the rank/fill derivation and its tests stay.
@@ -134,5 +137,6 @@ a top shadow.
 - **A gradient masthead.** It read as a website.
 - **A full-width mint CTA.** It treated a confessional action as growth
   marketing.
-- **A second meter for the within-rank fill.** The seal's light is the vessel's;
-  the rank word and rim notches carry the rung.
+- **A second meter for the within-rank fill.** Superseded by ADR 0013: once
+  the tanks became absolute, the within-rank fill is not a second meter of the
+  glass; the seal is the only one.

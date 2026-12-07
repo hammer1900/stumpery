@@ -2,7 +2,8 @@
 
 Status: accepted 2026-12-07. Amends the deletion clause of ADR 0003, the
 `setup`/`delete everything` rules of ADR 0005, the About clause of ADR 0006 and
-the rust clause of ADRs 0008, 0009 and 0011.
+the rust clause of ADRs 0008, 0009 and 0011. The glass/seal clause is amended by
+ADR 0013 (within-rank seal) and ADR 0014 (90-day glass).
 
 ## Context
 
@@ -12,7 +13,7 @@ built, the public 0.1.0 APK is out, and the two operations a record needs most
 are missing: removing one habit without touching the others, and starting from
 the date the user actually began rather than today. The model already supports
 the second — `setup` carries the start date, `Replay` anchors the tanks there,
-and the glass already caps at 60 — so only Setup had to expose it.
+and the glass already caps at 90 — so only Setup had to expose it.
 
 A tombstone was considered and rejected: a state-changing event bumps the
 schema to v3, and it would leave the deleted habit's name and history in the
@@ -55,9 +56,10 @@ file and in any export. That is the wrong shape for a sensitive record.
   name. A wrong date is corrected by deleting the vessel and creating it again.
 - The day count, tank days and rank derive from the start date. A backdated slip
   is still recorded with its own date; prior slips are not inferred.
-- The glass and the seal light stay on the 60-day scale and cap there. Above 60
-  the rank line carries the real mean, so one empty tank may not move the rank.
-  The fall copy says "The rank held." in that case.
+- The glass is a 90-day scale and caps there; the seal's light is the mean's
+  position in the rank (ADR 0013). Above 90 the rank line carries the real mean,
+  so one empty tank may not move the rank. The fall copy says "The rank held."
+  in that case.
 - The Chronicle header and its empty state show the start date, so an empty
   record no longer claims it begins with the first slip.
 
@@ -71,7 +73,7 @@ file and in any export. That is the wrong shape for a sensitive record.
 - The test suite covers delete on two vessels, the last vessel, read-only,
   corrupt, an unknown id, unknown survivor lines, a truncated tail, the seq
   after a delete and a backdated survivor; and a 300-day start, a slip after it
-  and the 60-day cap.
+  and the 90-day cap.
 - The five-state Home matrix gains the backdated champion and the two delete
   dialogs. The phone pass remains the proof; it is still owed.
 
@@ -83,5 +85,5 @@ file and in any export. That is the wrong shape for a sensitive record.
 - **Waiting for About.** About is later; the record's fundamentals are now.
 - **Entering a day count instead of a date.** A number is a claim; a date
   anchors the tanks and the Chronicle.
-- **Clamping the start to 60.** It would falsify the recorded start; the glass
+- **Clamping the start to 90.** It would falsify the recorded start; the glass
   is a scale, not a limit.

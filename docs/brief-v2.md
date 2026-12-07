@@ -28,20 +28,21 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
   rename in v2.
 - **The rank is the average of the tanks**, read against the ladder:
   `0 prisoner · 3 peasant · 7 freeman · 12 soldier · 20 squire · 30 knight ·
-  45 banneret · 60 champion`. Names and the top rungs remain provisional.
+  45 banneret · 90 champion`. Names and the top rungs remain provisional.
 - **The one-empty promise is a three-tank property.** In split with three equal
   tanks at a gate, one empty costs one rank from peasant through knight. With
   two or four or more, the fall is whatever the average says; the fall shows the
   actual before and after means. Every doc example names its tank count.
 - **All tanks empty is prisoner. The floor clamps.** No debt, scar, cooldown or
   hidden counter. Lost days are recorded, not stored as a penalty.
-- **The glass is measured against 60 days.** A 30-day tank is half a glass.
-  There is no average line or tag; the mean appears once in the rank line.
+- **The glass is a 90-day scale.** A 30-day tank is a third, 60 is two thirds,
+  90 is full; the day count continues above 90. There is no average line or tag;
+  the mean appears once in the rank line.
 - **The crest is the vessel seen from above:** a seal whose interior light is
-  mean / 60 and whose seven radial clock arms light to the current rank. Gold at banneret and
-  above; the rank word stays, so state is not carried by colour alone. The
-  rank/fill formulas remain derived; the within-rank fill is no longer a separate
-  meter.
+  the mean's position inside the current rank and whose seven radial clock arms
+  light to the current rank. Gold at banneret and above; the rank word stays, so
+  state is not carried by colour alone. The tanks are absolute; the seal is the
+  rank position, not a second meter of the glass.
 - **No daily check-in.** A day with no slip is held. The app records slips; it
   does not ask for good days.
 
@@ -65,8 +66,9 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
 ## Screens
 
 1. **Setup** — create a vessel. Split/Together rows, a required habit name, a
-   tank count 2–10, optional component names, the 4+ line, the together
-   confirmation. Cancel returns to Home when a vessel exists.
+   tank count 2–10, optional component names, the 4+ line, the How it works
+   dialog (the model and the 90-day glass), the together confirmation. Cancel
+   returns to Home when a vessel exists.
 2. **Home** — habit name, rank crest and word, the vessel in a full-width dark
    shelf, the vessel switcher (names only), History, and a filled “Record a slip”
    on the shelf.
@@ -94,15 +96,17 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
   ellipsis; 7sp base at 200% to keep the name); the full names, days, rank and
   average are one accessible summary.
 - Bundled Lora/Raleway (SIL OFL 1.1); six type styles; no tracked capitals.
-- Five Home states plus the 300-day champion and both delete dialogs are checked
-  on the phone, all in the dark identity: 360×800 knight, 320×640 200% banneret,
-  split one-empty squire, all-empty prisoner, champion. They show the near-black
-  page, the full-width graphite shelf, the day counts above the 60-day glass, the
-  component names below and the 56dp
-  clock-arm seal. There is no screenshot framework and no stored screenshots.
-- Previews cover Home 360/320 and 2/3/10 tanks, the 300-day champion, Setup,
-  Record, Fall, both delete dialogs, Chronicle, and the crest at
-  prisoner/knight/champion. The app is dark-only.
+- Five Home states plus the 90-day champion, the 60-day banneret, the Setup
+  How it works dialog and both delete dialogs are the phone matrix, all in the
+  dark identity: 360×800 knight, 320×640 200% banneret, split one-empty squire,
+  all-empty prisoner, champion. The five older states were checked; the new
+  ones are owed. They show the near-black page, the full-width graphite shelf,
+  the tank cell with the terminal nub, the day counts above the 90-day glass,
+  the component names below and the 56dp clock-arm seal. There is no screenshot
+  framework and no stored screenshots.
+- Previews cover Home 360/320 and 2/3/10 tanks, the 90-day champion, Setup,
+  the Setup How it works dialog, Record, Fall, both delete dialogs, Chronicle,
+  and the crest at prisoner/knight/champion. The app is dark-only.
 - One interim device pass on the TECNO at 360×820, dark, API 33, plus a 320dp /
   200% pass. The ADR 0004 release pass and an Android 15 edge-to-edge check are
   still owed.

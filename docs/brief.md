@@ -2,7 +2,8 @@
 
 > **Historical.** This is the v1 brief (one vessel, three tanks). The current
 > model is in [`brief-v2.md`](brief-v2.md); ADR 0006 supersedes the one-vessel,
-> three-tank and setup-once clauses. Kept for the record.
+> three-tank and setup-once clauses; ADR 0014 supersedes the 60-day ladder and
+> the tank outline. Kept for the record.
 
 Status: pivot approved and reconciled after the domain and build grills,
 2026-12-05. Pre-code. Working name; package id provisional.

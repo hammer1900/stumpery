@@ -179,6 +179,14 @@ internal fun Setup320Preview() {
     }
 }
 
+@Preview(name = "How it works", widthDp = 360, heightDp = 800, showBackground = true)
+@Composable
+internal fun HowItWorksPreview() {
+    UnhookTheme {
+        HowItWorksDialog(onDismiss = {})
+    }
+}
+
 @Preview(name = "Record a slip", widthDp = 360, heightDp = 800, showBackground = true)
 @Composable
 internal fun RecordSlipPreview() {
@@ -213,7 +221,7 @@ internal fun CrestPreview() {
         val palette = LocalUnhookPalette.current
         Row(Modifier.background(palette.shelf).padding(16.dp)) {
             Crest(light = 0.0, rank = Rank.PRISONER, modifier = Modifier.size(64.dp))
-            Crest(light = 0.58, rank = Rank.KNIGHT, modifier = Modifier.size(64.dp))
+            Crest(light = Ladder.fill(40.0, Rank.KNIGHT), rank = Rank.KNIGHT, modifier = Modifier.size(64.dp))
             Crest(light = 1.0, rank = Rank.CHAMPION, modifier = Modifier.size(64.dp))
         }
     }

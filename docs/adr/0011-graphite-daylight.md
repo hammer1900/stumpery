@@ -3,7 +3,8 @@
 Status: accepted 2026-12-07. Supersedes the palette, launcher, light-mode and
 name clauses of ADR 0009. The Haiku shelf layout — full-width shelf, day counts
 above the glass, names below, a filled on-shelf action — remains. The in-app
-seal keeps its seven radial clock arms; only its colours change.
+seal keeps its seven radial clock arms; ADR 0013 changes the interior light and
+ADR 0014 the tank outline.
 
 ## Context
 
@@ -50,9 +51,9 @@ as **unhook**. The light theme was rejected; the app stays dark.
   `#F4F5F7` mark. One path, adaptive and monochrome, legible at 48dp. No text,
   bird, chain, sunrise, gradient or gloss.
 - The in-app crest is separate: a graphite plate, a plain ring, the seven radial
-  **clock arms** and the interior light at mean / 60. The arms keep their
-  geometry; only the colours change. The launcher mark is never put inside the
-  crest.
+  **clock arms** and the interior light at the mean's position in the rank
+  (ADR 0013). The arms keep their geometry; their colours change with the
+  palette. The launcher mark is never put inside the crest.
 - Wordmark: `unhook` in Lora Medium, lowercase, converted to outlines for the
   store; no customised hook letterforms.
 
@@ -71,7 +72,7 @@ as **unhook**. The light theme was rejected; the app stays dark.
 - The three-tank mark is the launcher; the clock-arm seal is the in-app crest.
   The old glass/bird/jar concepts are retired.
 - The package id and repository are fixed; moving them later is a new install.
-- The suite remains 106 JVM tests plus the 7 buildSrc gate tests. There is no
+- The suite remains 111 JVM tests plus the 7 buildSrc gate tests. There is no
   screenshot framework; the phone is the visual proof.
 - Existing progress and per-vessel delete are separate product work (ADR 0012);
   time-of-day is still next.

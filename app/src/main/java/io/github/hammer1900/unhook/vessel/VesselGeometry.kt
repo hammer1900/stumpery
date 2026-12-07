@@ -26,20 +26,15 @@ data class TankGeometry(
 )
 
 /**
- * The vessel at one height. The drawing scales tanks against the fullest; the label is
+ * The vessel at one height. The drawing scales each tank against the 90-day glass; the label is
  * presentation and comes from the view, not from here. Layout (rows, widths) is the UI's job.
  */
 data class VesselGeometry(
     val tanks: List<TankGeometry>,
-    val average: Float,
-    val glow: Float,
-    val rank: Rank,
-    val mean: Double,
-    val maxDays: Int,
 )
 
-/** The glass is measured against the top of the ladder: 60 days is full. */
-const val VESSEL_SCALE_DAYS = 60
+/** The glass is a 90-day scale and the ladder tops at 90; the two share the same top. */
+const val VESSEL_SCALE_DAYS = 90
 
 fun computeVesselGeometry(view: VesselView): VesselGeometry {
     val scale = VESSEL_SCALE_DAYS.toFloat()
@@ -51,14 +46,7 @@ fun computeVesselGeometry(view: VesselView): VesselGeometry {
             isEmpty = tank.days == 0,
         )
     }
-    return VesselGeometry(
-        tanks = tanks,
-        average = (view.mean / scale).coerceIn(0.0, 1.0).toFloat(),
-        glow = view.fill.coerceIn(0.0, 1.0).toFloat(),
-        rank = view.rank,
-        mean = view.mean,
-        maxDays = VESSEL_SCALE_DAYS,
-    )
+    return VesselGeometry(tanks)
 }
 
 fun ReplayResult.toVesselView(): VesselView = VesselView(

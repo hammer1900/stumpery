@@ -38,7 +38,7 @@ enum class Rank(val title: String, val threshold: Int) {
     SQUIRE("squire", 20),
     KNIGHT("knight", 30),
     BANNERET("banneret", 45),
-    CHAMPION("champion", 60),
+    CHAMPION("champion", 90),
     ;
 
     val next: Rank?
@@ -47,6 +47,9 @@ enum class Rank(val title: String, val threshold: Int) {
 
 object Ladder {
     val rungs: List<Rank> = Rank.entries
+
+    /** The top of the ladder: the threshold at which the last rung begins. */
+    val topDays: Int get() = Rank.CHAMPION.threshold
 
     /** The highest rung whose threshold is at or below the day count. */
     fun rankForDays(days: Int): Rank = rungs.last { it.threshold <= days.coerceAtLeast(0) }
