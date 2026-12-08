@@ -89,10 +89,12 @@ is immutable.
 ## Store channels
 
 - **GitHub releases:** live, 0.1.0.
-- **Orion:** the JSON, the 512 icon and the six screenshots are prepared in
-  `docs/orion-submission.json`, `docs/images/` and `fastlane/`. The status bar
-  is cropped; the phone pass on Android 15/16 is still owed. Do not submit
-  without asking. `releaseKeyword` is `"apk"`.
+- **Orion:** submitted 2026-12-08 from the Orion Store app as #4266
+  (`Approval pending`). The earlier hand-filed #4226 is closed as superseded.
+  The JSON, the 512 icon and six screenshots live in
+  `docs/orion-submission.json`, `docs/images/` and `fastlane/`; the status bar
+  is cropped and `releaseKeyword` is `"apk"`. The phone pass on Android 15/16
+  is still owed.
 - **F-Droid:** the fastlane title, descriptions, icon, changelog and phone
   screenshots are prepared. Application after the repository has a public
   history; do not promise a date.

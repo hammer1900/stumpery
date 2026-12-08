@@ -1,7 +1,7 @@
 [
   {
     "id": "unhook",
-    "name": "unhook",
+    "name": "Unhook",
     "description": "Unhook. The quiet record of the days you stay away. One vessel per thing you stay away from, tanks for each app, drink or source; a slip empties one tank and the rank is the average. The glass fills to 90 days. No account, no network, no analytics.",
     "icon": "https://raw.githubusercontent.com/hammer1900/unhook/main/fastlane/metadata/android/en-US/images/icon.png",
     "version": "Latest",
@@ -13,7 +13,7 @@
     "gitlabDomain": "",
     "releaseKeyword": "apk",
     "packageName": "io.github.hammer1900.unhook",
-    "category": "Utility",
+    "category": "Health",
     "platform": "Android",
     "size": "8.2 MB",
     "author": "hammer1900",
