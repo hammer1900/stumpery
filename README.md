@@ -92,6 +92,11 @@ JDK 17 (or a newer JDK targeting 17) and Android SDK platform 36.
 
 The record, rank and storage decisions are in [`docs/adr/`](docs/adr/); the model is in [`docs/brief-v2.md`](docs/brief-v2.md); the current state is in [`docs/state.md`](docs/state.md). The release key is at `~/.android/unhook.jks`; without `~/.android/unhook-signing.properties` the release variant is unsigned, which is what F-Droid wants.
 
+## Also
+
+[ChatSweep](https://github.com/hammer1900/chatsweep) — a WhatsApp media cleaner
+for Android that shows where the storage went.
+
 ## Status
 
 Version 0.1.0 is on GitHub. The package id is `io.github.hammer1900.unhook`. The licence is GPL-3.0-or-later; see [`LICENSE`](LICENSE).
