@@ -143,9 +143,32 @@ means.
   network path. The gate forbids `INTERNET`.
 - **The public repository is generic.** Fixtures, screenshots and commits use
   neutral names; the motivating case stays private.
+- **The public page follows the app's words.** Topics are `android, android-app,
+  apk, foss, open-source, kotlin, jetpack-compose, offline, privacy, sideload,
+  day-counter, habits`; not `habit-tracker` (promises targets/check-ins),
+  `digital-detox` (narrows the habit, and "detox" is an efficacy word),
+  `self-control`, nor health/recovery topics. About: “A quiet Android record of
+  the habits you are stepping away from. Offline; no ads, no analytics, no
+  accounts. Kotlin + Jetpack Compose. GPL-3.0-or-later.” The README's Privacy
+  line carries the same three negatives so About cannot outrun it.
+- **Every public claim is checkable.** SHA-256
+  `9705a6f9…2fb88b` (the v0.1.0 asset) is the primary APK check; `apksigner` is
+  optional because it needs the SDK. "Signed" means the author key, not a store
+  review. No "never leaves the device", "100% private" or efficacy wording.
+- **No demo GIF.** It stages the slip, and undo is a mechanic, not a proof. The
+  six screenshots carry the page. CONTRIBUTING and an issue template wait until
+  there are contributors.
 
 ## Built
 
+- **The public page.** 2026-12-10: README rebuilt with three badges, a Download
+  line, a screenshot table, a worked Install section (SHA-256 plus optional
+  `apksigner`), a Questions section and one privacy line the other surfaces
+  inherit ("no ads, no analytics, no accounts"). `docs/index.html` is the
+  landing page (legacy Pages from `main:/docs`), `docs/images/og.png` the
+  1280×640 preview. Asset paths stay relative because the site lives under
+  `/unhook/`. The page is a Hallmark Workbench build on the app's own graphite
+  tokens; it says nothing the app cannot back.
 - **Per-vessel delete.** The habit and all its tanks/rank/Chronicle are deleted
   as one object from the switcher, with a confirmation that names the habit. The
   last vessel is delete-everything and needs the habit name typed. A read-only
@@ -161,13 +184,16 @@ means.
 
 ## Not started
 - **Time of day.** Slips and starts need an hour and a rough minute, not seconds.
-  The rank stays daily; the future tank motion uses elapsed time. This needs a
-  schema v3.
+  Day counts run from elapsed time since the slip/start time, not calendar
+  midnight — e.g. Monday 15:00 to Tuesday 15:00 is 1 day; 23:50 to 00:10 is
+  still 0. The rank stays daily; the future tank motion uses elapsed time. This
+  needs a schema v3.
 - **About / settings:** export (a file, not a backup; no import), delete
   everything with a typed confirmation and a read-only path, crisis resources,
   privacy, licence, version.
-- **Habit rename.** The v2 habit name is permanent; Setup says so. Rename comes
-  later.
+- **Habit rename.** The v2 habit name is permanent today; Setup says so. Rename
+  of the habit and of tank names at any time is now on the Next list (item 5);
+  until it lands, `GLOSSARY.md`, ADR 0006 and the Setup copy still say permanent.
 - **Setup/Chronicle device shots, the 320dp/200% pass, and the ADR 0004 release
   pass.** The TECNO is API 33; an API 35/36 edge-to-edge check is still owed.
 - **Release signing.** `~/.android/unhook.jks` and
@@ -182,14 +208,25 @@ means.
 
 ## Next
 
-1. Plan the time-of-day schema v3 and the continuous tank fill/motion.
+1. Plan the time-of-day schema v3 and the continuous tank fill/motion. General
+   rule: days counted from elapsed time since the slip/start time, not calendar
+   midnight (Monday 15:00 to Tuesday 15:00 is 1 day; 23:50 to 00:10 is still 0).
 2. Build About: export, delete-everything, crisis link, privacy, licence, version.
 3. In-app user feedback channel (chatsweep has one; port the pattern).
 4. Record-a-slip dialog container polish; vessel emptiness with 3 or fewer tanks.
-5. Chronicle placement: out of the menu, onto the habit/Home screen with the tanks. The menu entry confuses.
-6. Average relapse interval, derived from the chronicle per vessel. Needs a definition first: what counts, over what window, and where it shows.
-7. Mandatory slip reason: every slip needs a non-empty reason before it registers. Garbage allowed, empty not.
-8. The `0.1.0` release is live and Orion submission #4266 is filed. Finish the
+5. **Rename the habit and any tank at any time.** Not only at setup: the vessel's
+   name and each tank's name become editable from Home/the switcher. Tanks already
+   have `tankRenamed` and `RecordRepository.rename`; the habit adds one
+   append-only `habitRenamed` kind on the v2 envelope (no schema bump; older
+   builds keep an unknown line verbatim and show the old name). Rename stays
+   cosmetic: no rank, date, day count or Chronicle entry changes; the current
+   name is shown on Home, the switcher and the Chronicle head. Setup's "the name
+   is permanent" copy goes when this lands. Needs the two-grill pass first
+   (event shape, whether the setup line stays as the fallback, read-only file).
+6. Chronicle placement: out of the menu, onto the habit/Home screen with the tanks. The menu entry confuses.
+7. Average relapse interval, derived from the chronicle per vessel. Needs a definition first: what counts, over what window, and where it shows.
+8. Mandatory slip reason: every slip needs a non-empty reason before it registers. Garbage allowed, empty not.
+9. The `0.1.0` release is live and Orion submission #4266 is filed. Finish the
    phone pass, track the Orion approval, and apply to F-Droid.
 
 ## Open decisions
