@@ -105,8 +105,9 @@ is immutable.
 ## Store channels
 
 - **GitHub releases:** live, 0.1.0.
-- **Orion:** submitted 2026-12-08 from the Orion Store app as #4266
-  (`Approval pending`). The earlier hand-filed #4226 is closed as superseded.
+- **Orion:** submitted 2026-12-08 from the Orion Store app as #4266; approved
+  and closed the same day (label `approved`) and live in the catalogue. The
+  earlier hand-filed #4226 is closed as superseded.
   The JSON, the 512 icon and six screenshots live in
   `docs/orion-submission.json`, `docs/images/` and `fastlane/`; the status bar
   is cropped and `releaseKeyword` is `"apk"`. The phone pass on Android 15/16
