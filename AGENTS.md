@@ -27,6 +27,22 @@ rename are not built; the release path is built (`0.1.0`). The release device
 pass is owed. Detail: [`docs/state.md`](docs/state.md);
 model: [`docs/brief-v2.md`](docs/brief-v2.md).
 
+## Grill policy
+
+- User instruction 2026-12-10, overrides `../AGENTS.md` sub-agent default for
+  this app: no local grill agents. Two web-only grillers — Qwen
+  (domain/UX/scope) and DeepSeek (build/Android-mechanics). Prompts are
+  dropped in chat, self-contained (they have no repo access: same context
+  block, per-agent job card); the user couriers prompts and pastes answers
+  back. Run only when the user explicitly asks.
+- The local skill's moves live in the prompt template, not in agents: ask the
+  whole frontier in one round, recommendations in ❓/➡️ form worded so "yes"
+  accepts, facts verified locally against the repo (never taken from the web
+  on faith), decisions left to the user. The rounds loop runs here: prompt →
+  pasted answers → local reconcile (keep what's solid, push back with
+  evidence) → decisions recorded in `docs/state.md` (+ glossary/ADRs as
+  touched) → next round. All local work and all building stays here.
+
 ## Local workspace
 
 - The checkout is this repository (`unhook`). Run sessions and builds here; do
