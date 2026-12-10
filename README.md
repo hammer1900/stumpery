@@ -2,12 +2,24 @@
 
 **The quiet record of the days you stay away.**
 
-One vessel for each thing you are stepping away from. Each tank is one app, drink or source. A slip empties one tank and leaves the others; the rank is the average.
+An Android app that keeps one record for each habit you are stepping away from. One vessel per habit, a tank for each of its parts, a rank that is their average.
+
+[![Release](https://img.shields.io/github/v/release/hammer1900/unhook?label=release)](https://github.com/hammer1900/unhook/releases/latest)
+[![License](https://img.shields.io/github/license/hammer1900/unhook?label=license)](LICENSE)
+[![Platform](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](#install)
+
+[**Download the latest APK**](https://github.com/hammer1900/unhook/releases/latest)
+· Android 8.0+ · 8.6 MB · signed
 
 <p align="center">
-  <img src="docs/images/01-vessel.png" width="230" alt="A Social media detox vessel at knight, with four tanks: Instagram 32 days, TikTok 30, X 28 and YouTube 30.">
-  <img src="docs/images/03-ninety-days.png" width="230" alt="A Sobriety vessel at champion: five tanks at 90 days, the crest ringed in gold.">
+  <img src="docs/images/03-ninety-days.png" width="300" alt="A Sobriety vessel at champion: five tanks at 90 days, the crest ringed in gold.">
 </p>
+
+## What it looks like
+
+| A vessel | A slip | The chronicle |
+| --- | --- | --- |
+| ![A split vessel at knight](docs/images/01-vessel.png) | ![The fall after a slip](docs/images/02-slip.png) | ![The chronicle](docs/images/04-chronicle.png) |
 
 ## The vessel
 
@@ -17,19 +29,11 @@ Each tank keeps its own count above the glass. The rank under the name is the av
 
 ## The slip
 
-<p align="center">
-  <img src="docs/images/02-slip.png" width="320" alt="The fall screen after a slip on Chocolate: knight to soldier, 40 days lost, 16.7 days average, undo open for 58 seconds.">
-</p>
-
 A slip empties one tank. The other tanks keep their days, so one bad evening does not erase the whole record. The rank falls to what the new average says.
 
 The fall screen shows the tank, the days it took and the rank before and after. Undo stays open for a minute. A slip on an already empty tank is written down and moves no rank.
 
 ## The record
-
-<p align="center">
-  <img src="docs/images/04-chronicle.png" width="320" alt="The Sugar chronicle: Chocolate lost 40 days and fell from knight to soldier, Soda held the rank at soldier, Candy fell from freeman to peasant.">
-</p>
 
 Each vessel keeps its own chronicle, newest first: the date, the tank, the days lost, and the rank before and after. A slip recorded with a past date is written at that date and the chronicle is recomputed. An undo removes the entry. Nothing is stored as a streak; the chronicle is read from the log each time.
 
@@ -76,9 +80,56 @@ All tanks empty is prisoner. The floor clamps; nothing is carried as debt, scar 
 - No debt, scar, cooldown or hidden penalty at the floor.
 - No plant, illustration pack, branch rig, Rive, Lottie or 3D.
 
+## Questions
+
+**Does it need the internet or any permissions?**
+No. The app has no `INTERNET` permission and asks for no runtime permissions. The record is one local file.
+
+**What does it cost?**
+Nothing. No ads, no analytics, no accounts. GPL-3.0-or-later.
+
+**What happens to my record if I uninstall or change phones?**
+The record is one local file in the app's private storage, with no backup. Uninstalling removes it; a new phone starts a new one.
+
+**What happens when I slip?**
+A slip empties one tank. In split, the other tanks keep their days and the rank falls to the new average. In together, a slip empties the vessel and the rank is prisoner.
+
+**Why are there no ready-made habits?**
+There are no built-in habits. You name the habit and its parts.
+
+**Is this treatment? Will it help me quit?**
+It is a record and a title, not medical advice. It does not treat, cure or prescribe.
+
+**Where do I report a bug or a wording problem?**
+Open an issue at [github.com/hammer1900/unhook/issues](https://github.com/hammer1900/unhook/issues). Issues are public; please keep personal details out.
+
 ## Privacy
 
-The record is one local event log in the app's private storage. The app has no `INTERNET` permission and asks for no runtime permissions, so it cannot send the record anywhere. The log is not encrypted; the device lock and the app sandbox are the boundary. There is no import.
+The record is one local event log in the app's private storage. The app has no `INTERNET` permission and asks for no runtime permissions, so it cannot send the record anywhere. There are no ads, no analytics and no accounts. The log is not encrypted; the device lock and the app sandbox are the boundary. There is no import.
+
+## Install
+
+Download the signed APK from the
+[latest release](https://github.com/hammer1900/unhook/releases/latest).
+Android 8.0 or newer; no Play Store, no account.
+
+The release is signed by `CN=unhook`. Check the download against the SHA-256 published with it:
+
+```sh
+sha256sum unhook-v0.1.0-release.apk
+# 9705a6f94588a973d8e677ab2615c5e7ad1ce1ba7acdeedd1a7eb715902fb88b
+```
+
+With the Android SDK build tools you can also check the certificate:
+
+```sh
+apksigner verify --print-certs unhook-v0.1.0-release.apk
+# Signer #1 certificate DN: CN=unhook, OU=Android, O=hammer1900
+```
+
+Signed means the same author key signed this APK as the previous release. It is not a store review and not a safety guarantee. Android will ask you to allow installs from your browser or file manager; that prompt is Android's, not a permission the app asks for.
+
+A local `assembleRelease` without `~/.android/unhook-signing.properties` produces an unsigned APK, so `apksigner verify` will fail as expected.
 
 ## Building
 

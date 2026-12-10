@@ -32,3 +32,6 @@ google-services.json
 # Local design/device artifacts
 design/local/
 design/mocks/
+
+# Hallmark lint output
+docs/.hallmark/

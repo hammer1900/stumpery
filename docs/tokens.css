@@ -1,0 +1,63 @@
+@font-face {
+  font-family: "Lora";
+  src: url("./fonts/lora.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Raleway";
+  src: url("./fonts/raleway.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  /* Scale */
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px;
+  --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
+  --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem;
+  --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display: clamp(2.4rem, 3.6vw + 0.6rem, 4rem);
+  --text-display-s: clamp(2.1rem, 2.6vw + 0.9rem, 3.1rem);
+  --text-section: clamp(1.9rem, 2.2vw + 0.9rem, 2.9rem);
+  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
+  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  /* Canvas */
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px;
+  --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --nav-h: 72px;
+  --z-base: 1; --z-raised: 10; --z-sticky-nav: 300;
+  /* Graphite and daylight, the app's palette */
+  --color-paper: #131315;
+  --color-paper-2: #1d1d20;
+  --color-paper-3: #222227;
+  --color-shelf: #08080a;
+  --color-ink: #ecedef;
+  --color-ink-2: #d3dce6;
+  --color-muted: #a5a6ad;
+  --color-rule: #35353b;
+  --color-rule-2: #44444c;
+  --color-accent: #9db4cc;
+  --color-accent-hover: #b4c8de;
+  --color-accent-ink: #10151b;
+  --color-gold: #d9b45c;
+  --color-focus: var(--color-accent);
+  /* Type */
+  --font-display: "Lora", Georgia, "Times New Roman", serif;
+  --font-body: "Raleway", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --display-weight: 500;
+  --tracking-display: -0.02em;
+  /* Surfaces */
+  --radius-card: 10px; --radius-pill: 6px;
+  --rule-hair: 1px;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
