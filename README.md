@@ -12,14 +12,14 @@ An Android app that keeps one record for each habit you are stepping away from. 
 · Android 8.0+ · 8.6 MB · signed
 
 <p align="center">
-  <img src="docs/images/03-ninety-days.png" width="300" alt="A Sobriety vessel at champion: five tanks at 90 days, the crest ringed in gold.">
+  <img src="docs/images/03-ninety-days.png" width="260" alt="A Sobriety vessel at champion: five tanks at 90 days, the crest ringed in gold.">
 </p>
 
 ## What it looks like
 
 | A vessel | A slip | The chronicle |
 | --- | --- | --- |
-| ![A split vessel at knight](docs/images/01-vessel.png) | ![The fall after a slip](docs/images/02-slip.png) | ![The chronicle](docs/images/04-chronicle.png) |
+| <img src="docs/images/01-vessel.png" width="200" alt="A split vessel at knight"> | <img src="docs/images/02-slip.png" width="200" alt="The fall after a slip"> | <img src="docs/images/04-chronicle.png" width="200" alt="The chronicle"> |
 
 ## The vessel
 
