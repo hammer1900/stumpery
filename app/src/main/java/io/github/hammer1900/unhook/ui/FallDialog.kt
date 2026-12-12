@@ -16,11 +16,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.SpanStyle
@@ -30,35 +25,20 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.hammer1900.unhook.record.ReplayResult
 import io.github.hammer1900.unhook.record.SlipRecord
-import io.github.hammer1900.unhook.record.UndoWindow
 import io.github.hammer1900.unhook.ui.theme.LocalUnhookPalette
 import io.github.hammer1900.unhook.vessel.formatDays
 import io.github.hammer1900.unhook.vessel.toVesselView
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import kotlinx.coroutines.delay
 
-/** The fall: the loss as the title, the held days, the new rank, the vessel now, and the undo. */
+/** The fall: the loss as the title, the held days, the new rank and the vessel now. */
 @Composable
 fun FallDialog(
     state: ReplayResult,
     slip: SlipRecord,
     onDismiss: () -> Unit,
-    onUndo: () -> Unit,
 ) {
     val palette = LocalUnhookPalette.current
-    var now by remember(slip.id) { mutableLongStateOf(System.currentTimeMillis()) }
-
-    LaunchedEffect(slip.id) {
-        while (UndoWindow.isOpen(slip.ts, System.currentTimeMillis())) {
-            now = System.currentTimeMillis()
-            delay(500L)
-        }
-        now = System.currentTimeMillis()
-    }
-
-    val open = UndoWindow.isOpen(slip.ts, now)
-    val remaining = ((slip.ts + UndoWindow.DURATION_MILLIS - now).coerceAtLeast(0L) / 1000L).toInt()
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -73,16 +53,7 @@ fun FallDialog(
         },
         text = { FallContent(state = state, slip = slip) },
         confirmButton = {
-            if (open) {
-                DialogAction(label = "Undo (${remaining}s)", onClick = onUndo, emphasised = true)
-            } else {
-                DialogAction(label = "Done", onClick = onDismiss)
-            }
-        },
-        dismissButton = {
-            if (open) {
-                DialogAction(label = "Keep it", onClick = onDismiss)
-            }
+            DialogAction(label = "Done", onClick = onDismiss)
         },
     )
 }

@@ -24,7 +24,6 @@ import io.github.hammer1900.unhook.record.RecordLoad
 import io.github.hammer1900.unhook.record.RecordRepository
 import io.github.hammer1900.unhook.record.ReplayResult
 import io.github.hammer1900.unhook.record.SlipRecord
-import io.github.hammer1900.unhook.record.UndoWindow
 import io.github.hammer1900.unhook.ui.theme.LocalUnhookPalette
 import io.github.hammer1900.unhook.ui.theme.UnhookTheme
 import java.time.LocalDate
@@ -125,22 +124,6 @@ fun UnhookApp(repository: RecordRepository, refreshSignal: Int) {
         }
     }
 
-    fun undo(state: ReplayResult, slip: SlipRecord) {
-        overlay = Overlay.None
-        write {
-            withContext(Dispatchers.IO) {
-                repository.undo(
-                    vesselId = state.vesselId,
-                    slipId = slip.id,
-                    date = today,
-                    today = today,
-                    ts = System.currentTimeMillis(),
-                )
-            }
-            reload()
-        }
-    }
-
     fun renameSelected(vesselId: String, habitName: String, tankNames: Map<Int, String>) {
         write {
             withContext(Dispatchers.IO) {
@@ -175,14 +158,6 @@ fun UnhookApp(repository: RecordRepository, refreshSignal: Int) {
         val chosen = ready.vessels.firstOrNull { it.vesselId == selectedId }
             ?: ready.vessels.maxByOrNull { it.lastEventSeq }
         if (chosen != null && chosen.vesselId != selectedId) selectedId = chosen.vesselId
-
-        if (overlay == Overlay.None) {
-            val active = latestReopenableSlip(ready.vessels, System.currentTimeMillis())
-            if (active != null) {
-                selectedId = active.first.vesselId
-                overlay = Overlay.Fall(active.first, active.second)
-            }
-        }
     }
 
     val vessels = (load as? RecordLoad.Ready)?.vessels.orEmpty()
@@ -283,7 +258,6 @@ fun UnhookApp(repository: RecordRepository, refreshSignal: Int) {
                 state = current.state,
                 slip = current.slip,
                 onDismiss = { overlay = Overlay.None },
-                onUndo = { undo(current.state, current.slip) },
             )
             is Overlay.AlreadyDark -> AlreadyDarkDialog(
                 state = current.state,
@@ -309,18 +283,6 @@ private fun selectedVessel(load: RecordLoad?, selectedId: String?): ReplayResult
     return vessels.firstOrNull { it.vesselId == selectedId }
         ?: vessels.maxByOrNull { it.lastEventSeq }
 }
-
-/**
- * The fall that may reopen after process death. An already-dark slip is logged and must not
- * reopen a fall; only a real fall inside the undo window is restored.
- */
-internal fun latestReopenableSlip(
-    vessels: List<ReplayResult>,
-    now: Long,
-): Pair<ReplayResult, SlipRecord>? = vessels
-    .flatMap { vessel -> vessel.slips.map { vessel to it } }
-    .filter { !it.second.alreadyDark && UndoWindow.isOpen(it.second.ts, now) }
-    .maxByOrNull { it.second.ts }
 
 @Composable
 private fun ErrorDialog(message: String, onDismiss: () -> Unit) {

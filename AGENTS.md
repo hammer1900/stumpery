@@ -122,7 +122,7 @@ is immutable.
 ## Code map
 
 - `record/` — `Event`/`EventData`, the `Rank` ladder table, `EventCodec`,
-  `EventLogFile`, `Replay`, `RecordRepository`, `UndoWindow`, `AverageDaysHeld`.
+  `EventLogFile`, `Replay`, `RecordRepository`, `AverageDaysHeld`.
 - `vessel/` — pure `VesselGeometry`, display names and the accessible summary.
 - `ui/` — theme and bundled type, seal crest, 90-day cell glass, Home, Setup,
   Rename, Record/Fall, Chronicle, notices, previews, the app shell.
@@ -158,8 +158,8 @@ is immutable.
   screen.
 - The habit name is stored once in setup and changed by an append-only
   `habitRenamed`; the rank is derived; the chronicle is derived at each slip
-  date. A late slip recomputes it, an undo removes the slip.
-  Do not store a rank or a streak.
+  date. A late slip recomputes it; a slip is confirmed with Yes/No before it is
+  written, and there is no in-app undo. Do not store a rank or a streak.
 - Day count: the anchor day is 0; the next day is 1. A slip on the anchor day
   held 0.
 - Champion fill is 1. Promotion resets the new rung to 0; each rung starts dark.

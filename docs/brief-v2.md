@@ -73,10 +73,10 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
    shelf, the vessel switcher (names only), the Chronicle row, and a filled
    “Record a slip” on the shelf.
 3. **Record a slip** — tank, date (today by default, no future, retroactive
-   allowed), confirm, then the fall or the already-dark confirmation. The fall
-   names the habit, the tank, the lost days crossed out, the date, before/after
-   means, the vessel now, and the sixty-second undo. The undo is restored from
-   the persisted `ts` if the app returns within the window.
+   allowed), then "Are you sure?" with Yes and No. Nothing is written until Yes.
+   Then the fall or the already-dark result: the habit, the tank, the lost days
+   crossed out, the date, before/after means, the vessel now. There is no in-app
+   undo; an older `slipUndone` line still replays.
 4. **Chronicle** — per vessel, newest first: date, tank, lost days crossed out,
    rank before and after; an already-dark entry says the rank held. Derived;
    a late slip recomputes it; an undone slip disappears.
@@ -132,8 +132,7 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
 - A future v3 line is read-only, exportable and deletable.
 - The five Home states are checked on the phone; the device pass is interim; the
   release pass is owed.
-- The Chronicle is per vessel, newest first, and recomputes after a late slip or
-  undo.
+- The Chronicle is per vessel, newest first, and recomputes after a late slip.
 - No private-case wording in docs, fixtures, screenshots or commits.
 
 ## Open

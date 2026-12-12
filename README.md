@@ -31,11 +31,11 @@ Each tank keeps its own count above the glass. The rank under the name is the av
 
 A slip empties one tank. The other tanks keep their days, so one bad evening does not erase the whole record. The rank falls to what the new average says.
 
-The fall screen shows the tank, the days it took and the rank before and after. Undo stays open for a minute. A slip on an already empty tank is written down and moves no rank.
+The fall screen shows the tank, the days it took and the rank before and after. Nothing is written until you answer Yes to “Are you sure?”. A slip on an already empty tank is written down and moves no rank.
 
 ## The record
 
-Each vessel keeps its own chronicle, newest first: the date, the tank, the days lost, and the rank before and after. At its foot it shows the average days held — the lost days summed and divided by the number of slips. A slip recorded with a past date is written at that date and the chronicle is recomputed. An undo removes the entry. Nothing is stored as a streak; the chronicle is read from the log each time.
+Each vessel keeps its own chronicle, newest first: the date, the tank, the days lost, and the rank before and after. At its foot it shows the average days held — the lost days summed and divided by the number of slips. A slip recorded with a past date is written at that date and the chronicle is recomputed. There is no in-app undo; the confirmation comes before the write. Nothing is stored as a streak; the chronicle is read from the log each time.
 
 ## The start
 

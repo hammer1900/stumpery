@@ -43,7 +43,7 @@ About/export and time-of-day are not built. 0.2.0 is built and not tagged.
 | Version | `0.1.0`, versionCode 1, tagged `v0.1.0`; GitHub release live |
 | Schema | v2; v1 migrates on read; future v3 is read-only |
 | Base | `cortinico/kotlin-android-template` @ `8270dd1…` |
-| Tests | 135 JVM tests; 7 buildSrc gate tests |
+| Tests | 131 JVM tests; 7 buildSrc gate tests |
 
 ## What exists
 
@@ -56,8 +56,8 @@ About/export and time-of-day are not built. 0.2.0 is built and not tagged.
 - `record/`: `Event`/`EventData` (v2 setup with a habit name), the `Rank` ladder,
   `EventCodec` (v1 migration, mixed versions, unknown kinds verbatim), the
   atomic `EventLogFile`, `Replay.deriveAll` (grouped by vessel), the
-  `RecordRepository` (setup appends; every operation takes a `vesselId`), and
-  `UndoWindow`.
+  `RecordRepository` (setup appends; every operation takes a `vesselId`) and
+  `AverageDaysHeld`.
 - `vessel/`: pure `VesselGeometry`, display names with duplicate ordinals and the
   accessible summary.
 - `ui/`: near-black page, bundled Lora/Raleway, 90-day cell glass with a terminal
@@ -90,7 +90,7 @@ About/export and time-of-day are not built. 0.2.0 is built and not tagged.
   Haiku and Palette builds on the TECNO (360×820, dark, API 33) with the same
   generated eight-vessel record. The layout was chosen then; the identity moved
   to graphite/daylight on 2026-12-07. The phone is not live. The 90-day cell,
-  the 10-tank/320dp layout, the seal's 1/45 banneret step, the fall and undo,
+  the 10-tank/320dp layout, the seal's 1/45 banneret step, the fall dialog,
   TalkBack and the 320dp/200% pass were owed at that date.
 - **Phone pass 2026-12-12, TECNO KJ6 (Android 13, 360×820, dark, gesture nav),
   USB debugging, generated log only.** Checked on the device: Home with the
@@ -103,7 +103,7 @@ About/export and time-of-day are not built. 0.2.0 is built and not tagged.
   covered Save on Rename (`imePadding` on the shell). The real log was backed up,
   replaced by the generated one and restored byte for byte. Still owed: the five
   older Home states re-checked after the shelf change, the Rename screen with the
-  keyboard at 200% text, the seal's 1/45 banneret step, fall and undo, TalkBack,
+  keyboard at 200% text, the seal's 1/45 banneret step, the fall dialog, TalkBack,
   and API 35/36 edge-to-edge (the TECNO is 33).
 
 ## The rule
@@ -179,8 +179,8 @@ means.
   `9705a6f9…2fb88b` (the v0.1.0 asset) is the primary APK check; `apksigner` is
   optional because it needs the SDK. "Signed" means the author key, not a store
   review. No "never leaves the device", "100% private" or efficacy wording.
-- **No demo GIF.** It stages the slip, and undo is a mechanic, not a proof. The
-  six screenshots carry the page. CONTRIBUTING and an issue template wait until
+- **No demo GIF.** It stages the slip, and the confirmation is a mechanic, not a
+  proof. The six screenshots carry the page. CONTRIBUTING and an issue template wait until
   there are contributors.
 
 ## Built
@@ -205,9 +205,9 @@ means.
   bump; ADR 0015); the Chronicle row moved from the switcher onto the Home shelf;
   "Average days held" at the foot of the Chronicle (sum of lost days over the slip
   count, all time); the slip dialog drops the tank chooser for one tank and stops
-  stretching at two or three, and its confirm reads "Record the slip"; the fall
-  and already-dark dialogs say "Keep it" / "Done", so closing is not read as a
-  cancel. 135 JVM tests.
+  stretching at two or three, and "Record the slip" leads to one plain question —
+  "Are you sure?" Yes writes, No closes — with no timer and no in-app undo. The
+  fall and already-dark dialogs are results with a single "Done". 131 JVM tests.
 - **The 90-day cell.** The tank is a squared-shoulder cell with a terminal nub;
   the glass fills to 90 and the ladder tops at champion 90. The day count
   continues above 90; Setup's How it works explains the model and the cap. The

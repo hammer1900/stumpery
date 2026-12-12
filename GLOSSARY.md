@@ -90,9 +90,9 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007/0008/0009).
 - **Event log** — the JSONL file that is the source of truth. It is append-only
   except for delete-everything and per-vessel delete, which rewrite it. One
   file holds every vessel; events carry `vesselId`. See ADR 0003/0006.
-- **Undo** — the sixty-second window after a slip. The undo appends a
-  `slipUndone` event; the original line stays, but replay ignores the slip. The
-  window is restored from the persisted `ts` on load.
+- **Undo** — historical. The sixty-second window was removed in 0.2.0 in favour
+  of a Yes/No confirmation before the slip is written. A `slipUndone` line from an
+  older build still removes its slip on replay; nothing in the app writes one now.
 - **Day** — the user's local calendar date, stored as an ISO `LocalDate`. It is
   never derived from an instant at render time. The anchor day is 0; the next day
   is 1.

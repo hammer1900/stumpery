@@ -210,7 +210,5 @@ class EventCodecTest {
         val event = TestEvents.slip("s", day(3), 0, 1, ts = 1_000_000L)
         val decoded = codec.decodeLine(codec.encode(event)) as DecodedLine.Known
         assertEquals(1_000_000L, decoded.event.ts)
-        assertTrue(UndoWindow.isOpen(decoded.event.ts, 1_059_000L))
-        assertFalse(UndoWindow.isOpen(decoded.event.ts, 1_060_000L))
     }
 }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +39,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** Record a slip: one tank, a date (today by default, never future), then confirm. */
+/** Record a slip: one tank, a date (today by default, never future), then Yes/No. */
 @Composable
 fun RecordSlipDialog(
     state: ReplayResult,
@@ -51,11 +52,22 @@ fun RecordSlipDialog(
     var draft by remember {
         mutableStateOf(SlipDraft(state.tanks.first().id, today))
     }
+    var confirming by remember { mutableStateOf(false) }
+
+    if (confirming) {
+        ConfirmSlipDialog(
+            tankName = state.tanks.first { it.id == draft.tankId }.displayName(state.tanks),
+            busy = busy,
+            onNo = onDismiss,
+            onYes = { onRecord(draft.tankId, draft.date) },
+        )
+        return
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = palette.surface,
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(24.dp),
         title = {
             Text(
                 text = "Record a slip",
@@ -74,13 +86,49 @@ fun RecordSlipDialog(
         confirmButton = {
             DialogAction(
                 label = "Record the slip",
-                onClick = { onRecord(draft.tankId, draft.date) },
+                onClick = { confirming = true },
                 enabled = !busy,
                 emphasised = true,
             )
         },
         dismissButton = {
             DialogAction(label = "Cancel", onClick = onDismiss)
+        },
+    )
+}
+
+/** The one thing the app asks before it writes: are you sure? Yes or No. */
+@Composable
+private fun ConfirmSlipDialog(
+    tankName: String,
+    busy: Boolean,
+    onNo: () -> Unit,
+    onYes: () -> Unit,
+) {
+    val palette = LocalUnhookPalette.current
+    AlertDialog(
+        onDismissRequest = onNo,
+        containerColor = palette.surface,
+        shape = RoundedCornerShape(24.dp),
+        title = {
+            Text(
+                text = "Are you sure?",
+                style = MaterialTheme.typography.headlineMedium,
+                color = palette.text,
+            )
+        },
+        text = {
+            Text(
+                text = "This empties $tankName. The rank may fall.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = palette.text,
+            )
+        },
+        confirmButton = {
+            DialogAction(label = "Yes", onClick = onYes, enabled = !busy, emphasised = true)
+        },
+        dismissButton = {
+            DialogAction(label = "No", onClick = onNo)
         },
     )
 }

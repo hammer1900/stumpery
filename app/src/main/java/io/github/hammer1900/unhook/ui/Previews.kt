@@ -202,7 +202,7 @@ internal fun RecordSlipPreview() {
 internal fun FallPreview() {
     val state = previewState(listOf(0, 30, 30))
     UnhookTheme {
-        FallDialog(state, previewSlip(), onDismiss = {}, onUndo = {})
+        FallDialog(state, previewSlip(), onDismiss = {})
     }
 }
 
