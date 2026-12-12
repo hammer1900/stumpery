@@ -13,8 +13,9 @@ in `../AGENTS.md`. They are not repeated here.
   `unhook`. All three are fixed for the release.
 - Repo: <https://github.com/hammer1900/unhook> · GPL-3.0-or-later ·
   minSdk 26, compile/target SDK 36.
-- Version `0.1.0` (versionCode 1), tagged `v0.1.0`; GitHub release live.
-  0.2.0 (versionCode 2) is built and not tagged; the device pass is owed.
+- Version `0.1.0` (versionCode 1) and `0.2.1` (versionCode 3), both tagged;
+  GitHub releases live. The v0.2.0 tag exists but its draft release was withdrawn
+  before publication; 0.2.1 is the shipped build.
 
 ## Status
 
@@ -24,9 +25,9 @@ a filled action, the 56dp clock-arm seal and the drawn-down three-tank launcher.
 The Haiku shelf layout remains; the green palette, the paper-page refinement and
 the ink/lamplight palette were rejected. Per-vessel delete and the
 existing-progress start date are built, as are the habit/tank rename, the
-Chronicle row on the Home shelf and the average days held line (`0.2.0`, built,
-not tagged). About/export UI and time-of-day are not built; the release path is
-built (`0.1.0`). The 0.2.0 device pass is owed. Detail: [`docs/state.md`](docs/state.md);
+Chronicle row on the Home shelf and the average days held line (`0.2.1`,
+released). About/export UI and time-of-day are not built; the release path is
+built. The full device pass is still owed. Detail: [`docs/state.md`](docs/state.md);
 model: [`docs/brief-v2.md`](docs/brief-v2.md).
 
 ## Grill policy

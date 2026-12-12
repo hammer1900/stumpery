@@ -33,7 +33,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.hammer1900.unhook.record.ReplayResult
+import io.github.hammer1900.unhook.record.SlipPreview
 import io.github.hammer1900.unhook.record.TankState
+import io.github.hammer1900.unhook.record.previewSlip
 import io.github.hammer1900.unhook.ui.theme.LocalUnhookPalette
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -53,13 +55,22 @@ fun RecordSlipDialog(
         mutableStateOf(SlipDraft(state.tanks.first().id, today))
     }
     var confirming by remember { mutableStateOf(false) }
+    var sent by remember { mutableStateOf(false) }
 
     if (confirming) {
         ConfirmSlipDialog(
-            tankName = state.tanks.first { it.id == draft.tankId }.displayName(state.tanks),
+            preview = previewSlip(state, draft.tankId),
+            date = draft.date,
             busy = busy,
-            onNo = onDismiss,
-            onYes = { onRecord(draft.tankId, draft.date) },
+            onNo = {
+                if (!busy) confirming = false
+            },
+            onYes = {
+                if (!sent) {
+                    sent = true
+                    onRecord(draft.tankId, draft.date)
+                }
+            },
         )
         return
     }
@@ -100,14 +111,16 @@ fun RecordSlipDialog(
 /** The one thing the app asks before it writes: are you sure? Yes or No. */
 @Composable
 private fun ConfirmSlipDialog(
-    tankName: String,
+    preview: SlipPreview,
+    date: LocalDate,
     busy: Boolean,
     onNo: () -> Unit,
     onYes: () -> Unit,
 ) {
     val palette = LocalUnhookPalette.current
+    val day = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
     AlertDialog(
-        onDismissRequest = onNo,
+        onDismissRequest = { if (!busy) onNo() },
         containerColor = palette.surface,
         shape = RoundedCornerShape(24.dp),
         title = {
@@ -118,17 +131,37 @@ private fun ConfirmSlipDialog(
             )
         },
         text = {
-            Text(
-                text = "This empties $tankName. The rank may fall.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = palette.text,
-            )
+            Column {
+                Text(
+                    text = if (preview.alreadyDark) {
+                        "${preview.tankName} is already empty on $day. " +
+                            "The slip is written and nothing changes."
+                    } else {
+                        "This empties ${preview.tankName}. It held ${preview.daysHeld} " +
+                            "${if (preview.daysHeld == 1) "day" else "days"} on $day."
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = palette.text,
+                )
+                if (!preview.alreadyDark) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = if (preview.rankBefore == preview.rankAfter) {
+                            "Rank holds at ${preview.rankAfter.title}."
+                        } else {
+                            "Rank ${preview.rankBefore.title} → ${preview.rankAfter.title}."
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = palette.muted,
+                    )
+                }
+            }
         },
         confirmButton = {
-            DialogAction(label = "Yes", onClick = onYes, enabled = !busy, emphasised = true)
+            DialogAction(label = "Yes", onClick = onYes, enabled = !busy)
         },
         dismissButton = {
-            DialogAction(label = "No", onClick = onNo)
+            DialogAction(label = "No", onClick = onNo, enabled = !busy, emphasised = true)
         },
     )
 }

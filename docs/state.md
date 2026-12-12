@@ -31,7 +31,7 @@ launcher. The green palette,
 the paper-page refinement and the ink/lamplight palette were rejected.
 Per-vessel delete, the existing-progress start date and the habit/tank rename are
 built; the last-vessel delete empties the record after a typed confirmation.
-About/export and time-of-day are not built. 0.2.0 is built and not tagged.
+About/export and time-of-day are not built. 0.2.1 is tagged and released.
 
 | | |
 |---|---|
@@ -40,10 +40,10 @@ About/export and time-of-day are not built. 0.2.0 is built and not tagged.
 | Repository | `hammer1900/unhook` |
 | Licence | GPL-3.0-or-later |
 | minSdk / target / compile | 26 / 36 / 36 |
-| Version | `0.1.0`, versionCode 1, tagged `v0.1.0`; GitHub release live |
+| Version | `0.2.1`, versionCode 3, tagged `v0.2.1`; GitHub release live |
 | Schema | v2; v1 migrates on read; future v3 is read-only |
 | Base | `cortinico/kotlin-android-template` @ `8270dd1…` |
-| Tests | 131 JVM tests; 7 buildSrc gate tests |
+| Tests | 135 JVM tests; 7 buildSrc gate tests |
 
 ## What exists
 
@@ -200,14 +200,24 @@ means.
 - **Existing progress.** Setup takes a past `Started on` date through the native
   date picker; the tanks and rank derive from it. The start is immutable; the
   Chronicle shows it. Prior slips are recorded with their own dates.
-- **0.2.0, the record.** Built 2026-12-12, not tagged. Rename of the habit and
-  every tank from one Rename screen (`habitRenamed` + `tankRenamed`, no schema
-  bump; ADR 0015); the Chronicle row moved from the switcher onto the Home shelf;
-  "Average days held" at the foot of the Chronicle (sum of lost days over the slip
-  count, all time); the slip dialog drops the tank chooser for one tank and stops
-  stretching at two or three, and "Record the slip" leads to one plain question —
-  "Are you sure?" Yes writes, No closes — with no timer and no in-app undo. The
-  fall and already-dark dialogs are results with a single "Done". 131 JVM tests.
+- **0.2.1, the record.** Tagged and released 2026-12-12 (v0.2.0's tag was cut
+  but its draft release was withdrawn before publication; 0.2.1 is the shipped
+  build). Rename of the habit and every tank from one Rename screen
+  (`habitRenamed` + `tankRenamed`, no schema bump; ADR 0015); the Chronicle row
+  moved from the switcher onto the Home shelf; "Average days held" at the foot of
+  the Chronicle (sum of lost days over the slip count, all time); the slip dialog
+  drops the tank chooser for one tank and stops stretching at two or three.
+  "Record the slip" leads to one question, "Are you sure?", whose body carries the
+  tank, the days held, the date and the rank before → after (or "already empty");
+  Yes writes, No returns to the picker. The fall and already-dark dialogs are
+  receipts with a single "Done". The sixty-second undo and its reopen-on-resume
+  are gone. 135 JVM tests.
+- **Repairing a mistaken slip.** The app has no undo, so a real record is fixed by
+  appending a `slipUndone` line — never by editing or deleting an existing line.
+  The payload is `{"slipId":"<the slip's id>"}` on the v2 envelope with the next
+  `seq`; `design/local/logtool.py undo VESSEL SLIP_ID` does exactly that, backs up
+  first and verifies the write. Replay already honours the line, and the
+  repository's `undo()` remains as the programmatic path.
 - **The 90-day cell.** The tank is a squared-shoulder cell with a terminal nub;
   the glass fills to 90 and the ladder tops at champion 90. The day count
   continues above 90; Setup's How it works explains the model and the cap. The
@@ -241,9 +251,9 @@ means.
 
 ## Next
 
-Releases: **0.2.0 is the record** (built, not tagged); **0.3.0 is the times**
-(schema v3); **0.4.0 is the exit** (About: export, delete-everything, crisis,
-feedback). One tag and one phone pass each.
+Releases: **0.2.1 is the record** (released); **0.3.0 is the times** (schema
+v3); **0.4.0 is the exit** (About: export, delete-everything, crisis, feedback).
+One tag and one phone pass each.
 
 1. **Time of day, schema v3 (0.3.0).** A slip or a start may carry an hour and a rough
    minute; the time is optional and a day alone still records. Days count elapsed
@@ -279,9 +289,9 @@ feedback). One tag and one phone pass each.
    after a real RTL pass. Partial locales are safe because Android falls back per
    string, but the together confirmation and delete-everything must never ship
    unreviewed. The vessel/tank/rank words need a glossary pass per language.
-8. **Release and the phone.** Tag 0.2.0 after its device pass (the five Home
-   states re-checked at default text, the Rename screen with the keyboard at
-   200%). Before the tag: refresh the six store screenshots (the Home shot
+8. **Release and the phone.** 0.2.1 is tagged and released. Still owed through
+   0.3.0: the five Home states re-checked at default text, the Rename screen with
+   the keyboard at 200%. Before the tag: refresh the six store screenshots (the Home shot
    predates the Chronicle row) and put "names are now renameable" in the notes.
    Then 0.3.0 with the time schema and its device pass, then 0.4.0 with its
    intent and read-only checks. F-Droid waits for the public history.

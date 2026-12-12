@@ -66,6 +66,12 @@ private fun FallContent(state: ReplayResult, slip: SlipRecord) {
 
     Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
         Text(
+            text = "Slip recorded.",
+            style = MaterialTheme.typography.labelSmall,
+            color = palette.muted,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
             text = "${state.habitName} · ${slip.tankName}",
             style = MaterialTheme.typography.titleMedium,
             color = palette.text,
