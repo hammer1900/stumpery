@@ -31,6 +31,11 @@ identity, not a dashboard of one habit.
 - The vessel switcher lists **names only** — no ranks, days or titles. It is
   navigation, not a comparison surface. It is a menu, not a sixth screen.
 
+> **Superseded in part, 2026-12-12.** [ADR 0015](0015-habit-rename.md) makes the
+> habit name renameable at any time through an append-only `habitRenamed` event;
+> the setup name stays as the fallback. The paragraph above is the v2 decision and
+> is kept as written, not rewritten.
+
 ### Tanks and the rank
 
 - Split allows 2–10 tanks; the default is 3 and 10 is the hard maximum. Four or

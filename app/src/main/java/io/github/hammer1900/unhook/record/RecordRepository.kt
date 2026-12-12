@@ -26,6 +26,9 @@ class InvalidRecordException(message: String) : IllegalArgumentException(message
  * The only writer. Each change reloads the whole log, validates the hypothetical replay against
  * the combined file, assigns the next global `seq`, then rewrites the file atomically. A setup
  * appends a vessel; it never replaces the existing vessels.
+ *
+ * Writes are serialized by the caller: the app shell allows one at a time. Instances are not
+ * thread-safe, so two writers sharing a file would race on `seq`.
  */
 @Suppress("TooManyFunctions")
 class RecordRepository(
@@ -156,6 +159,7 @@ class RecordRepository(
         if (state.tanks.none { it.id == tankId }) {
             invalidRecord("There is no tank $tankId in this vessel.")
         }
+        val resolved = resolveTankName(name, tankId)
         return append(today) { seq, id ->
             Event(
                 v = SCHEMA_VERSION,
@@ -165,10 +169,78 @@ class RecordRepository(
                 localDate = date,
                 seq = seq,
                 ts = ts,
-                data = EventData.TankRenamed(tankId, name),
+                data = EventData.TankRenamed(tankId, resolved),
             )
         }
     }
+
+    /**
+     * Renames the habit and any of its tanks in one save. Unchanged names append nothing, a blank
+     * tank name falls back to `Tank n`, and the habit name is required. Rank, dates and day
+     * counts are untouched.
+     */
+    @Suppress("LongParameterList")
+    fun renameVessel(
+        vesselId: String,
+        habitName: String,
+        tankNames: Map<Int, String>,
+        date: LocalDate,
+        today: LocalDate,
+        ts: Long,
+    ): List<Event> {
+        val state = vessel(today, vesselId)
+        if (date > today) invalidRecord("A rename date cannot be in the future.")
+        if (date < state.setupDate) invalidRecord("A rename cannot precede setup.")
+        val habit = habitName.trim()
+        if (habit.isEmpty()) invalidRecord("A vessel needs a habit name.")
+        for (tankId in tankNames.keys) {
+            if (state.tanks.none { it.id == tankId }) {
+                invalidRecord("There is no tank $tankId in this vessel.")
+            }
+        }
+
+        val payloads = buildList<(Long, String) -> Event> {
+            if (habit != state.habitName) {
+                add { seq, id ->
+                    renameEvent(
+                        vesselId, date, seq, id, ts,
+                        EventKinds.HABIT_RENAMED, EventData.HabitRenamed(habit),
+                    )
+                }
+            }
+            for ((tankId, name) in tankNames.toSortedMap()) {
+                val resolved = resolveTankName(name, tankId)
+                if (state.tanks.single { it.id == tankId }.name == resolved) continue
+                add { seq, id ->
+                    renameEvent(
+                        vesselId, date, seq, id, ts,
+                        EventKinds.TANK_RENAMED, EventData.TankRenamed(tankId, resolved),
+                    )
+                }
+            }
+        }
+        return appendMany(today, payloads)
+    }
+
+    @Suppress("LongParameterList")
+    private fun renameEvent(
+        vesselId: String,
+        date: LocalDate,
+        seq: Long,
+        id: String,
+        ts: Long,
+        kind: String,
+        data: EventData,
+    ): Event = Event(
+        v = SCHEMA_VERSION,
+        id = id,
+        kind = kind,
+        vesselId = vesselId,
+        localDate = date,
+        seq = seq,
+        ts = ts,
+        data = data,
+    )
 
     /**
      * Removes one vessel and everything it recorded. The last vessel is the whole record: the
@@ -195,12 +267,19 @@ class RecordRepository(
     private fun append(
         today: LocalDate,
         build: (seq: Long, id: String) -> Event,
-    ): Event {
+    ): Event = appendMany(today, listOf(build)).single()
+
+    private fun appendMany(
+        today: LocalDate,
+        payloads: List<(seq: Long, id: String) -> Event>,
+    ): List<Event> {
+        if (payloads.isEmpty()) return emptyList()
         val events = readForWrite()
-        val event = build(nextSeq(events), newId())
-        Replay.deriveAll(events + event, today)
-        log.save(events + event)
-        return event
+        val start = nextSeq(events)
+        val created = payloads.mapIndexed { index, build -> build(start + index, newId()) }
+        Replay.deriveAll(events + created, today)
+        log.save(events + created)
+        return created
     }
 
     private fun vessel(today: LocalDate, vesselId: String): ReplayResult {

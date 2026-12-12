@@ -68,6 +68,7 @@ private fun previewActions() = HomeActions(
     newVessel = {},
     recordSlip = {},
     openChronicle = {},
+    renameVessel = {},
     confirmDelete = { _, _ -> },
 )
 

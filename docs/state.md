@@ -18,7 +18,7 @@ ADR 0009; visual proof is the phone (ADR 0010); the graphite/daylight, dark-only
 identity and the drawn-down mark are ADR 0011; per-vessel delete, the
 last-vessel delete-everything and the existing-progress start date are ADR 0012;
 the seal's within-rank light is ADR 0013; the 90-day cell glass and ladder are
-ADR 0014.
+ADR 0014; the habit rename is ADR 0015.
 
 ## Status
 
@@ -29,9 +29,9 @@ as **unhook**: dark-only, graphite/daylight, the 90-day cell glass, the
 full-width shelf layout, the 56dp clock-arm seal and the drawn-down three-tank
 launcher. The green palette,
 the paper-page refinement and the ink/lamplight palette were rejected.
-Per-vessel delete and the existing-progress start date are built: the
-last-vessel delete empties the record after a typed confirmation. About/export,
-time-of-day and habit rename are not built.
+Per-vessel delete, the existing-progress start date and the habit/tank rename are
+built; the last-vessel delete empties the record after a typed confirmation.
+About/export and time-of-day are not built. 0.2.0 is built and not tagged.
 
 | | |
 |---|---|
@@ -43,7 +43,7 @@ time-of-day and habit rename are not built.
 | Version | `0.1.0`, versionCode 1, tagged `v0.1.0`; GitHub release live |
 | Schema | v2; v1 migrates on read; future v3 is read-only |
 | Base | `cortinico/kotlin-android-template` @ `8270dd1…` |
-| Tests | 111 JVM tests; 7 buildSrc gate tests |
+| Tests | 135 JVM tests; 7 buildSrc gate tests |
 
 ## What exists
 
@@ -62,11 +62,11 @@ time-of-day and habit rename are not built.
   accessible summary.
 - `ui/`: near-black page, bundled Lora/Raleway, 90-day cell glass with a terminal
   nub and day counts above, component names below, the clock-arm seal, Home
-  (name/rank on the page, one full-width graphite shelf, filled action),
-  names-only switcher, Setup (line fields, mode group, 2–10, neutral 4+ line,
-  together confirmation, the How it works dialog), Record/Fall/AlreadyDark
-  dialogs, the
-  Chronicle date rail, notices, previews. The seal is a graphite plate with a
+  (name/rank on the page, one full-width graphite shelf with the Chronicle row
+  and the filled action), names-only switcher, Rename, Setup (line fields, mode
+  group, 2–10, neutral 4+ line, together confirmation, the How it works dialog),
+  Record/Fall/AlreadyDark dialogs, the Chronicle date rail and the average days
+  held line, notices, previews. The seal is a graphite plate with a
   plain ring, seven radial clock arms and an interior light at the mean's
   position inside the rank. The launcher is the separate drawn-down three-tank
   mark. The tank glass is the absolute record; the seal is the rank position.
@@ -79,8 +79,8 @@ time-of-day and habit rename are not built.
   one-empty squire, all-empty prisoner, 90-day champion, the 60-day banneret, the
   Setup How it works dialog, the per-vessel delete dialog and the last-vessel
   typed confirmation. The five older states were checked on the phone; the new
-  states are owed. There is no screenshot framework and no stored screenshots. The three-digit count and the 320dp/10-tank six-digit count are
-  unverified until that pass. The states show the near-black page, the full-width
+  states are owed. There is no screenshot framework and no stored screenshots.
+  The states show the near-black page, the full-width
   graphite shelf, the tank cell with its terminal nub, the day counts above the
   90-day glass, the names below, the 56dp clock-arm seal and the filled action.
 - Interim device check 2026-12-05 on the TECNO KJ6 (Android 13, 360×820, dark,
@@ -91,7 +91,20 @@ time-of-day and habit rename are not built.
   generated eight-vessel record. The layout was chosen then; the identity moved
   to graphite/daylight on 2026-12-07. The phone is not live. The 90-day cell,
   the 10-tank/320dp layout, the seal's 1/45 banneret step, the fall and undo,
-  TalkBack and the 320dp/200% pass are owed.
+  TalkBack and the 320dp/200% pass were owed at that date.
+- **Phone pass 2026-12-12, TECNO KJ6 (Android 13, 360×820, dark, gesture nav),
+  USB debugging, generated log only.** Checked on the device: Home with the
+  Chronicle row, the switcher without "History", the Rename screen, a habit
+  rename on a together vessel (the tank label follows), the average line
+  (`Average days held: 65 days` for 30/75/91), the together slip dialog with no
+  chooser, and ten tanks with a six-digit count at 360dp and at 320dp/200% text.
+  Two defects were found and fixed that day: the day count clipped at six digits
+  (it now shrinks to fit its cell, 7sp floor at 200% text), and the keyboard
+  covered Save on Rename (`imePadding` on the shell). The real log was backed up,
+  replaced by the generated one and restored byte for byte. Still owed: the five
+  older Home states re-checked after the shelf change, the Rename screen with the
+  keyboard at 200% text, the seal's 1/45 banneret step, fall and undo, TalkBack,
+  and API 35/36 edge-to-edge (the TECNO is 33).
 
 ## The rule
 
@@ -129,6 +142,17 @@ means.
 - **The glass is an absolute 90-day scale**, not the fullest tank. A 30-day tank
   is a third, 60 is two thirds, 90 is full; the day count continues above 90.
   There is no average line or tag; the mean appears once in the rank line.
+- **A time is optional, and only then does it drive the day count.** A slip or a
+  start may carry an hour and a rough minute. Elapsed time is used only when both
+  ends of the span have one; otherwise whole calendar days, which is v2's rule.
+  v1/v2 events are never backfilled with midnight, so no existing day count moves.
+- **Average days held is the average run, not the average gap.** Sum the days each
+  slip ended and divide by the slip count; an already-dark slip adds 0. Over all
+  time. Undone slips do not count. The label says "held" because the number is the
+  tank's run, not the gap between slips; the word is not "relapse".
+- **The ladder is frozen.** Ranks are derived, so retuning a threshold would
+  rewrite every past title and the whole Chronicle. Not retuned in 0.2.0 or
+  0.3.0; the 45–90 banneret gap stays.
 - **The crest is the seal seen from above.** A graphite plate with a plain
   rank-coloured ring; the interior light is the mean's position inside the
   current rank; seven **radial clock arms** at 3/7/12/20/30/45/90 light to the
@@ -176,6 +200,12 @@ means.
 - **Existing progress.** Setup takes a past `Started on` date through the native
   date picker; the tanks and rank derive from it. The start is immutable; the
   Chronicle shows it. Prior slips are recorded with their own dates.
+- **0.2.0, the record.** Built 2026-12-12, not tagged. Rename of the habit and
+  every tank from one Rename screen (`habitRenamed` + `tankRenamed`, no schema
+  bump; ADR 0015); the Chronicle row moved from the switcher onto the Home shelf;
+  "Average days held" at the foot of the Chronicle (sum of lost days over the slip
+  count, all time); the slip dialog drops the tank chooser for one tank and stops
+  stretching at two or three. 135 JVM tests.
 - **The 90-day cell.** The tank is a squared-shoulder cell with a terminal nub;
   the glass fills to 90 and the ladder tops at champion 90. The day count
   continues above 90; Setup's How it works explains the model and the cap. The
@@ -183,11 +213,11 @@ means.
   launcher and crest are unchanged (ADR 0014).
 
 ## Not started
-- **Time of day.** Slips and starts need an hour and a rough minute, not seconds.
-  Day counts run from elapsed time since the slip/start time, not calendar
-  midnight — e.g. Monday 15:00 to Tuesday 15:00 is 1 day; 23:50 to 00:10 is
-  still 0. The rank stays daily; the future tank motion uses elapsed time. This
-  needs a schema v3.
+- **Time of day.** Decided 2026-12-12; not built. An optional hour and rough
+  minute on a slip or a start. Elapsed-time day counts only when both ends have
+  a time; otherwise whole calendar days. No midnight backfill. Schema v3, which
+  makes older builds read-only for the whole file. The rank stays daily; glass
+  motion is parked with the continuous fill.
 - **About / settings:** export (a file, not a backup; no import), delete
   everything with a typed confirmation and a read-only path, crisis resources,
   privacy, licence, version.
@@ -209,37 +239,61 @@ means.
 
 ## Next
 
-1. Plan the time-of-day schema v3 and the continuous tank fill/motion. General
-   rule: days counted from elapsed time since the slip/start time, not calendar
-   midnight (Monday 15:00 to Tuesday 15:00 is 1 day; 23:50 to 00:10 is still 0).
-2. Build About: export, delete-everything, crisis link, privacy, licence, version.
-3. In-app user feedback channel (chatsweep has one; port the pattern).
-4. Record-a-slip dialog container polish; vessel emptiness with 3 or fewer tanks.
-5. **Rename the habit and any tank at any time.** Not only at setup: the vessel's
-   name and each tank's name become editable from Home/the switcher. Tanks already
-   have `tankRenamed` and `RecordRepository.rename`; the habit adds one
-   append-only `habitRenamed` kind on the v2 envelope (no schema bump; older
-   builds keep an unknown line verbatim and show the old name). Rename stays
-   cosmetic: no rank, date, day count or Chronicle entry changes; the current
-   name is shown on Home, the switcher and the Chronicle head. Setup's "the name
-   is permanent" copy goes when this lands. Needs the two-grill pass first
-   (event shape, whether the setup line stays as the fallback, read-only file).
-6. Chronicle placement: out of the menu, onto the habit/Home screen with the tanks. The menu entry confuses.
-7. Average relapse interval, derived from the chronicle per vessel. Needs a definition first: what counts, over what window, and where it shows.
-8. Mandatory slip reason: every slip needs a non-empty reason before it registers. Garbage allowed, empty not.
-9. The `0.1.0` release is live and Orion #4266 is approved. Finish the phone
-   pass and apply to F-Droid.
+Releases: **0.2.0 is the record** (built, not tagged); **0.3.0 is the times**
+(schema v3); **0.4.0 is the exit** (About: export, delete-everything, crisis,
+feedback). One tag and one phone pass each.
+
+1. **Time of day, schema v3 (0.3.0).** A slip or a start may carry an hour and a rough
+   minute; the time is optional and a day alone still records. Days count elapsed
+   time only when both ends of the span have a time (Monday 15:00 to Tuesday
+   15:00 is 1 day; 23:50 to 00:10 is 0); when either end has none, they fall back
+   to whole calendar days, as v2 does today. No midnight backfill: v1/v2 events
+   keep their date and their day counts do not move. The tank glass stays on
+   whole days; the continuous fill is a separate visual job, not part of v3.
+2. **About (0.4.0).** Export through the system file picker (raw bytes; not a
+   backup, no import), delete-everything with the word `DELETE`, crisis resources
+   only once the locale is picked, privacy, licence, version. Reachable from the
+   switcher, the read-only notice and the corrupt notice. See
+   [`brief-0.4.0.md`](brief-0.4.0.md).
+3. **Feedback (0.4.0).** One row in About; an empty `mailto:` draft, no prefill,
+   no transport, a copyable address when no mail app exists.
+4. **Mandatory slip reason.** Deferred behind the time model. Not a field on the
+   v2 slip payload (an older build drops unknown keys on its next save); its own
+   append-only line keyed by slip id, or part of v3. Trimmed-empty refused.
+5. **Chronicle placement.** The row sits on the shelf next to "Record a slip";
+   both at the bottom reads as two actions. Move it to the top of Home, or
+   another place that is not the action bar. Design first, then build.
+6. **The habit row hit target.** Tapping anywhere on the habit name row opens the
+   switcher. Only the name and its chevron should; the rest of the row should do
+   nothing.
+7. **Languages.** No copy is in `strings.xml` today; every string is inline in
+   Compose, so extraction is the first job, with a key-parity test and a plural
+   audit. The demand signal is Orion's own community locales (`ar es fil fr hi
+   ja pl pt ru tr th zh`), not population tables; the research is
+   [`../chatsweep/docs/i18n.md`](../chatsweep/docs/i18n.md) and the messenger
+   filter there does not apply to this app. Order: `es` + `pt` first (largest
+   LTR reach, three plural forms), then `tr` (one plural category, already in
+   Orion) and `hi`; `id` is an experiment, not a bet (not in Orion); `ar` only
+   after a real RTL pass. Partial locales are safe because Android falls back per
+   string, but the together confirmation and delete-everything must never ship
+   unreviewed. The vessel/tank/rank words need a glossary pass per language.
+8. **Release and the phone.** Tag 0.2.0 after its device pass (the five Home
+   states re-checked at default text, the Rename screen with the keyboard at
+   200%). Before the tag: refresh the six store screenshots (the Home shot
+   predates the Chronicle row) and put "names are now renameable" in the notes.
+   Then 0.3.0 with the time schema and its device pass, then 0.4.0 with its
+   intent and read-only checks. F-Droid waits for the public history.
 
 ## Open decisions
 
-- Final rank names, the tone review and the top of the ladder.
+- Final rank names and the tone review.
 - The exact fall/floor and 4+ copy.
-- Habit rename; the exact carry-over/import copy.
-- Whether the top rungs are retuned; the 45–90 banneret rung is long.
+- The exact carry-over/import copy.
 - An overflow reserve above 90: designed, **parked** 2026-12-07, not built.
 - The crisis link and locale.
-- Whether the existing-progress entry should accept a date only or a date and
-  rough time (the time schema is planned).
+
+Closed 2026-12-12: the habit rename (a new kind, current name), the ladder (frozen;
+the 45–90 banneret gap stays), and the start entry (optional time, not date-only).
 
 ## Not planned
 

@@ -84,9 +84,10 @@ fun HowItWorksDialog(onDismiss: () -> Unit) {
                         "their dates; nothing is inferred.",
                 )
                 Question(
-                    "History.",
+                    "Chronicle.",
                     "The Chronicle is the per-vessel record of slips: date, tank, days lost, " +
-                        "rank before and after. A late slip recomputes it; an undo removes the " +
+                        "rank before and after, and the average days held. A rename changes " +
+                        "the name here too. A late slip recomputes it; an undo removes the " +
                         "slip.",
                 )
                 Question(

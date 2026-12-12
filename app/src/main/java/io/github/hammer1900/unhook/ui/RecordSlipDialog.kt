@@ -95,7 +95,8 @@ private fun SlipForm(
     onDraft: (SlipDraft) -> Unit,
 ) {
     val palette = LocalUnhookPalette.current
-    Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
+    val maxHeight = if (state.tanks.size <= 3) 560.dp else 380.dp
+    Column(Modifier.heightIn(max = maxHeight).verticalScroll(rememberScrollState())) {
         Text(
             text = state.habitName,
             style = MaterialTheme.typography.titleMedium,
@@ -111,12 +112,14 @@ private fun SlipForm(
             color = palette.muted,
         )
         Spacer(Modifier.height(12.dp))
-        TankChooser(
-            tanks = state.tanks,
-            selectedId = draft.tankId,
-            onSelect = { onDraft(draft.copy(tankId = it)) },
-        )
-        Spacer(Modifier.height(10.dp))
+        if (state.tanks.size > 1) {
+            TankChooser(
+                tanks = state.tanks,
+                selectedId = draft.tankId,
+                onSelect = { onDraft(draft.copy(tankId = it)) },
+            )
+            Spacer(Modifier.height(10.dp))
+        }
         DateStepper(
             date = draft.date,
             earliest = state.setupDate,

@@ -70,8 +70,8 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
    dialog (the model and the 90-day glass), the together confirmation. Cancel
    returns to Home when a vessel exists.
 2. **Home** — habit name, rank crest and word, the vessel in a full-width dark
-   shelf, the vessel switcher (names only), History, and a filled “Record a slip”
-   on the shelf.
+   shelf, the vessel switcher (names only), the Chronicle row, and a filled
+   “Record a slip” on the shelf.
 3. **Record a slip** — tank, date (today by default, no future, retroactive
    allowed), confirm, then the fall or the already-dark confirmation. The fall
    names the habit, the tank, the lost days crossed out, the date, before/after
@@ -113,7 +113,8 @@ vessel of light with a name, one or more tanks, and a rank that can be lost.
 
 ## Non-goals for v2
 
-- No habit rename or import yet. Per-vessel delete and a past start date exist.
+- Import does not exist. Per-vessel delete, a past start date and the habit and
+  tank rename (ADR 0015) do.
 - No achievement badges, streak heroes, advice, daily check-ins or notifications.
 - No accounts, sync, analytics, ads, network or cloud backup.
 - No built-in habit preset; the public repo stays generic.

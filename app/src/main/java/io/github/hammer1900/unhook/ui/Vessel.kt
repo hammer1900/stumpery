@@ -131,16 +131,19 @@ private fun ColumnScope.VesselRow(
 @Composable
 private fun DayRow(geometry: VesselGeometry, indices: List<Int>, layout: RowLayout) {
     val palette = LocalUnhookPalette.current
+    val fontScale = LocalDensity.current.fontScale
     Row(
         horizontalArrangement = Arrangement.spacedBy(layout.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         indices.forEach { index ->
+            val text = geometry.tanks[index].days.toString()
+            val size = dayLabelSize(text.length, layout.cell.value, fontScale)
             Text(
-                text = geometry.tanks[index].days.toString(),
+                text = text,
                 style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 18.sp,
-                    lineHeight = 22.sp,
+                    fontSize = size.sp,
+                    lineHeight = (size + 4f).sp,
                 ),
                 color = palette.onShelf,
                 textAlign = TextAlign.Center,
@@ -151,6 +154,18 @@ private fun DayRow(geometry: VesselGeometry, indices: List<Int>, layout: RowLayo
         }
     }
 }
+
+/**
+ * The day count sits above a fixed-width cell, so a long count shrinks instead of clipping. The
+ * ceiling is 18sp; the floor is the same 7sp base the component caption uses at 320dp and 200%
+ * text, which is 14sp physical there and still fits six digits in a ten-tank cell.
+ */
+internal fun dayLabelSize(digits: Int, cell: Float, fontScale: Float): Float {
+    val fit = cell / (digits * DIGIT_WIDTH_EM * fontScale.coerceAtLeast(0.1f))
+    return minOf(18f, fit).coerceAtLeast(7f)
+}
+
+private const val DIGIT_WIDTH_EM = 0.55f
 
 @Composable
 private fun TankStrip(

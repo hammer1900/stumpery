@@ -10,7 +10,11 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007/0008/0009).
   scale; the tank's light is its days / 90, and the day count continues above 90.
 - **Habit name** — the required name of a vessel, stored once in its `setup`.
   Split: the collective name of the components. Together: the name of the one
-  tank. It is permanent in v2; a new habit is a new vessel.
+  tank. A `habitRenamed` event changes it at any time (ADR 0015); the setup name
+  is the fallback and the Chronicle shows the current name.
+- **Rename** — an append-only `habitRenamed` or `tankRenamed` event. Cosmetic: no
+  rank, date, day count or Chronicle entry changes. The habit and tank names are
+  editable from the switcher; a read-only file cannot rename.
 - **Tank** — one column in the vessel. It holds the clean days since its anchor.
   A vessel has 2–10 tanks in split mode and one in together mode.
 - **Start date** — the `setup` envelope date: the anchor for each fresh tank and
@@ -56,8 +60,8 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007/0008/0009).
   prisoner with a crack. It
   is drawn in Compose, not an asset; a state indicator, not an achievement badge.
 - **Vessel switcher** — the names-only menu that moves between vessels and offers
-  “New vessel”, “History” and “Delete this vessel”. It is navigation, not a
-  dashboard of ranks.
+  “Rename”, “New vessel” and “Delete this vessel”. It is navigation, not a
+  dashboard of ranks. The Chronicle is a row on Home, not a menu entry.
 - **Slip** — one recorded event that empties one tank. It never empties the
   others by itself.
 - **Fall** — the rank change after a slip. In split mode it is a slide; in
@@ -70,6 +74,10 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007/0008/0009).
   scar, cooldown or hidden counter is stored; the lost days are recorded.
 - **Lost days** — the clean days a tank held when it was emptied. They are shown
   crossed out and dated in the chronicle and on the fall screen.
+- **Average days held** — the mean of every slip's lost days, per vessel, over all
+  time: the sum divided by the slip count. A slip on an already-dark tank adds 0;
+  an undone slip does not count. It is the run, not the gap between slips. Shown
+  at the foot of the Chronicle; not stored.
 - **Chronicle** — the derived per-vessel record of slips and rank changes at each
   slip date: tank, date, days lost, rank before and after. A late slip recomputes
   it; an undone slip disappears. Newest first on screen.

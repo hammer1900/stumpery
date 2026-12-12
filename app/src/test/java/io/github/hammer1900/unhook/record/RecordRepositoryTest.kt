@@ -395,6 +395,100 @@ class RecordRepositoryTest {
     }
 
     @Test
+    fun `an unknown line survives a normal append byte for byte`() {
+        val repo = repository()
+        val vessel = repo.setup(Mode.SPLIT, "Habit", listOf("A", "B", "C"), day(0), day(0), 0)
+        val unknown = "{\"v\":2,\"id\":\"future\",\"kind\":\"note\",\"vesselId\":\"" +
+            vessel.vesselId + "\",\"localDate\":\"2026-01-02\",\"seq\":9,\"ts\":0," +
+            "\"data\":{\"text\":\"kept\"}}"
+        file.appendText(unknown + "\n")
+
+        repo.slip(vessel.vesselId, 0, day(1), day(1), 0)
+
+        assertTrue(file.readText().contains(unknown))
+        assertEquals(1, repo.one(day(2)).slips.size)
+    }
+
+    @Test
+    fun `a habit rename appends one event and moves nothing`() {
+        val repo = repository()
+        val vessel = repo.setup(Mode.SPLIT, "Mornings", listOf("A", "B", "C"), day(0), day(0), 0).vesselId
+        val before = repo.one(day(10))
+        val events = repo.renameVessel(vessel, "Evenings", emptyMap(), day(5), day(10), 0)
+
+        assertEquals(1, events.size)
+        assertEquals(EventKinds.HABIT_RENAMED, events.single().kind)
+        val after = repo.one(day(10))
+        assertEquals("Evenings", after.habitName)
+        assertEquals(before.rank, after.rank)
+        assertEquals(before.tanks.map { it.days }, after.tanks.map { it.days })
+    }
+
+    @Test
+    fun `a rename with no change appends nothing`() {
+        val repo = repository()
+        val vessel = repo.setup(Mode.SPLIT, "Mornings", listOf("A", "B", "C"), day(0), day(0), 0).vesselId
+        val before = file.length()
+
+        assertTrue(repo.renameVessel(vessel, "Mornings", mapOf(0 to "A"), day(5), day(10), 0).isEmpty())
+        assertEquals(before, file.length())
+    }
+
+    @Test
+    fun `renaming the habit and a tank in one save keeps seq order`() {
+        val repo = repository()
+        val vessel = repo.setup(Mode.SPLIT, "Mornings", listOf("A", "B", "C"), day(0), day(0), 0).vesselId
+
+        val events = repo.renameVessel(vessel, "Evenings", mapOf(1 to "Nights"), day(5), day(10), 0)
+
+        assertEquals(
+            listOf(EventKinds.HABIT_RENAMED, EventKinds.TANK_RENAMED),
+            events.map { it.kind },
+        )
+        assertEquals(listOf(1L, 2L), events.map { it.seq })
+        val after = repo.one(day(10))
+        assertEquals("Evenings", after.habitName)
+        assertEquals(listOf("A", "Nights", "C"), after.tanks.map { it.name })
+    }
+
+    @Test
+    fun `a blank tank rename falls back to the default and still loads`() {
+        val repo = repository()
+        val vessel = repo.setup(Mode.SPLIT, "Mornings", listOf("A", "B", "C"), day(0), day(0), 0).vesselId
+
+        repo.rename(vessel, 1, "   ", day(5), day(10), 0)
+
+        val after = repo.one(day(10))
+        assertEquals("Tank 2", after.tanks.first { it.id == 1 }.name)
+    }
+
+    @Test
+    fun `a habit rename on a read-only log is refused before bytes move`() {
+        val repo = repository()
+        val future = "{\"v\":3,\"id\":\"x\",\"kind\":\"slip\",\"vesselId\":\"v\"," +
+            "\"localDate\":\"2026-01-01\",\"seq\":0,\"ts\":0,\"data\":{\"tankId\":0}}\n"
+        file.writeText(future)
+        val before = file.readBytes()
+
+        assertThrows(ReadOnlyLogException::class.java) {
+            repo.renameVessel("v", "Evenings", emptyMap(), day(1), day(1), 0)
+        }
+        assertArrayEquals(before, file.readBytes())
+    }
+
+    @Test
+    fun `deleteVessel keeps a survivor's habit rename`() {
+        val repo = repository()
+        val first = repo.setup(Mode.SPLIT, "Mornings", listOf("A", "B", "C"), day(0), day(0), 0)
+        val second = repo.setup(Mode.SPLIT, "Evenings", listOf("A", "B", "C"), day(0), day(0), 0)
+        repo.renameVessel(second.vesselId, "Nights", emptyMap(), day(1), day(2), 0)
+
+        repo.deleteVessel(first.vesselId)
+
+        assertEquals(listOf("Nights"), repo.ready(day(3)).map { it.habitName })
+    }
+
+    @Test
     fun `deleting the last vessel with an orphan unknown line empties the file`() {
         val repo = repository()
         val only = repo.setup(Mode.SPLIT, "Only", listOf("A", "B", "C"), day(0), day(0), 0)

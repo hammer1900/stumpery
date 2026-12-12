@@ -170,6 +170,7 @@ class EventCodec {
                 tankId = data.requiredInt("tankId"),
                 name = data.requiredString("name"),
             )
+            EventKinds.HABIT_RENAMED -> EventData.HabitRenamed(name = data.requiredString("name"))
             else -> fail("unknown kind '$kind'")
         }
 
@@ -204,6 +205,7 @@ class EventCodec {
             put("tankId", data.tankId)
             put("name", data.name)
         }
+        is EventData.HabitRenamed -> buildJsonObject { put("name", data.name) }
     }
 
     private fun fail(message: String): Nothing = throw LogParseException(message)

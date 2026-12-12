@@ -35,7 +35,7 @@ The fall screen shows the tank, the days it took and the rank before and after. 
 
 ## The record
 
-Each vessel keeps its own chronicle, newest first: the date, the tank, the days lost, and the rank before and after. A slip recorded with a past date is written at that date and the chronicle is recomputed. An undo removes the entry. Nothing is stored as a streak; the chronicle is read from the log each time.
+Each vessel keeps its own chronicle, newest first: the date, the tank, the days lost, and the rank before and after. At its foot it shows the average days held — the lost days summed and divided by the number of slips. A slip recorded with a past date is written at that date and the chronicle is recomputed. An undo removes the entry. Nothing is stored as a streak; the chronicle is read from the log each time.
 
 ## The start
 

@@ -39,6 +39,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.hammer1900.unhook.record.ReplayResult
 import io.github.hammer1900.unhook.record.SlipRecord
+import io.github.hammer1900.unhook.record.averageDaysHeldLabel
 import io.github.hammer1900.unhook.ui.theme.LocalUnhookPalette
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -125,6 +126,9 @@ fun ChronicleScreen(
                 itemsIndexed(slips, key = { _, slip -> slip.id }) { index, slip ->
                     ChronicleEntry(slip = slip, isLast = index == slips.lastIndex)
                 }
+                item(key = "average") {
+                    AverageDaysHeldRow(state.slips)
+                }
             }
         }
     }
@@ -204,6 +208,22 @@ private fun ChronicleEntry(slip: SlipRecord, isLast: Boolean) {
                 )
             }
         }
+    }
+}
+
+/** The average run of a tank before it broke. Absent when there is nothing to average. */
+@Composable
+private fun AverageDaysHeldRow(slips: List<SlipRecord>) {
+    val palette = LocalUnhookPalette.current
+    val label = averageDaysHeldLabel(slips) ?: return
+    Column(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 10.dp)) {
+        HorizontalDivider(color = palette.line)
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = "Average days held: $label",
+            style = MaterialTheme.typography.bodyMedium,
+            color = palette.muted,
+        )
     }
 }
 

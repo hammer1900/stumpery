@@ -19,6 +19,7 @@ class EventCodecTest {
         TestEvents.slip("s", day(3), 0, 1),
         TestEvents.undo("u", day(4), "s", 2),
         TestEvents.rename("r", day(5), 2, "Nights", 3),
+        TestEvents.habitRename("h", day(6), "Evenings", 4),
     )
 
     @Test
@@ -99,7 +100,7 @@ class EventCodecTest {
             val parsed = codec.decodeLog(String(bytes.copyOf(cut), Charsets.UTF_8))
             assertTrue("cut $cut produced ${parsed::class.simpleName}", parsed is ParsedLog.Ok)
         }
-        assertEquals(4, (codec.decodeLog(full) as ParsedLog.Ok).events.size)
+        assertEquals(5, (codec.decodeLog(full) as ParsedLog.Ok).events.size)
     }
 
     @Test
@@ -191,6 +192,17 @@ class EventCodecTest {
     fun `an unknown mode is rejected`() {
         val bad = codec.encode(events[0]).replace("SPLIT", "APART")
         assertThrows(LogParseException::class.java) { codec.decodeLine(bad) }
+    }
+
+    @Test
+    fun `a habit rename round-trips and a blank name is rejected`() {
+        val line = codec.encode(TestEvents.habitRename("h", day(6), "Evenings", 4))
+        val decoded = codec.decodeLine(line) as DecodedLine.Known
+        assertEquals(EventData.HabitRenamed("Evenings"), decoded.event.data)
+        assertEquals(line, codec.encode(decoded.event))
+
+        val blank = line.replace("\"Evenings\"", "\"   \"")
+        assertThrows(LogParseException::class.java) { codec.decodeLine(blank) }
     }
 
     @Test

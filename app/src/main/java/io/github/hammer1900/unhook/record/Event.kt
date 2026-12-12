@@ -12,8 +12,9 @@ object EventKinds {
     const val SLIP = "slip"
     const val SLIP_UNDONE = "slipUndone"
     const val TANK_RENAMED = "tankRenamed"
+    const val HABIT_RENAMED = "habitRenamed"
 
-    val known: Set<String> = setOf(SETUP, SLIP, SLIP_UNDONE, TANK_RENAMED)
+    val known: Set<String> = setOf(SETUP, SLIP, SLIP_UNDONE, TANK_RENAMED, HABIT_RENAMED)
 }
 
 /**
@@ -44,4 +45,6 @@ sealed interface EventData {
     data class SlipUndone(val slipId: String) : EventData
 
     data class TankRenamed(val tankId: Int, val name: String) : EventData
+
+    data class HabitRenamed(val name: String) : EventData
 }

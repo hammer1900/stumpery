@@ -1,6 +1,7 @@
 package io.github.hammer1900.unhook.record
 
 import io.github.hammer1900.unhook.record.TestEvents.day
+import io.github.hammer1900.unhook.record.TestEvents.habitRename
 import io.github.hammer1900.unhook.record.TestEvents.rename
 import io.github.hammer1900.unhook.record.TestEvents.replay
 import io.github.hammer1900.unhook.record.TestEvents.setup
@@ -496,6 +497,77 @@ class ReplayTest {
         }
         assertThrows(ReplayException::class.java) {
             replay(listOf(setup(date = day(5)), slip("a", day(1), 0, 1)), day(6))
+        }
+    }
+
+    @Test
+    fun `a habit rename changes the name and nothing else`() {
+        val before = replay(listOf(setup()), day(5))
+        val after = replay(listOf(setup(), habitRename("h", day(1), "Evenings", 1)), day(5))
+        assertEquals("Evenings", after.habitName)
+        assertEquals(before.rank, after.rank)
+        assertEquals(before.mean, after.mean, 0.0)
+        assertEquals(before.tanks.map { it.days }, after.tanks.map { it.days })
+        assertEquals(before.slips, after.slips)
+    }
+
+    @Test
+    fun `the latest habit rename wins and the setup name is the fallback`() {
+        val latest = replay(
+            listOf(
+                setup(),
+                habitRename("h1", day(1), "One", 1),
+                habitRename("h2", day(2), "Two", 2),
+            ),
+            day(5),
+        )
+        assertEquals("Two", latest.habitName)
+        assertEquals("Habit", replay(listOf(setup()), day(5)).habitName)
+    }
+
+    @Test
+    fun `a migrated v1 together vessel shows its one name`() {
+        val state = replay(
+            listOf(setup(mode = Mode.TOGETHER, name = "Music", names = listOf("Music"))),
+            day(3),
+        )
+        assertEquals("Music", state.habitName)
+        assertEquals("Music", state.tanks.single().name)
+    }
+
+    @Test
+    fun `a together tank takes the renamed habit name`() {
+        val state = replay(
+            listOf(
+                setup(mode = Mode.TOGETHER, names = listOf(null)),
+                habitRename("h", day(1), "Music", 1),
+            ),
+            day(3),
+        )
+        assertEquals("Music", state.habitName)
+        assertEquals("Music", state.tanks.single().name)
+    }
+
+    @Test
+    fun `a v1 together tank follows the renamed habit name`() {
+        val state = replay(
+            listOf(
+                setup(mode = Mode.TOGETHER, names = listOf("Music")),
+                habitRename("h", day(1), "Evenings", 1),
+            ),
+            day(3),
+        )
+        assertEquals("Evenings", state.habitName)
+        assertEquals("Evenings", state.tanks.single().name)
+    }
+
+    @Test
+    fun `a habit rename before setup or a blank name fails closed`() {
+        assertThrows(ReplayException::class.java) {
+            replay(listOf(setup(date = day(5)), habitRename("h", day(1), "Early", 1)), day(6))
+        }
+        assertThrows(ReplayException::class.java) {
+            replay(listOf(setup(), habitRename("h", day(1), "   ", 1)), day(6))
         }
     }
 

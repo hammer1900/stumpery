@@ -112,8 +112,22 @@ fun HomeScreen(
             Spacer(Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .clickable(role = Role.Button, onClick = actions.openChronicle)
+                        .padding(horizontal = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "Chronicle",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = palette.accent,
+                    )
+                }
                 PrimaryPill(
                     label = "Record a slip",
                     onClick = actions.recordSlip,
@@ -129,6 +143,7 @@ class HomeActions(
     val newVessel: () -> Unit,
     val recordSlip: () -> Unit,
     val openChronicle: () -> Unit,
+    val renameVessel: () -> Unit,
     val confirmDelete: (vesselId: String, label: String) -> Unit,
 )
 
@@ -208,11 +223,11 @@ private fun HabitNameSwitcher(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
             )
             MenuRow(
-                label = "History",
+                label = "Rename",
                 selected = false,
                 onClick = {
                     open = false
-                    actions.openChronicle()
+                    actions.renameVessel()
                 },
             )
             MenuRow(

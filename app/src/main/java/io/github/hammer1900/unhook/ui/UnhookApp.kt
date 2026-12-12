@@ -35,6 +35,7 @@ import kotlinx.coroutines.withContext
 private const val SCREEN_HOME = "home"
 private const val SCREEN_SETUP = "setup"
 private const val SCREEN_CHRONICLE = "chronicle"
+private const val SCREEN_RENAME = "rename"
 
 /**
  * The shell: one log, every vessel, one selected vessel, and the screens that are built. Dates
@@ -140,6 +141,23 @@ fun UnhookApp(repository: RecordRepository, refreshSignal: Int) {
         }
     }
 
+    fun renameSelected(vesselId: String, habitName: String, tankNames: Map<Int, String>) {
+        write {
+            withContext(Dispatchers.IO) {
+                repository.renameVessel(
+                    vesselId = vesselId,
+                    habitName = habitName,
+                    tankNames = tankNames,
+                    date = today,
+                    today = today,
+                    ts = System.currentTimeMillis(),
+                )
+            }
+            screen = SCREEN_HOME
+            reload()
+        }
+    }
+
     fun deleteVessel(vesselId: String) {
         overlay = Overlay.None
         write {
@@ -175,6 +193,7 @@ fun UnhookApp(repository: RecordRepository, refreshSignal: Int) {
         newVessel = { screen = SCREEN_SETUP },
         recordSlip = { overlay = Overlay.Choose },
         openChronicle = { screen = SCREEN_CHRONICLE },
+        renameVessel = { screen = SCREEN_RENAME },
         confirmDelete = { vesselId, label ->
             overlay = Overlay.ConfirmDelete(vesselId, label, vessels.size == 1)
         },
@@ -183,6 +202,7 @@ fun UnhookApp(repository: RecordRepository, refreshSignal: Int) {
     BackHandler(
         enabled = overlay != Overlay.None ||
             screen == SCREEN_CHRONICLE ||
+            screen == SCREEN_RENAME ||
             (screen == SCREEN_SETUP && hasVessels),
     ) {
         if (overlay != Overlay.None) {
@@ -211,6 +231,15 @@ fun UnhookApp(repository: RecordRepository, refreshSignal: Int) {
                         busy = busy,
                         today = today,
                         onBegin = ::begin,
+                        onCancel = { screen = SCREEN_HOME },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    screen == SCREEN_RENAME && selected != null -> RenameScreen(
+                        state = selected,
+                        busy = busy,
+                        onSave = { habitName, tankNames ->
+                            renameSelected(selected.vesselId, habitName, tankNames)
+                        },
                         onCancel = { screen = SCREEN_HOME },
                         modifier = Modifier.fillMaxSize(),
                     )

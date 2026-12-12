@@ -63,8 +63,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-private const val MAX_NAME_LENGTH = 120
-private const val MAX_TANK_NAME_LENGTH = 40
+internal const val MAX_NAME_LENGTH = 120
+internal const val MAX_TANK_NAME_LENGTH = 40
 
 /**
  * Setup creates one vessel. Split is the default: a required habit name, 2–10 components, and a
@@ -170,14 +170,7 @@ fun SetupScreen(
                 name = habitName,
                 onChange = { if (it.length <= MAX_NAME_LENGTH) habitName = it },
             )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "The habit name stays with this vessel.",
-                style = MaterialTheme.typography.labelSmall,
-                color = palette.muted,
-            )
-
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(24.dp))
             StartDateRow(
                 startDate = startDate,
                 today = today,
@@ -426,7 +419,7 @@ private fun ComponentField(value: String, index: Int, onChange: (String) -> Unit
 }
 
 @Composable
-private fun lineFieldColors() = TextFieldDefaults.colors(
+internal fun lineFieldColors() = TextFieldDefaults.colors(
     focusedContainerColor = Color.Transparent,
     unfocusedContainerColor = Color.Transparent,
     disabledContainerColor = Color.Transparent,

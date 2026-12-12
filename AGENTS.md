@@ -14,6 +14,7 @@ in `../AGENTS.md`. They are not repeated here.
 - Repo: <https://github.com/hammer1900/unhook> · GPL-3.0-or-later ·
   minSdk 26, compile/target SDK 36.
 - Version `0.1.0` (versionCode 1), tagged `v0.1.0`; GitHub release live.
+  0.2.0 (versionCode 2) is built and not tagged; the device pass is owed.
 
 ## Status
 
@@ -22,9 +23,10 @@ dark-only graphite/daylight record with the full-width shelf, day counts above,
 a filled action, the 56dp clock-arm seal and the drawn-down three-tank launcher.
 The Haiku shelf layout remains; the green palette, the paper-page refinement and
 the ink/lamplight palette were rejected. Per-vessel delete and the
-existing-progress start date are built. About/export UI, time-of-day and habit
-rename are not built; the release path is built (`0.1.0`). The release device
-pass is owed. Detail: [`docs/state.md`](docs/state.md);
+existing-progress start date are built, as are the habit/tank rename, the
+Chronicle row on the Home shelf and the average days held line (`0.2.0`, built,
+not tagged). About/export UI and time-of-day are not built; the release path is
+built (`0.1.0`). The 0.2.0 device pass is owed. Detail: [`docs/state.md`](docs/state.md);
 model: [`docs/brief-v2.md`](docs/brief-v2.md).
 
 ## Grill policy
@@ -120,16 +122,16 @@ is immutable.
 ## Code map
 
 - `record/` — `Event`/`EventData`, the `Rank` ladder table, `EventCodec`,
-  `EventLogFile`, `Replay`, `RecordRepository`, `UndoWindow`.
+  `EventLogFile`, `Replay`, `RecordRepository`, `UndoWindow`, `AverageDaysHeld`.
 - `vessel/` — pure `VesselGeometry`, display names and the accessible summary.
 - `ui/` — theme and bundled type, seal crest, 90-day cell glass, Home, Setup,
-  Record/Fall, Chronicle, notices, previews, the app shell.
+  Rename, Record/Fall, Chronicle, notices, previews, the app shell.
 - `buildSrc/` — the merged-manifest checker and gate task.
 - `docs/adr/0006-multiple-vessels-v2.md`, `0007-native-chrome-crest.md`,
   `0009-haiku-shelf.md`, `0010-phone-visual-proof.md`,
   `0011-graphite-daylight.md`, `0012-per-vessel-delete-and-start-date.md`,
-  `0013-seal-within-rank.md` and `0014-tank-cell-90.md` — the current model,
-  visual and verification decisions.
+  `0013-seal-within-rank.md`, `0014-tank-cell-90.md` and
+  `0015-habit-rename.md` — the current model, visual and verification decisions.
 
 ## Known traps
 
@@ -154,16 +156,18 @@ is immutable.
   confirmation at setup. State both plainly.
 - A slip on an already-empty tank is logged, moves no rank and opens no fall
   screen.
-- The habit name is stored once in setup; the rank is derived; the chronicle is
-  derived at each slip date. A late slip recomputes it, an undo removes the slip.
+- The habit name is stored once in setup and changed by an append-only
+  `habitRenamed`; the rank is derived; the chronicle is derived at each slip
+  date. A late slip recomputes it, an undo removes the slip.
   Do not store a rank or a streak.
 - Day count: the anchor day is 0; the next day is 1. A slip on the anchor day
   held 0.
 - Champion fill is 1. Promotion resets the new rung to 0; each rung starts dark.
 - Setup is exactly once **per vessel**; a second setup for the same vessel fails,
   a new `vesselId` appends. Split has 2–10 tanks with ids `0..n-1`; together has
-  one. Mode, count, ids, start date and habit name are immutable. The setup write
-  must save `events + setup`, never a lone setup. No rank, title, streak, fill or
+  one. Mode, count, ids and start date are immutable; the habit name is
+  renameable (ADR 0015). The setup write must save `events + setup`, never a lone
+  setup. No rank, title, streak, fill or
   glow field is ever encoded.
 - No built-in habit preset. The user types the habit and component names; the
   private case is never shipped in the public source. Fixtures and screenshots
@@ -198,8 +202,8 @@ is immutable.
   a runtime font download or a Google Fonts request. No tracked-capital labels
   below 12sp except the 320dp/200% component caption (7sp base = 14sp physical).
 - Home is a near-black page with one full-width graphite shelf, day counts above
-  the glass and a filled 48dp action on the shelf; no gradient masthead,
-  wordmark, average line, fill meter or full-width mint CTA.
+  the glass, a Chronicle row and a filled 48dp action on the shelf; no gradient
+  masthead, wordmark, average line, fill meter or full-width mint CTA.
 - `allowBackup` defaults to true. Set it false and ship both
   `backup_rules.xml` and `data_extraction_rules.xml`; one flag is not enough on
   Android 12+.
@@ -211,9 +215,20 @@ is immutable.
 - There is no screenshot framework. The phone is the visual proof; the five Home
   states plus the 90-day champion, the 60-day banneret and both delete dialogs
   are a manual matrix.
+- **Any screenshot is cropped to the app window before it is kept.** The status
+  bar leaks the carrier, SIM, Wi-Fi, battery and clock; the nav pill is harmless
+  but the top strip never stays. On the 1080-wide phone:
+  `adb exec-out screencap -p > raw.png && convert raw.png -gravity North -chop 0x140 shot.png`.
+  Check it by eye; a remaining strip means crop more. Store screenshots already
+  follow this.
+- **Never screenshot the real record.** The phone holds real data: replace the
+  log with a generated one, capture that, then restore the real file byte for
+  byte and compare the checksum. Captures in `design/local/` are generated data
+  only.
   Keep one device screenshot pass. The 320dp/10-tank six-digit day count and the
-  interim TECNO API 33 pass do not cover Android 15/16 edge-to-edge enforcement or
-  API 26–28 system bars.
+  200% text case were checked on the TECNO (API 33) on 2026-12-12, which found a
+  clipped day count and a keyboard-covered Save; both are fixed. That pass does
+  not cover Android 15/16 edge-to-edge enforcement or API 26–28 system bars.
 - The merged manifest carries AndroidX's signature-level
   `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It is not a runtime permission and
   not a network path. The gate forbids `INTERNET`; it does not claim zero

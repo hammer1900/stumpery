@@ -77,8 +77,7 @@ object Replay {
             fail("An event precedes setup in vessel $vesselId.")
         }
 
-        val habitName = setup.name?.trim()?.takeIf { it.isNotEmpty() }
-            ?: FALLBACK_HABIT_NAME
+        val habitName = currentHabitName(setup, events)
         val tanks = resolvedTanks(setup, habitName)
         val names = currentNames(tanks, events)
         val records = chronicle(events, setupEvent, tanks, names, vesselId)
@@ -102,10 +101,27 @@ object Replay {
         if (setup.name.isNullOrBlank()) fail("The setup has no habit name.")
     }
 
+    /**
+     * The habit name is the latest valid rename, with the setup name as the fallback, so a file
+     * written before renames existed still reads. Events arrive ordered by `(localDate, seq, id)`,
+     * so the last rename wins.
+     */
+    private fun currentHabitName(setup: EventData.Setup, events: List<Event>): String {
+        var name = setup.name?.trim()?.takeIf { it.isNotEmpty() } ?: FALLBACK_HABIT_NAME
+        for (event in events) {
+            if (event.kind != EventKinds.HABIT_RENAMED) continue
+            val rename = event.data as? EventData.HabitRenamed
+                ?: fail("The habit rename has no name.")
+            name = rename.name.trim().takeIf { it.isNotEmpty() }
+                ?: fail("A habit name cannot be blank.")
+        }
+        return name
+    }
+
     private fun resolvedTanks(setup: EventData.Setup, habitName: String): List<TankDef> =
         setup.tanks.sortedBy { it.id }.map { tank ->
             val name = if (setup.mode == Mode.TOGETHER) {
-                tank.name?.trim()?.takeIf { it.isNotEmpty() } ?: habitName
+                habitName
             } else {
                 resolveTankName(tank.name, tank.id)
             }

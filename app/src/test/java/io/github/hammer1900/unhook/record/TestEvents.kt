@@ -89,6 +89,24 @@ object TestEvents {
         data = EventData.TankRenamed(tankId, name),
     )
 
+    @Suppress("LongParameterList")
+    fun habitRename(
+        id: String,
+        date: LocalDate,
+        name: String,
+        seq: Long,
+        vesselId: String = VESSEL,
+    ): Event = Event(
+        v = SCHEMA_VERSION,
+        id = id,
+        kind = EventKinds.HABIT_RENAMED,
+        vesselId = vesselId,
+        localDate = date,
+        seq = seq,
+        ts = 0,
+        data = EventData.HabitRenamed(name),
+    )
+
     fun replay(events: List<Event>, today: LocalDate = day(60)): ReplayResult =
         Replay.deriveAll(events, today).single()
 }
