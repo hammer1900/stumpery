@@ -205,7 +205,9 @@ means.
   bump; ADR 0015); the Chronicle row moved from the switcher onto the Home shelf;
   "Average days held" at the foot of the Chronicle (sum of lost days over the slip
   count, all time); the slip dialog drops the tank chooser for one tank and stops
-  stretching at two or three. 135 JVM tests.
+  stretching at two or three, and its confirm reads "Record the slip"; the fall
+  and already-dark dialogs say "Keep it" / "Done", so closing is not read as a
+  cancel. 135 JVM tests.
 - **The 90-day cell.** The tank is a squared-shoulder cell with a terminal nub;
   the glass fills to 90 and the ladder tops at champion 90. The day count
   continues above 90; Setup's How it works explains the model and the cap. The

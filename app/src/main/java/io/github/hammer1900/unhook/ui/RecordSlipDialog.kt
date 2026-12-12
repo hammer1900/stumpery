@@ -73,7 +73,7 @@ fun RecordSlipDialog(
         },
         confirmButton = {
             DialogAction(
-                label = "Record",
+                label = "Record the slip",
                 onClick = { onRecord(draft.tankId, draft.date) },
                 enabled = !busy,
                 emphasised = true,

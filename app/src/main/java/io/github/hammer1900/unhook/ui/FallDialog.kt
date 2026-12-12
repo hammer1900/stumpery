@@ -76,12 +76,12 @@ fun FallDialog(
             if (open) {
                 DialogAction(label = "Undo (${remaining}s)", onClick = onUndo, emphasised = true)
             } else {
-                DialogAction(label = "Close", onClick = onDismiss)
+                DialogAction(label = "Done", onClick = onDismiss)
             }
         },
         dismissButton = {
             if (open) {
-                DialogAction(label = "Close", onClick = onDismiss)
+                DialogAction(label = "Keep it", onClick = onDismiss)
             }
         },
     )
@@ -195,7 +195,7 @@ fun AlreadyDarkDialog(state: ReplayResult, slip: SlipRecord, onDismiss: () -> Un
             )
         },
         confirmButton = {
-            DialogAction(label = "Close", onClick = onDismiss)
+            DialogAction(label = "Done", onClick = onDismiss)
         },
     )
 }
