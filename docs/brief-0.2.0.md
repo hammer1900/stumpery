@@ -1,6 +1,7 @@
 # unhook 0.2.0 — the record
 
-Revised 2026-12-12 after the second grill round. About, export, delete and
+Revised 2026-12-12 after the second grill round; shipped as 0.2.1 (v0.2.0's
+tag was cut and its draft withdrawn before publication). About, export, delete and
 feedback moved to `brief-0.4.0.md`; the times are 0.3.0. The schema-v2 model is
 `brief-v2.md` and does not change here.
 

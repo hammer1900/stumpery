@@ -1,7 +1,7 @@
 # The habit name can be renamed
 
 Status: accepted 2026-12-12. Amends the immutability of the habit name in ADR
-0006 and the "permanent in v2" line in `GLOSSARY.md`. Ships in 0.2.0.
+0006 and the "permanent in v2" line in `GLOSSARY.md`. Ships in 0.2.1.
 
 ## Context
 
@@ -62,7 +62,7 @@ build survives the new line, and what the Chronicle does to past entries.
   changes past entries as well.
 - A rename can create or remove a duplicate, which shifts another vessel's
   displayed ordinal. The stored record is unaffected; this is accepted.
-- The event is additive. There is no migration, and a file written by 0.2.0
+- The event is additive. There is no migration, and a file written by 0.2.1
   reads on 0.1.0 with the old name.
 - Tests: codec round-trip and blank rejection, replay latest-wins and fallback,
   before-setup failure, together-mode propagation, repository no-op and

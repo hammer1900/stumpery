@@ -90,7 +90,7 @@ vocabulary below is current (ADR 0005, amended by ADR 0006/0007/0008/0009).
 - **Event log** — the JSONL file that is the source of truth. It is append-only
   except for delete-everything and per-vessel delete, which rewrite it. One
   file holds every vessel; events carry `vesselId`. See ADR 0003/0006.
-- **Undo** — historical. The sixty-second window was removed in 0.2.0 in favour
+- **Undo** — historical. The sixty-second window was removed in 0.2.1 in favour
   of a Yes/No confirmation before the slip is written. A `slipUndone` line from an
   older build still removes its slip on replay; nothing in the app writes one now.
 - **Day** — the user's local calendar date, stored as an ISO `LocalDate`. It is

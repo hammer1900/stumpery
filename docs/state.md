@@ -151,8 +151,8 @@ means.
   time. Undone slips do not count. The label says "held" because the number is the
   tank's run, not the gap between slips; the word is not "relapse".
 - **The ladder is frozen.** Ranks are derived, so retuning a threshold would
-  rewrite every past title and the whole Chronicle. Not retuned in 0.2.0 or
-  0.3.0; the 45–90 banneret gap stays.
+  rewrite every past title and the whole Chronicle. Not retuned in the 0.2.x
+  line or 0.3.0; the 45–90 banneret gap stays.
 - **The crest is the seal seen from above.** A graphite plate with a plain
   rank-coloured ring; the interior light is the mean's position inside the
   current rank; seven **radial clock arms** at 3/7/12/20/30/45/90 light to the
@@ -176,7 +176,7 @@ means.
   accounts. Kotlin + Jetpack Compose. GPL-3.0-or-later.” The README's Privacy
   line carries the same three negatives so About cannot outrun it.
 - **Every public claim is checkable.** SHA-256
-  `9705a6f9…2fb88b` (the v0.1.0 asset) is the primary APK check; `apksigner` is
+  `3500148a…ebc1c1` (the v0.2.1 asset) is the primary APK check; `apksigner` is
   optional because it needs the SDK. "Signed" means the author key, not a store
   review. No "never leaves the device", "100% private" or efficacy wording.
 - **No demo GIF.** It stages the slip, and the confirmation is a mechanic, not a

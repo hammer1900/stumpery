@@ -107,7 +107,7 @@ is immutable.
 
 ## Store channels
 
-- **GitHub releases:** live, 0.1.0.
+- **GitHub releases:** live, 0.2.1 (0.1.0 kept).
 - **Orion:** submitted 2026-12-08 from the Orion Store app as #4266; approved
   and closed the same day (label `approved`) and live in the catalogue. The
   earlier hand-filed #4226 is closed as superseded.

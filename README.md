@@ -25,7 +25,7 @@ An Android app that keeps one record for each habit you are stepping away from. 
 
 One vessel holds one thing you are staying away from, and that thing has parts. Social media detox is Instagram, TikTok, X and YouTube. Sobriety is beer, wine, spirits, bars and parties. Split gives the vessel 2 to 10 tanks, one per part.
 
-Each tank keeps its own count above the glass. The rank under the name is the average of those counts, not the best tank. Several vessels share one log; the switcher at the top moves between them, and a vessel can be deleted from it. Deleting the last vessel asks for its habit name.
+Each tank keeps its own count above the glass. The rank under the name is the average of those counts, not the best tank. Several vessels share one log; the switcher at the top moves between them and can rename or delete one. Renaming changes the label only — dates, day counts and ranks stay as they were. Deleting the last vessel asks for its habit name.
 
 ## The slip
 
@@ -116,14 +116,14 @@ Android 8.0 or newer; no Play Store, no account.
 The release is signed by `CN=unhook`. Check the download against the SHA-256 published with it:
 
 ```sh
-sha256sum unhook-v0.1.0-release.apk
-# 9705a6f94588a973d8e677ab2615c5e7ad1ce1ba7acdeedd1a7eb715902fb88b
+sha256sum unhook-v0.2.1-release.apk
+# 3500148a95e8a2b97c4a1973ff1dbd10d5511e34d408729f058ca5b90aebc1c1
 ```
 
 With the Android SDK build tools you can also check the certificate:
 
 ```sh
-apksigner verify --print-certs unhook-v0.1.0-release.apk
+apksigner verify --print-certs unhook-v0.2.1-release.apk
 # Signer #1 certificate DN: CN=unhook, OU=Android, O=hammer1900
 ```
 
@@ -150,6 +150,6 @@ for Android that shows where the storage went.
 
 ## Status
 
-Version 0.1.0 is on GitHub. The package id is `io.github.hammer1900.unhook`. The licence is GPL-3.0-or-later; see [`LICENSE`](LICENSE).
+Version 0.2.1 is on GitHub. The package id is `io.github.hammer1900.unhook`. The licence is GPL-3.0-or-later; see [`LICENSE`](LICENSE).
 
 The app is a record, not medical advice. It does not treat, cure or prescribe.
